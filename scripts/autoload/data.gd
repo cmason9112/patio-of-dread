@@ -18,6 +18,7 @@ var refund := 0.5
 var favors: Dictionary = {}
 var favor_order: Array = []
 var season: Dictionary = {}
+var solids: Dictionary = {}          # bg image -> {top, solids}: footprints of painted props (data/solids.json)
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 
 
 func load_all(season_id: String) -> void:
+	solids = _read("res://data/solids.json")
 	var f: Dictionary = _read("res://data/films.json")
 	genres = f.genres
 	starting_library = f.starting_library

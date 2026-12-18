@@ -69,6 +69,7 @@ var panels := ["_a", "_b"]
 var pattern := "scattered"
 var weather := "clear"
 var landmarks: Array = []         # {pos, kind, r}: David walks around these
+var solids: Array = []            # footprints nobody walks through: {e: Rect2 of an ellipse} or {r: Rect2}
 var clusters: Array = []
 var wx: Array = []                # weather particles, in screen space
 var aggro := AGGRO
@@ -77,6 +78,10 @@ var arena_card_t := 0.0
 var stuck_t := 0.0
 var later: Array = []             # messages waiting their turn at the bottom of the screen
 const PATTERNS := ["scattered", "clusters", "trail", "edges"]
+const FLOOR_TOP := TOP + 180.0     # the painted scenery along the top edge stays clear of loot
+const FLOOR_BOTTOM := H - 60.0
+const PILE_GAP := 64.0             # piles never sit on top of each other
+const TALL := ["dead_tree", "lamp_post", "patio/scarecrow"]
 const WEATHER_NOTE := {
 	"clear": "", "fog": "Fog rolled in. Pests won't spot you until you're close.",
 	"drizzle": "A cold drizzle. Pests are sluggish today.", "windy": "Windy! The gusts blew extra stuff around.",
@@ -183,6 +188,7 @@ func _plan_day(rng: RandomNumberGenerator) -> void:
 	## Shuffle the lead-in screens, pick a pile pattern and the weather, and stand the landmarks up.
 	if rng.randf() < 0.5:
 		panels = ["_b", "_a"]
+	_painted_solids()
 	pattern = PATTERNS[rng.randi_range(0, PATTERNS.size() - 1)]
 	var wt: Dictionary = zone.get("weather", {"clear": 1})
 	var total := 0
@@ -197,7 +203,7 @@ func _plan_day(rng: RandomNumberGenerator) -> void:
 	if weather == "fog":
 		aggro = AGGRO * 0.65
 	for i in rng.randi_range(4, 6):
-		clusters.append(Vector2(rng.randf_range(300, _floor_end() - 80), rng.randf_range(TOP + 110, H - 90)))
+		clusters.append(Vector2(rng.randf_range(300, _floor_end() - 80), rng.randf_range(FLOOR_TOP + 60, FLOOR_BOTTOM - 60)))
 	var kinds: Array = zone.get("landmarks", [])
 	if not kinds.is_empty():
 		var want := rng.randi_range(7, 10)
@@ -205,15 +211,64 @@ func _plan_day(rng: RandomNumberGenerator) -> void:
 		while landmarks.size() < want and tries < 200:
 			tries += 1
 			var kind: String = kinds[rng.randi_range(0, kinds.size() - 1)]
-			var pos := Vector2(rng.randf_range(300, _floor_end() - 60), rng.randf_range(TOP + 110, H - 40))
-			var ok := pos.distance_to(player) > 260.0
+			# tall pieces stand lower so they never poke into the HUD or the painted scenery
+			var pos := Vector2(rng.randf_range(300, _floor_end() - 60), rng.randf_range(400.0 if kind in TALL else 290.0, H - 40))
+			var ok := pos.distance_to(player) > 260.0 and not _blocked(pos, float(LANDMARK_R.get(kind, 30.0)) + 40.0)
 			for lm in landmarks:
 				if pos.distance_to(lm.pos) < 200.0:
 					ok = false
 			if ok:
-				landmarks.append({"pos": pos, "kind": kind, "r": float(LANDMARK_R.get(kind, 30.0))})
+				var r := float(LANDMARK_R.get(kind, 30.0))
+				landmarks.append({"pos": pos, "kind": kind, "r": r})
+				solids.append({"e": Rect2(pos - Vector2(r, r * 0.45), Vector2(r, r * 0.45) * 2.0)})
 	for i in 70:
 		wx.append(Vector2(rng.randf_range(0, W), rng.randf_range(0, H)))
+
+
+func _painted_solids() -> void:
+	## The buildings and props painted into today's three screens are solid too.
+	var names: Array = [_bg_name(zone) + panels[0], _bg_name(zone) + panels[1], _bg_name(zone)]
+	var bid := Game.boss_today()
+	if bid != "" and Data.solids.has("bg/arena_" + bid):
+		names[2] = "bg/arena_" + bid
+	for i in 3:
+		var spec: Dictionary = Data.solids.get(names[i], {})
+		var sx := 1280.0 / 1200.0 if i < 2 else 1.0   # the lead-in art is stretched to fit
+		var ox := W * i
+		# the row of houses, hedges or shops along the top: a wall at David's feet
+		solids.append({"r": Rect2(ox, 0, W, float(spec.get("top", 200)))})
+		for s in spec.get("solids", []):
+			var r := Rect2(ox + float(s[1]) * sx, float(s[2]), float(s[3]) * sx, float(s[4]))
+			if s[0] == "e":
+				solids.append({"e": Rect2(Vector2(ox + float(s[1]) * sx, float(s[2])) - r.size, r.size * 2.0)})
+			else:
+				solids.append({"r": r})
+
+
+func _push_out(pos: Vector2, pad: float) -> Vector2:
+	## Move a foot position out of every solid, plus a little padding.
+	for sd in solids:
+		if sd.has("e"):
+			var box: Rect2 = sd.e
+			var c := box.get_center()
+			var rx := box.size.x / 2.0 + pad
+			var ry := box.size.y / 2.0 + pad * 0.45
+			var d := pos - c
+			var e := Vector2(d.x / rx, d.y / ry)
+			if e.length() < 1.0:
+				var n := e.normalized() if e.length() > 0.001 else Vector2.DOWN
+				pos = c + Vector2(n.x * rx, n.y * ry)
+		else:
+			var box: Rect2 = sd.r.grow(pad)
+			if box.has_point(pos):
+				var gaps := [pos.x - box.position.x, box.end.x - pos.x, pos.y - box.position.y, box.end.y - pos.y]
+				var m: float = gaps.min()
+				match gaps.find(m):
+					0: pos.x = box.position.x
+					1: pos.x = box.end.x
+					2: pos.y = box.position.y
+					3: pos.y = box.end.y
+	return pos
 
 
 func _floor_end() -> float:
@@ -255,7 +310,12 @@ func _build_room() -> void:
 	var cands := Game.guest_candidates()
 	if not cands.is_empty():
 		var gid: String = cands[rng.randi_range(0, cands.size() - 1)]
-		guest = {"pos": Vector2(EXIT_X - 90, rng.randf_range(220, 560)), "id": gid, "joined": false}
+		var gp := Vector2(EXIT_X - 90, rng.randf_range(300, 600))
+		for t in 20:
+			if not _blocked(gp + Vector2(0, 26), 30.0):
+				break
+			gp.y = rng.randf_range(300, 600)
+		guest = {"pos": gp, "id": gid, "joined": false}
 
 
 func _add_pest(pid: String, pos: Vector2) -> void:
@@ -270,7 +330,7 @@ func _free_spot(rng: RandomNumberGenerator, anywhere: bool = false) -> Vector2:
 	var pos := Vector2.ZERO
 	for t in 20:
 		var x := rng.randf_range(200, _floor_end())
-		pos = Vector2(x, rng.randf_range(TOP + 50, H - 50))
+		pos = Vector2(x, rng.randf_range(FLOOR_TOP, FLOOR_BOTTOM))
 		if not anywhere:
 			match pattern:
 				"clusters":
@@ -279,20 +339,23 @@ func _free_spot(rng: RandomNumberGenerator, anywhere: bool = false) -> Vector2:
 				"trail":
 					pos.y = 400.0 + sin(x / 420.0 + clusters[0].x) * 190.0 + rng.randf_range(-60, 60)
 				"edges":
-					pos.y = rng.randf_range(TOP + 50, TOP + 190) if rng.randf() < 0.5 else rng.randf_range(H - 170, H - 40)
+					pos.y = rng.randf_range(FLOOR_TOP, FLOOR_TOP + 110) if rng.randf() < 0.5 else rng.randf_range(FLOOR_BOTTOM - 110, FLOOR_BOTTOM)
 		pos.x = clampf(pos.x, 200.0, _floor_end())
-		pos.y = clampf(pos.y, TOP + 50, H - 40)
-		if not _blocked(pos, 26.0):
+		pos.y = clampf(pos.y, FLOOR_TOP, FLOOR_BOTTOM)
+		if not _blocked(pos, 26.0) and (anywhere or not _crowded(pos)):
 			break
 	return pos
 
 
-func _blocked(pos: Vector2, pad: float) -> bool:
-	for lm in landmarks:
-		var d: Vector2 = pos - lm.pos
-		if Vector2(d.x, d.y / 0.45).length() < lm.r + pad:
+func _crowded(pos: Vector2) -> bool:
+	for p in piles:
+		if pos.distance_to(p.pos) < PILE_GAP:
 			return true
-	return false
+	return not film_drop.is_empty() and pos.distance_to(film_drop.pos) < PILE_GAP
+
+
+func _blocked(pos: Vector2, pad: float) -> bool:
+	return _push_out(pos, pad) != pos
 
 
 func _say(s: String) -> void:
@@ -406,23 +469,17 @@ func _move(delta: float) -> void:
 
 
 func _walk_around(dir: Vector2, step: float) -> void:
-	## Landmarks are solid: slide David's feet around their footprint (a flat ellipse).
-	for lm in landmarks:
-		var feet := player + Vector2(0, 26)
-		var d: Vector2 = feet - lm.pos
-		var e := Vector2(d.x, d.y / 0.45)
-		var r: float = lm.r
-		if e.length() >= r:
-			continue
-		var n := e.normalized() if e.length() > 0.01 else Vector2.UP
-		feet = lm.pos + Vector2(n.x * r, n.y * r * 0.45)
-		if dir.dot(-n) > 0.7:
-			# walking straight into it: slip round the side instead of stopping dead
-			var side := n.orthogonal()
-			if side.dot(Vector2.RIGHT) < 0.0:
-				side = -side
-			feet += Vector2(side.x, side.y * 0.45) * step
-		player = feet - Vector2(0, 26)
+	## Everything solid has a footprint at its base: slide David's feet around it.
+	var feet := player + Vector2(0, 26)
+	var out := _push_out(feet, 0.0)
+	if out != feet and dir.dot((out - feet).normalized()) < -0.7:
+		# walking straight into it: slip round the side instead of stopping dead
+		var n := (out - feet).normalized()
+		var side := n.orthogonal()
+		if side.dot(Vector2(1, 0.2)) < 0.0:
+			side = -side
+		out = _push_out(out + side * step, 0.0)
+	player = out - Vector2(0, 26)
 
 
 func _boss_live() -> bool:
@@ -585,6 +642,7 @@ func _combat(delta: float) -> void:
 			else:
 				# idle: a slow wobble in place until David comes near
 				p.pos += Vector2(sin(anim_t * 0.9 + p.pos.y), cos(anim_t * 0.7 + p.pos.x)) * 18.0 * delta
+			p.pos = _push_out(p.pos, 14.0)
 		if p.pos.distance_to(player) < 30 and iframes <= 0.0:
 			hp -= 1
 			Audio.sfx("hurt", -4.0)
@@ -810,16 +868,16 @@ func _draw() -> void:
 	# everything that stands on the lawn is drawn back to front
 	var items: Array = []
 	for p in piles:
-		items.append([p.pos.y, "pile", p])
+		items.append([p.pos.y + 14.0, "pile", p])
 	if not film_drop.is_empty():
-		items.append([film_drop.pos.y, "tape", film_drop])
+		items.append([film_drop.pos.y + 14.0, "tape", film_drop])
 	if not guest.is_empty():
-		items.append([guest.pos.y, "guest", guest])
+		items.append([guest.pos.y + 26.0, "guest", guest])
 	for p in pests:
 		items.append([p.pos.y, "pest", p])
 	for lm in landmarks:
-		items.append([lm.pos.y - 26.0, "landmark", lm])
-	items.append([player.y, "david", null])
+		items.append([lm.pos.y, "landmark", lm])
+	items.append([player.y + 26.0, "david", null])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		match it[1]:

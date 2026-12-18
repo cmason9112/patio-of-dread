@@ -48,7 +48,7 @@ def bg_pumpkin_patch(seed=11, panel=2):
         pts = ' '.join(f'Q{x + 30} {y + (12 if (x // 60) % 2 else -12)} {x + 60} {y}' for x in range(0, 1140, 60))
         out.append(f'<path d="M0 {y} {pts}" fill="none" stroke="#4e6a22" stroke-width="5"/>')
         for x in range(40, 1180, rnd.choice([180, 220, 260])):
-            out.append(pumpkin(x + rnd.uniform(-20, 20), y + 10, rnd.uniform(.28, .4)))
+            out.append(f'<ellipse cx="{x + rnd.uniform(-20, 20):.0f}" cy="{y + 4}" rx="14" ry="8" fill="#5e7a2a" {sw(2)}/>')  # leaves only
     # cornstalk wall along the top, a barn roof peeking over it
     if panel == 2:
         out.append(f'<path d="M780 112 L860 40 L940 112 Z" fill="#a8322a" {sw(5)}/>')

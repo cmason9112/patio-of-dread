@@ -413,6 +413,42 @@ func _outings(Data, Game) -> void:
 			seen["%s|%s|%s|%s" % [e.pattern, e.weather, e.panels[0], e.landmarks[0].kind]] = true
 			e.free()
 	_check(seen.size() >= 10, "outings differ from day to day (%d distinct layouts of 16)" % seen.size())
+	# solid scenery never walls David off from home, on normal days and boss days
+	for day in [3, 6, 10, 13, 17, 20, 24, 27]:
+		Game.new_run(40 + day)
+		Game.day = day
+		var e = Exp.new()
+		var z: Dictionary = Data.season.zones[mini(int((day - 1) / 7), 3)]
+		if Game.boss_today() != "":
+			z = Game.zone_by_id(Data.season.bosses[Game.boss_today()].zone)
+		e.zone = z
+		var rng := RandomNumberGenerator.new()
+		rng.seed = day
+		e._plan_day(rng)
+		_check(e.solids.size() > 10, "day %d has solid scenery (%d)" % [day, e.solids.size()])
+		_check(_path_home(e), "day %d (%s): David can always reach home" % [day, z.id])
+		e.free()
 	for bid in Data.season.bosses:
 		_check(Art.has("bg/arena_" + bid), "%s has an arena" % bid)
 		_check(str(Data.season.bosses[bid].get("arena", "")) != "", "%s's arena has a name" % bid)
+
+
+func _path_home(e) -> bool:
+	## Flood fill David's feet over a 16 px grid from the start to the HOME gate.
+	var step := 16.0
+	var start := Vector2i(int(e.player.x / step), int((e.player.y + 26.0) / step))
+	var seen := {start: true}
+	var todo := [start]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		if c.x * step >= e.EXIT_X - 20.0:
+			return true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			var p := Vector2(n.x * step, n.y * step)
+			if seen.has(n) or p.x < 20.0 or p.y < e.TOP + 46.0 or p.y > e.H - 2.0 or p.x > e.WORLD:
+				continue
+			seen[n] = true
+			if not e._blocked(p, 4.0):
+				todo.append(n)
+	return false

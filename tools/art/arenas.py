@@ -10,6 +10,13 @@ from zones import home_gate, leaves, tufts
 from outings import FONT, big_tree
 
 W, H, TOP = 1280, 720, 70
+# collision footprints of each arena's painted props (see solids.py)
+ARENA_SOLIDS = {
+    'bg/arena_black_matt': {'top': 200, 'solids': [['e', 250, 194, 10, 6], ['r', 1024, 168, 112, 30]]},
+    'bg/arena_gourd_king': {'top': 172, 'solids': [['r', 500, 140, 220, 40], ['e', 330, 178, 8, 6], ['e', 890, 178, 8, 6], ['e', 150, 178, 8, 6]]},
+    'bg/arena_be_kind_rewind': {'top': 240, 'solids': [['r', 38, 286, 64, 16], ['e', 330, 248, 9, 6], ['e', 900, 248, 9, 6], ['e', 1110, 696, 42, 8]]},
+    'bg/arena_groundskeeper': {'top': 172, 'solids': [['r', 480, 168, 260, 34], ['e', 200, 188, 12, 6], ['e', 420, 198, 7, 5], ['e', 800, 198, 7, 5], ['r', 882, 180, 100, 40]]},
+}
 
 
 # ------------------------------------------------------------------ landmarks
@@ -165,20 +172,17 @@ def arena_black_matt():
     out.append(f'<circle cx="400" cy="70" r="10" fill="#fff1b8" {sw(3)}/><circle cx="400" cy="70" r="28" fill="#fff1b8" opacity=".2"/>')
     out[mark:] = ['<g transform="translate(0 34)">' + ''.join(out[mark:]) + '</g>']
     # basketball hoop at the left edge of the driveway, Calvin's doghouse on the right lawn
-    out.append(f'<g transform="translate(300 300)"><path d="M0 0 L0 -150" stroke="#5a5f6a" stroke-width="10"/>'
+    out.append(f'<g transform="translate(250 196)"><path d="M0 0 L0 -150" stroke="#5a5f6a" stroke-width="10"/>'
                f'<rect x="-50" y="-200" width="100" height="64" fill="#f6f2ff" {sw(4)}/><rect x="-20" y="-178" width="40" height="28" fill="none" stroke="#c0392b" stroke-width="4"/>'
                f'<ellipse cx="0" cy="-140" rx="24" ry="6" fill="none" stroke="#ff6a3a" stroke-width="5"/>'
                f'<path d="M-22 -140 L-14 -110 L14 -110 L22 -140" fill="none" stroke="#f6f2ff" stroke-width="2"/></g>')
-    out.append(f'<g transform="translate(1060 290)"><path d="M-70 0 L-70 -80 L0 -130 L70 -80 L70 0 Z" fill="#a8322a" {SW}/>'
+    out.append(f'<g transform="translate(1080 196) scale(.8)"><path d="M-70 0 L-70 -80 L0 -130 L70 -80 L70 0 Z" fill="#a8322a" {SW}/>'
                f'<path d="M-80 -76 L0 -136 L80 -76" fill="none" stroke="#3a1a1a" stroke-width="12" stroke-linejoin="round"/>'
                f'<path d="M-26 0 L-26 -46 Q0 -70 26 -46 L26 0 Z" fill="#120a18" {sw(4)}/>'
                f'<rect x="-40" y="-110" width="80" height="22" rx="4" fill="#f6e7cf" {sw(3)}/>'
                f'<text x="0" y="-93" text-anchor="middle" {FONT} font-size="15" fill="{INK}">CALVIN</text>'
                f'<ellipse cx="60" cy="6" rx="22" ry="8" fill="#c0392b" {sw(3)}/></g>')
-    out.append(f'<g transform="translate(140 640) scale(.5)">{jack_o_lantern()}</g>')
-    out.append(f'<g transform="translate(1120 560)"><path d="M0 0 L0 -110" stroke="#5a5f6a" stroke-width="8"/>'
-               f'<rect x="-60" y="-140" width="120" height="34" rx="4" fill="#f6e7cf" {sw(4)}/>'
-               f'<text x="0" y="-116" text-anchor="middle" {FONT} font-size="15" fill="#a8322a">KEEP OUT</text></g>')
+    out.append(f'<g transform="translate(60 690) scale(.4)">{jack_o_lantern()}</g>')
     out.append(home_gate(rnd))
     return ''.join(out)
 
@@ -208,15 +212,15 @@ def arena_gourd_king():
     for y in range(190, 730, 34):
         out.append(stalk(rnd.uniform(-10, 30), y, rnd.uniform(70, 100)))
     # the throne: stacked bales with gourds, a crooked crown on a pole
-    out.append(f'<g transform="translate(610 262)">'
+    out.append(f'<g transform="translate(610 176) scale(.62)">'
                + ''.join(f'<g transform="translate({x} {y}) scale(.7)">{hay_bale()}</g>' for x, y in [(-120, 0), (0, 0), (120, 0), (-60, -50), (60, -50)])
                + f'<path d="M0 -110 L0 -200" stroke="#6b4a2e" stroke-width="10"/>'
                f'<path d="M-40 -200 L-40 -240 L-20 -220 L0 -250 L20 -220 L40 -240 L40 -200 Z" fill="#e3b21e" {SW}/></g>')
     for x in (330, 890):  # lantern poles
-        out.append(f'<g transform="translate({x} 260)"><path d="M0 0 L0 -130 L30 -130" fill="none" stroke="#4a3020" stroke-width="8"/>'
-                   f'<g transform="translate(30 -100) scale(.4)">{jack_o_lantern()}</g></g>')
-    out.append(pumpkin(220, 650, .6, face=True) + pumpkin(1000, 640, .5) + pumpkin(1060, 660, .4))
-    out.append(f'<g transform="translate(180 330)"><path d="M0 0 L0 -100" stroke="#6b4a2e" stroke-width="8"/>'
+        out.append(f'<g transform="translate({x} 180)"><path d="M0 0 L0 -100 L30 -100" fill="none" stroke="#4a3020" stroke-width="8"/>'
+                   f'<g transform="translate(30 -72) scale(.35)">{jack_o_lantern()}</g></g>')
+    out.append(pumpkin(70, 700, .5, face=True) + pumpkin(1140, 700, .4))
+    out.append(f'<g transform="translate(150 180) scale(.8)"><path d="M0 0 L0 -100" stroke="#6b4a2e" stroke-width="8"/>'
                f'<rect x="-70" y="-130" width="140" height="34" rx="4" fill="#f6e7cf" {sw(4)}/>'
                f'<text x="0" y="-106" text-anchor="middle" {FONT} font-size="15" fill="#a8322a">NO WAY OUT</text></g>')
     # the corn wall on the right is cut through by the way home
@@ -259,9 +263,9 @@ def arena_be_kind_rewind():
     out.append(f'<path d="M80 190 L1140 190" {SW}/>')
     out[mark:] = ['<g transform="translate(0 46)">' + ''.join(out[mark:]) + '</g>']
     # the return box and a shopping cart, tapes all over the lot
-    out.append(f'<g transform="translate(200 300)"><rect x="-40" y="-110" width="80" height="110" rx="6" fill="#2f5fb8" {SW}/>'
+    out.append(f'<g transform="translate(70 300) scale(.8)"><rect x="-40" y="-110" width="80" height="110" rx="6" fill="#2f5fb8" {SW}/>'
                f'<rect x="-28" y="-90" width="56" height="12" fill="{INK}"/><text x="0" y="-50" text-anchor="middle" {FONT} font-size="13" fill="#f6f2ff">RETURNS</text></g>')
-    out.append(f'<g transform="translate(1020 640)"><path d="M-60 -80 L60 -80 L48 -20 L-46 -20 Z" fill="none" stroke="#b8b0a2" stroke-width="6"/>'
+    out.append(f'<g transform="translate(1110 700) scale(.7)"><path d="M-60 -80 L60 -80 L48 -20 L-46 -20 Z" fill="none" stroke="#b8b0a2" stroke-width="6"/>'
                + ''.join(f'<path d="M{x} -80 L{x * .8:.0f} -20" stroke="#b8b0a2" stroke-width="3"/>' for x in (-30, 0, 30))
                + f'<path d="M60 -80 L80 -100" stroke="#b8b0a2" stroke-width="6"/><circle cx="-36" cy="-6" r="10" fill="#2a2430"/><circle cx="36" cy="-6" r="10" fill="#2a2430"/></g>')
     for _ in range(9):
@@ -269,8 +273,8 @@ def arena_be_kind_rewind():
         out.append(f'<g transform="translate({x:.0f} {y:.0f}) rotate({a:.0f})"><rect x="-18" y="-10" width="36" height="20" rx="2" fill="#1c1020"/>'
                    f'<rect x="-12" y="-6" width="24" height="8" fill="#f6e7cf"/></g>')
         out.append(f'<path d="M{x:.0f} {y:.0f} q30 {rnd.uniform(-30, 30):.0f} {rnd.uniform(40, 90):.0f} {rnd.uniform(-10, 30):.0f}" fill="none" stroke="#5a4a3a" stroke-width="2"/>')
-    for x in (100, 1110):  # tall lot lights
-        out.append(f'<g transform="translate({x} 420)"><path d="M0 0 L0 -200 L30 -200" fill="none" stroke="#2a2430" stroke-width="9"/>'
+    for x in (330, 900):  # tall lot lights, along the storefront
+        out.append(f'<g transform="translate({x} 250)"><path d="M0 0 L0 -200 L30 -200" fill="none" stroke="#2a2430" stroke-width="9"/>'
                    f'<rect x="20" y="-210" width="40" height="14" fill="#fff1b8" {sw(3)}/><path d="M40 -196 L-40 0 L120 0 Z" fill="#fff1b8" opacity=".07"/></g>')
     out.append(home_gate(rnd))
     return ''.join(out)
@@ -305,15 +309,16 @@ def arena_groundskeeper():
         for row, y in enumerate((280, 400, 540, 660)):
             for k in range(3):
                 x = x0 + k * 100 + (row % 2) * 30 + rnd.uniform(-10, 10)
-                if 250 < x < 970 and 300 < y < 600:
+                if 150 < x < 1080:
                     continue
                 out.append(f'<g transform="translate({x:.0f} {y}) scale(.36) rotate({rnd.uniform(-8, 8):.0f})">{tombstone()}</g>')
+                ARENA_SOLIDS['bg/arena_groundskeeper']['solids'].append(['e', round(x), y - 2, 24, 8])
     # an open grave with a shovel stuck in the pile, a dead tree, lanterns
-    out.append(f'<g transform="translate(860 250)"><rect x="-60" y="-24" width="120" height="44" fill="#120a18" {sw(4)}/>'
+    out.append(f'<g transform="translate(930 200) scale(.8)"><rect x="-60" y="-24" width="120" height="44" fill="#120a18" {sw(4)}/>'
                f'<path d="M70 20 Q100 -40 150 20 Z" fill="#4a3424" {sw(4)}/><path d="M120 -10 L130 -80" stroke="#6b4a2e" stroke-width="6"/>'
                f'<path d="M122 -10 L112 8 L132 14 L134 -6 Z" fill="#8f8a99" {sw(3)}/></g>')
-    out.append(f'<g transform="translate(240 230) scale(.8)"><path d="M-14 0 L-10 -120 L-60 -200 L-50 -206 L-6 -150 L-4 -240 L-40 -300 L-30 -306 L4 -260 L30 -330 L40 -324 L14 -230 L60 -280 L68 -272 L14 -150 L16 0 Z" fill="#1c1418" {sw(4)}/></g>')
-    for x, y in ((420, 300), (800, 590), (420, 590)):
+    out.append(f'<g transform="translate(200 190) scale(.7)"><path d="M-14 0 L-10 -120 L-60 -200 L-50 -206 L-6 -150 L-4 -240 L-40 -300 L-30 -306 L4 -260 L30 -330 L40 -324 L14 -230 L60 -280 L68 -272 L14 -150 L16 0 Z" fill="#1c1418" {sw(4)}/></g>')
+    for x, y in ((420, 200), (800, 200)):
         out.append(f'<g transform="translate({x} {y})"><path d="M0 0 L0 -50" stroke="#2a2430" stroke-width="5"/>'
                    f'<rect x="-10" y="-70" width="20" height="22" fill="#fff1b8" {sw(3)}/><circle cx="0" cy="-60" r="26" fill="#fff1b8" opacity=".15"/></g>')
     for y in (330, 560):

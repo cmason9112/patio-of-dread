@@ -56,8 +56,6 @@ def _culdesac(panel):
             + big_tree(700, TOP + 170, 1.0, ('#c0392b', '#a8501e', '#e3b21e'))
             + f'<g transform="translate(1000 {TOP + 170})"><path d="M0 0 L0 -150" stroke="#5a5f6a" stroke-width="8"/>'
             f'<rect x="-36" y="-180" width="72" height="44" fill="#f6f2ff" {sw(4)}/><path d="M-14 -146 L14 -146 L10 -126 L-10 -126 Z" fill="none" stroke="#ff6a3a" stroke-width="4"/></g>'
-            + ''.join(f'<g transform="translate({x} 650) scale(.5)">{hay_bale()}</g>' for x in (880, 960))
-            + f'<g transform="translate(920 610) scale(.45)">{jack_o_lantern()}</g>'
             + sign(560, 660, 'NORTH PARK', '#6b3fa0'))
 
 
@@ -72,8 +70,8 @@ def pumpkin_patch(panel):
                 f'<rect x="10" y="-110" width="50" height="50" fill="#c0392b" {SW}/><rect x="18" y="-102" width="34" height="26" fill="#96d0e3" {sw(3)}/>'
                 f'<circle cx="40" cy="-16" r="30" fill="#2a2430" {SW}/><circle cx="40" cy="-16" r="12" fill="#e3b21e"/>'
                 f'<circle cx="-50" cy="-10" r="18" fill="#2a2430" {SW}/><path d="M-80 -60 L-80 -90" stroke="#5a5f6a" stroke-width="8"/></g>'
-                + ''.join(f'<g transform="translate({x} {y}) scale(.6)">{hay_bale()}</g>' for x, y in [(880, 250), (960, 250), (920, 210)])
-                + ''.join(pumpkin(x, 260, .5, face=(x == 1060)) for x in (1020, 1060, 1100)))
+                + ''.join(f'<g transform="translate({x} {y}) scale(.6)">{hay_bale()}</g>' for x, y in [(880, 200), (960, 200), (920, 165)])
+                + ''.join(pumpkin(x, 205, .5, face=(x == 1060)) for x in (1020, 1060, 1100)))
     # the corn maze, a barn front and apple barrels
     return (f'<rect x="80" y="{TOP + 20}" width="300" height="120" fill="#c9a04a" {sw(5)}/>'
             + ''.join(f'<path d="M{x} {TOP + 140} L{x + 3} {TOP + 30}" stroke="#a8802e" stroke-width="6" stroke-linecap="round"/>' for x in range(90, 380, 14))

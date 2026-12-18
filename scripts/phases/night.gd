@@ -133,6 +133,46 @@ func _film() -> Dictionary:
 	return Data.films[films[min(film_i, films.size() - 1)]]
 
 
+func _cell_of(p: Vector2) -> Vector2i:
+	return Vector2i(floori((p.x - ORIGIN.x) / CELL), floori((p.y - ORIGIN.y) / CELL))
+
+
+func _patio_push(feet: Vector2, ignore: Array) -> Vector2:
+	## Every placed piece (and the fire pit) has a footprint at its base that nobody walks through.
+	var cells: Array = Game.patio.keys()
+	cells.append(Game.fire_cell())
+	for c in cells:
+		if c in ignore:
+			continue
+		var at := _cell_center(c) + Vector2(0, CELL / 2.0 - 14.0)
+		var d := feet - at
+		var e := Vector2(d.x / 30.0, d.y / 13.0)
+		if e.length() < 1.0:
+			var n := e.normalized() if e.length() > 0.001 else Vector2.DOWN
+			feet = at + Vector2(n.x * 30.0, n.y * 13.0)
+	return feet
+
+
+func _guest_step(g: Dictionary, goal: Vector2, delta: float) -> void:
+	## Guests walk round pieces too; their own seat and the table they're after don't block them.
+	var was: Vector2 = g.pos
+	var nxt: Vector2 = g.pos.move_toward(goal, 120.0 * delta)
+	if float(g.get("stuck", 0.0)) > 0.8:
+		g.pos = nxt  # boxed in: squeeze past rather than freeze
+		if nxt.distance_to(goal) < 2.0:
+			g.stuck = 0.0
+		return
+	var ignore := [_cell_of(goal + Vector2(0, -CELL * 0.42)), _cell_of(goal), _cell_of(g.home)]
+	var feet := _patio_push(nxt + Vector2(0, 26), ignore)
+	if feet != nxt + Vector2(0, 26):
+		var side := (feet - (nxt + Vector2(0, 26))).normalized().orthogonal()
+		if side.dot(goal - g.pos) < 0.0:
+			side = -side
+		feet = _patio_push(feet + side * 120.0 * delta, ignore)
+	g.pos = feet - Vector2(0, 26)
+	g.stuck = float(g.get("stuck", 0.0)) + delta if g.pos.distance_to(was) < 40.0 * delta else 0.0
+
+
 func _cell_center(c: Vector2i) -> Vector2:
 	return ORIGIN + Vector2(c.x, c.y) * CELL + Vector2(CELL, CELL) / 2.0
 
@@ -212,7 +252,21 @@ func _move(delta: float) -> void:
 	david_moving = dir.length() > 0.1
 	if absf(dir.x) > 0.1:
 		david_facing = signf(dir.x)
-	david += dir * speed * delta
+	var step := dir * speed * delta
+	david += step
+	var feet := david + Vector2(0, 26)
+	var out := _patio_push(feet, [])
+	if out != feet:
+		# patio pieces are solid: slide round them, and when walking to one, arriving next to it counts
+		if dir.dot((out - feet).normalized()) < -0.7:
+			var side := (out - feet).normalized().orthogonal()
+			if target != null and side.dot(target - david) < 0.0:
+				side = -side
+			out = _patio_push(out + side * step.length(), [])
+		david = out - Vector2(0, 26)
+		if target != null and david.distance_to(target) < REACH:
+			target = null
+			_interact()
 	david = david.clamp(Vector2(20, 150), Vector2(1260, 700))
 	if Input.is_action_just_pressed("interact"):
 		_interact()
@@ -590,7 +644,7 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 			elif g.wait > 12.0:
 				_give_up(g)
 		"going":
-			g.pos = g.pos.move_toward(g.dest, 120.0 * delta)
+			_guest_step(g, g.dest, delta)
 			if g.pos.distance_to(g.dest) < 2.0:
 				g.trip = "waiting"
 		"waiting":
@@ -611,7 +665,7 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 				_give_up(g)
 				g.trip = "back"
 		"back":
-			g.pos = g.pos.move_toward(g.home, 120.0 * delta)
+			_guest_step(g, g.home, delta)
 			if g.pos.distance_to(g.home) < 2.0:
 				g.pos = g.home
 				g.trip = ""
@@ -666,7 +720,7 @@ func _preshow(delta: float) -> void:
 	_arrivals(delta)
 	for g in guests:
 		if g.trip == "mingle":
-			g.pos = g.pos.move_toward(g.dest, 120.0 * delta)
+			_guest_step(g, g.dest, delta)
 			if g.pos.distance_to(g.dest) < 2.0:
 				g.trip = "chatting"
 	var all_done := arrivals.is_empty()
