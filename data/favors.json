@@ -3,9 +3,9 @@
   {
    "id": "quick_feet",
    "name": "Quick Feet",
-   "desc": "David moves 15% faster.",
+   "desc": "David moves 20% faster, on outings and at night.",
    "mod": {
-    "speed": 0.15
+    "speed": 0.2
    }
   },
   {
@@ -160,6 +160,15 @@
    "desc": "Get a heart back after 20 seconds without getting hurt.",
    "mod": {
     "regen": 1
+   }
+  },
+  {
+   "id": "static_sprint",
+   "name": "Static Sprint",
+   "desc": "The Static puts a crackle in David's step: 30% faster, and dodges recharge faster.",
+   "mod": {
+    "speed": 0.3,
+    "dodge_cd": -0.3
    }
   }
  ]

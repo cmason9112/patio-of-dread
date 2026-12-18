@@ -15,7 +15,7 @@ var player := Vector2(90, 400)
 var facing := Vector2.RIGHT
 var hp := 3
 var max_hp := 3
-var speed := 260.0
+var speed := 215.0   # Quick Feet / Static Sprint favors make him faster
 var iframes := 0.0
 var dodge_t := 0.0
 var step_t := 0.0
@@ -24,6 +24,9 @@ var boss_heard := false
 var boss_phase_heard := 0
 var dodge_cd := 0.0
 var swing_t := 0.0
+var charge_t := 0.0     # how long attack has been held since the last swing
+var big_t := 0.0        # a charged swing is sweeping
+const CHARGE_TIME := 0.6
 var piles: Array = []       # {pos, kind, amount}
 var pests: Array = []       # {pos, kind, hp, speed, color, hit_t}
 var film_drop: Dictionary = {}   # {pos, id}
@@ -60,6 +63,30 @@ var fx: Array = []                # little effects: {kind, pos, t, life, col, ve
 var arena: Node2D                 # boss drawing, in the boss's own screen coordinates
 var started := false
 var picker: CanvasLayer
+# every day lays the outing out differently: which lead-in screen comes first,
+# how the piles are spread, the weather and where the landmarks stand
+var panels := ["_a", "_b"]
+var pattern := "scattered"
+var weather := "clear"
+var landmarks: Array = []         # {pos, kind, r}: David walks around these
+var clusters: Array = []
+var wx: Array = []                # weather particles, in screen space
+var aggro := AGGRO
+var arena_seen := false
+var arena_card_t := 0.0
+var stuck_t := 0.0
+var later: Array = []             # messages waiting their turn at the bottom of the screen
+const PATTERNS := ["scattered", "clusters", "trail", "edges"]
+const WEATHER_NOTE := {
+	"clear": "", "fog": "Fog rolled in. Pests won't spot you until you're close.",
+	"drizzle": "A cold drizzle. Pests are sluggish today.", "windy": "Windy! The gusts blew extra stuff around.",
+}
+const LANDMARK_R := {
+	"parked_car": 95.0, "giant_pumpkin": 70.0, "leaf_pile": 62.0, "trash_cans": 52.0, "bench": 56.0,
+	"boulder": 52.0, "old_well": 46.0, "stump": 36.0, "wheelbarrow": 50.0, "dead_tree": 28.0,
+	"lamp_post": 14.0, "mailbox": 16.0, "news_box": 20.0, "patio/hay_bale": 36.0, "patio/scarecrow": 20.0,
+	"patio/jack_o_lantern": 22.0, "patio/tombstone": 28.0, "bosses/grave_mound": 32.0,
+}
 
 var boss_types := {
 	"black_matt": BossBlackMatt, "gourd_king": BossGourdKing,
@@ -142,22 +169,67 @@ func _start(z: Dictionary) -> void:
 	started = true
 	Audio.zone(str(zone.id))
 	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
+	if WEATHER_NOTE[weather] != "":
+		later.append(WEATHER_NOTE[weather])
 	if boss:
-		_say(boss.spec.intro)
+		later.append(str(boss.spec.intro))
 
 
 func _bg_name(z: Dictionary) -> String:
 	return "bg/" + str(z.get("bg", z.id))
 
 
+func _plan_day(rng: RandomNumberGenerator) -> void:
+	## Shuffle the lead-in screens, pick a pile pattern and the weather, and stand the landmarks up.
+	if rng.randf() < 0.5:
+		panels = ["_b", "_a"]
+	pattern = PATTERNS[rng.randi_range(0, PATTERNS.size() - 1)]
+	var wt: Dictionary = zone.get("weather", {"clear": 1})
+	var total := 0
+	for k in wt:
+		total += int(wt[k])
+	var roll := rng.randi_range(1, maxi(total, 1))
+	for k in wt:
+		roll -= int(wt[k])
+		if roll <= 0:
+			weather = k
+			break
+	if weather == "fog":
+		aggro = AGGRO * 0.65
+	for i in rng.randi_range(4, 6):
+		clusters.append(Vector2(rng.randf_range(300, _floor_end() - 80), rng.randf_range(TOP + 110, H - 90)))
+	var kinds: Array = zone.get("landmarks", [])
+	if not kinds.is_empty():
+		var want := rng.randi_range(7, 10)
+		var tries := 0
+		while landmarks.size() < want and tries < 200:
+			tries += 1
+			var kind: String = kinds[rng.randi_range(0, kinds.size() - 1)]
+			var pos := Vector2(rng.randf_range(300, _floor_end() - 60), rng.randf_range(TOP + 110, H - 40))
+			var ok := pos.distance_to(player) > 260.0
+			for lm in landmarks:
+				if pos.distance_to(lm.pos) < 200.0:
+					ok = false
+			if ok:
+				landmarks.append({"pos": pos, "kind": kind, "r": float(LANDMARK_R.get(kind, 30.0))})
+	for i in 70:
+		wx.append(Vector2(rng.randf_range(0, W), rng.randf_range(0, H)))
+
+
+func _floor_end() -> float:
+	## Where the gathering ground stops: before the arena on a boss day.
+	return ARENA_X - 80.0 if Game.boss_today() != "" else EXIT_X - 160.0
+
+
 func _build_room() -> void:
 	var rng := Game.rng
+	_plan_day(rng)
 	var loot: Dictionary = zone.loot
 	var bag: Array = []
 	for k in loot:
 		for i in int(loot[k]):
 			bag.append(k)
-	var count := rng.randi_range(26, 32)
+	var count := rng.randi_range(26, 32) + (4 if weather == "windy" else 0)
 	for i in count:
 		var kind: String = bag[rng.randi_range(0, bag.size() - 1)]
 		piles.append({"pos": _free_spot(rng), "kind": kind, "amount": rng.randi_range(1, 2)})
@@ -173,9 +245,9 @@ func _build_room() -> void:
 		add_child(arena)
 	for i in n:
 		var pid: String = zone.pests[rng.randi_range(0, zone.pests.size() - 1)]
-		var pos := _free_spot(rng)
+		var pos := _free_spot(rng, true)
 		while pos.distance_to(player) < 500 or (boss != null and pos.x > ARENA_X):
-			pos = _free_spot(rng)
+			pos = _free_spot(rng, true)
 		_add_pest(pid, pos)
 	var fid := Game.random_unowned_film()
 	if fid != "":
@@ -188,13 +260,39 @@ func _build_room() -> void:
 
 func _add_pest(pid: String, pos: Vector2) -> void:
 	var p: Dictionary = Data.season.pests[pid]
-	var pace := 0.9 + minf(Game.day, 20.0) * 0.02
+	var pace := (0.9 + minf(Game.day, 20.0) * 0.02) * (0.88 if weather == "drizzle" else 1.0)
 	pests.append({"pos": pos, "kind": pid, "hp": int(p.hp), "speed": float(p.speed) * pace,
 		"color": Color(p.color), "drop": p.drop, "hit_t": 0.0})
 
 
-func _free_spot(rng: RandomNumberGenerator) -> Vector2:
-	return Vector2(rng.randf_range(200, EXIT_X - 160), rng.randf_range(TOP + 50, H - 50))
+func _free_spot(rng: RandomNumberGenerator, anywhere: bool = false) -> Vector2:
+	## A spot on open ground, spread by today's pattern (pests ignore the pattern).
+	var pos := Vector2.ZERO
+	for t in 20:
+		var x := rng.randf_range(200, _floor_end())
+		pos = Vector2(x, rng.randf_range(TOP + 50, H - 50))
+		if not anywhere:
+			match pattern:
+				"clusters":
+					var c: Vector2 = clusters[rng.randi_range(0, clusters.size() - 1)]
+					pos = c + Vector2(rng.randf_range(-110, 110), rng.randf_range(-70, 70))
+				"trail":
+					pos.y = 400.0 + sin(x / 420.0 + clusters[0].x) * 190.0 + rng.randf_range(-60, 60)
+				"edges":
+					pos.y = rng.randf_range(TOP + 50, TOP + 190) if rng.randf() < 0.5 else rng.randf_range(H - 170, H - 40)
+		pos.x = clampf(pos.x, 200.0, _floor_end())
+		pos.y = clampf(pos.y, TOP + 50, H - 40)
+		if not _blocked(pos, 26.0):
+			break
+	return pos
+
+
+func _blocked(pos: Vector2, pad: float) -> bool:
+	for lm in landmarks:
+		var d: Vector2 = pos - lm.pos
+		if Vector2(d.x, d.y / 0.45).length() < lm.r + pad:
+			return true
+	return false
 
 
 func _say(s: String) -> void:
@@ -212,10 +310,14 @@ func _process(delta: float) -> void:
 	var sun := clampf(time_left / daylight, 0.0, 1.0)
 	dusk.color = Color(1, 1, 1).lerp(Color(1.0, 0.72, 0.55), clampf(1.0 - sun * 2.0, 0.0, 1.0)).lerp(Color(0.55, 0.42, 0.65), clampf(0.25 - sun, 0.0, 0.25) * 4.0)
 	message_t -= delta
+	if message_t <= 0.0 and not later.is_empty():
+		_say(later.pop_front())
+	arena_card_t -= delta
 	iframes -= delta
 	dodge_t -= delta
 	dodge_cd -= delta
 	swing_t -= delta
+	big_t -= delta
 	_move(delta)
 	_combat(delta)
 	_powers(delta)
@@ -275,11 +377,18 @@ func _move(delta: float) -> void:
 				for p in pests:
 					if p.pos.distance_to(player) < 110.0:
 						_hurt_pest(p, (p.pos - player).normalized())
-			dodge_cd = 0.8
+			dodge_cd = 0.8 * maxf(0.3, 1.0 + Game.mod("dodge_cd"))
 			iframes = 0.3
 	if dodge_t > 0.0:
 		s *= 2.8
+	var was := player
 	player += dir * s * delta
+	_walk_around(dir, s * delta)
+	if auto and moving:
+		# the autotest pilot sidesteps if a landmark has it pinned
+		stuck_t = stuck_t + delta if player.distance_to(was) < s * delta * 0.3 else 0.0
+		if stuck_t > 0.4:
+			player += Vector2(0, -1 if player.y > H / 2.0 else 1) * s * delta * 2.0
 	step_t -= delta * (2.0 if dodge_t > 0.0 else 1.0)
 	if moving and step_t <= 0.0:
 		step_t = 0.3
@@ -294,6 +403,26 @@ func _move(delta: float) -> void:
 			return
 	if Input.is_action_just_pressed("interact") and _boss_live():
 		_boss_interact()
+
+
+func _walk_around(dir: Vector2, step: float) -> void:
+	## Landmarks are solid: slide David's feet around their footprint (a flat ellipse).
+	for lm in landmarks:
+		var feet := player + Vector2(0, 26)
+		var d: Vector2 = feet - lm.pos
+		var e := Vector2(d.x, d.y / 0.45)
+		var r: float = lm.r
+		if e.length() >= r:
+			continue
+		var n := e.normalized() if e.length() > 0.01 else Vector2.UP
+		feet = lm.pos + Vector2(n.x * r, n.y * r * 0.45)
+		if dir.dot(-n) > 0.7:
+			# walking straight into it: slip round the side instead of stopping dead
+			var side := n.orthogonal()
+			if side.dot(Vector2.RIGHT) < 0.0:
+				side = -side
+			feet += Vector2(side.x, side.y * 0.45) * step
+		player = feet - Vector2(0, 26)
 
 
 func _boss_live() -> bool:
@@ -329,7 +458,10 @@ func _boss(delta: float) -> void:
 	lock_note_t -= delta
 	arena.queue_redraw()
 	if player.x < ARENA_X - 200.0 and not boss.defeated:
-		return  # the boss waits on the last screen
+		return  # the boss waits in its arena, the last screen
+	if not arena_seen and player.x > ARENA_X - 40.0:
+		arena_seen = true
+		arena_card_t = 3.2
 	if not boss_heard:
 		boss_heard = true
 		Audio.boss(boss.id)
@@ -409,6 +541,16 @@ func _pest_near(r: float) -> bool:
 
 func _combat(delta: float) -> void:
 	var attack: bool = Input.is_action_just_pressed("attack") or (auto and (_pest_near(80.0) or (_boss_live() and boss.auto_attack(_local(player)))))
+	# hold attack after a swing to charge a big one; let go once it's ready
+	if not auto and Input.is_action_pressed("attack"):
+		var was := charge_t
+		charge_t += delta
+		if was < CHARGE_TIME and charge_t >= CHARGE_TIME:
+			Audio.sfx("power_rise", -14.0, 0.0)
+	elif charge_t > 0.0:
+		if charge_t >= CHARGE_TIME:
+			_big_swing()
+		charge_t = 0.0
 	if attack and swing_t <= -0.25:
 		swing_t = 0.15
 		Audio.sfx("swing", -9.0, 0.12)
@@ -437,7 +579,7 @@ func _combat(delta: float) -> void:
 			continue
 		p.hit_t -= delta
 		if p.hit_t <= 0.0:
-			if p.pos.distance_to(player) < AGGRO:
+			if p.pos.distance_to(player) < aggro:
 				var slow := 0.6 if Game.mod("slow_aura") > 0.0 and p.pos.distance_to(player) < 170.0 else 1.0
 				p.pos += (player - p.pos).normalized() * p.speed * slow * delta
 			else:
@@ -452,6 +594,24 @@ func _combat(delta: float) -> void:
 			if hp <= 0:
 				_finish("knocked_out")
 				return
+
+
+## A charged swing: a full circle around David with a longer reach, two hits
+## on every pest it catches and a harder shove.
+func _big_swing() -> void:
+	big_t = 0.3
+	swing_t = 0.0
+	Audio.sfx("swing_big", -5.0, 0.05)
+	var r := 105.0 * (1.0 + Game.mod("reach"))
+	if _boss_live() and boss.hit(_local(player + Vector2(0, -10)), r):
+		Audio.sfx("hit", 0.0)
+		_say("Charged hit! (%d/%d)" % [boss.hp, boss.max_hp])
+	for p in pests:
+		if p.pos.distance_to(player) < r:
+			_hurt_pest(p, (p.pos - player).normalized() * 1.6)
+			p.hp -= 1
+	for i in 10:
+		_spark(player + Vector2.from_angle(TAU * i / 10.0) * r * 0.7 + Vector2(0, -20), Color("#c08aff"), 2)
 
 
 func _hurt_pest(p: Dictionary, push: Vector2) -> void:
@@ -639,9 +799,14 @@ func _draw() -> void:
 		Art.frame(self, "bg/culdesac", Rect2(0, 0, W, H))
 		return
 	var bg := _bg_name(zone)
-	Art.frame(self, bg + "_a", Rect2(0, 0, W, H))
-	Art.frame(self, bg + "_b", Rect2(W, 0, W, H))
-	Art.frame(self, bg, Rect2(W * 2.0, 0, W, H))
+	Art.frame(self, bg + panels[0], Rect2(0, 0, W, H))
+	Art.frame(self, bg + panels[1], Rect2(W, 0, W, H))
+	if boss != null and Art.has("bg/arena_" + boss.id):
+		Art.frame(self, "bg/arena_" + boss.id, Rect2(ARENA_X, 0, W, H))
+		# a dark seam where the neighborhood gives way to the boss's ground
+		draw_rect(Rect2(ARENA_X - 24, TOP, 24, H - TOP), Color(0.1, 0.04, 0.14, 0.35))
+	else:
+		Art.frame(self, bg, Rect2(W * 2.0, 0, W, H))
 	# everything that stands on the lawn is drawn back to front
 	var items: Array = []
 	for p in piles:
@@ -652,6 +817,8 @@ func _draw() -> void:
 		items.append([guest.pos.y, "guest", guest])
 	for p in pests:
 		items.append([p.pos.y, "pest", p])
+	for lm in landmarks:
+		items.append([lm.pos.y - 26.0, "landmark", lm])
 	items.append([player.y, "david", null])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
@@ -659,6 +826,10 @@ func _draw() -> void:
 			"pile":
 				var p: Dictionary = it[2]
 				Art.sprite(self, "pickups/" + p.kind, p.pos + Vector2(0, 14), 1.0 + 0.04 * sin(anim_t * 3.0 + p.pos.x))
+			"landmark":
+				var lm: Dictionary = it[2]
+				var nm: String = lm.kind if "/" in lm.kind else "landmarks/" + lm.kind
+				Art.sprite(self, nm, lm.pos)
 			"tape":
 				Art.sprite(self, "pickups/tape", film_drop.pos + Vector2(0, 14 + 3 * sin(anim_t * 4.0)))
 			"guest":
@@ -667,7 +838,7 @@ func _draw() -> void:
 			"pest":
 				var p: Dictionary = it[2]
 				Art.critter(self, p.kind, p.pos, 0.75, anim_t + p.pos.x * 0.013, player.x < p.pos.x and p.kind != "feral_inflatable",
-					Color.WHITE, p.pos.distance_to(player) < AGGRO, maxf(0.0, p.hit_t))
+					Color.WHITE, p.pos.distance_to(player) < aggro, maxf(0.0, p.hit_t))
 			"boss":
 				it[2].call(self)
 			"david":
@@ -689,6 +860,16 @@ func _draw() -> void:
 	if Game.mod("slow_aura") > 0.0:
 		draw_arc(player + Vector2(0, 10), 170.0, 0, TAU, 40, Color("#96d0e3", 0.18), 3.0)
 	_draw_fx()
+	if charge_t > 0.15:
+		# charging: a ring that fills, then pulses once it's ready
+		var k := clampf(charge_t / CHARGE_TIME, 0.0, 1.0)
+		var ready := k >= 1.0
+		var col := Color("#c08aff") if ready else Color(1, 0.95, 0.75, 0.7)
+		draw_arc(player + Vector2(0, -20), 46.0 + (sin(anim_t * 18.0) * 3.0 if ready else 0.0), -PI / 2, -PI / 2 + TAU * k, 24, col, 5.0)
+	if big_t > 0.0:
+		var k := 1.0 - big_t / 0.3
+		var rr := 105.0 * (1.0 + Game.mod("reach"))
+		draw_arc(player + Vector2(0, -20), rr * (0.5 + 0.5 * k), 0, TAU, 40, Color(0.75, 0.55, 1.0, 0.9 * (1.0 - k)), 14.0 * (1.0 - k) + 2.0)
 	if swing_t > 0.0:
 		# a bat-swing swoosh: a bright arc with a fading tail that sweeps across
 		var a := facing.angle()
@@ -701,9 +882,35 @@ func _draw() -> void:
 		draw_arc(player + Vector2(0, -20), rr + 6.0, a + sweep - 0.3, a + sweep, 8, UI.INK, 3)
 
 
+func _draw_weather(n: Node2D) -> void:
+	match weather:
+		"fog":
+			for i in 7:
+				var x := fmod(wx[i].x + anim_t * (14.0 + i * 3.0), W + 600.0) - 300.0
+				n.draw_set_transform(Vector2(x, 160.0 + i * 85.0), 0.0, Vector2(1.0, 0.28))
+				n.draw_circle(Vector2.ZERO, 300.0, Color(0.85, 0.9, 0.88, 0.10))
+			n.draw_set_transform(Vector2.ZERO)
+		"drizzle":
+			for p in wx:
+				var y := fmod(p.y + anim_t * 520.0, H)
+				var x := fmod(p.x - anim_t * 90.0 + W, W)
+				n.draw_line(Vector2(x, y), Vector2(x - 5, y + 16), Color(0.75, 0.82, 0.95, 0.45), 2.0)
+			n.draw_rect(Rect2(0, 0, W, H), Color(0.3, 0.35, 0.5, 0.08))
+		"windy":
+			var cols := [Color("#f28a1e"), Color("#c0392b"), Color("#e3b21e")]
+			for i in 30:
+				var p: Vector2 = wx[i]
+				var x := fmod(p.x + anim_t * (260.0 + (i % 5) * 40.0), W + 40.0) - 20.0
+				var y := p.y + sin(anim_t * 3.0 + i) * 24.0
+				n.draw_set_transform(Vector2(x, y), anim_t * 4.0 + i, Vector2.ONE)
+				n.draw_colored_polygon(PackedVector2Array([Vector2(-7, 0), Vector2(0, -4), Vector2(7, 0), Vector2(0, 4)]), cols[i % 3])
+			n.draw_set_transform(Vector2.ZERO)
+
+
 func _draw_hud(n: Node2D) -> void:
 	if not started:
 		return
+	_draw_weather(n)
 	UI.hud_bar(n, Rect2(0, 0, W, TOP))
 	var sun := clampf(time_left / daylight, 0.0, 1.0)
 	UI.sun_bar(n, Rect2(36, 20, 280, 28), sun, "Sunset in %ds" % int(max(0.0, time_left)))
@@ -744,5 +951,11 @@ func _draw_hud(n: Node2D) -> void:
 		n.draw_rect(Rect2(20, H - 190, 440, 130), UI.INK, false, 3.0)
 		for i in lines.size():
 			UI.text(n, lines[i], Vector2(36, H - 160 + i * 28), 17, UI.TEXT)
+	if arena_card_t > 0.0 and boss != null:
+		# entering the boss's own ground: a title card
+		var a := clampf(minf(arena_card_t, 3.2 - arena_card_t) * 2.5, 0.0, 1.0)
+		n.draw_rect(Rect2(0, 250, W, 150), Color(0.08, 0.03, 0.12, 0.75 * a))
+		UI.title(n, str(boss.spec.get("arena", boss.spec.name)).to_upper(), Vector2(W / 2.0, 322), 46, Color(boss.hud_color(), a), true)
+		UI.text(n, "Here comes " + str(boss.spec.name) + ".", Vector2(W / 2.0, 368), 20, Color(UI.TEXT, a), true)
 	if message_t > 0.0:
 		UI.text(n, message, Vector2(W / 2, H - 24), 22, UI.ACCENT, true, true)

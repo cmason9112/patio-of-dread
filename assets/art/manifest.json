@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -102.0
+    -67.0
    ],
    "size": [
     100,
-    114
+    79
    ]
   },
   "patio/static_antenna": {
@@ -2906,6 +2906,176 @@
    "size": [
     1280,
     720
+   ]
+  },
+  "bg/arena_black_matt": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/arena_gourd_king": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/arena_be_kind_rewind": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/arena_groundskeeper": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "landmarks/mailbox": {
+   "offset": [
+    -24.0,
+    -74.0
+   ],
+   "size": [
+    57,
+    82
+   ]
+  },
+  "landmarks/trash_cans": {
+   "offset": [
+    -48.0,
+    -62.0
+   ],
+   "size": [
+    104,
+    72
+   ]
+  },
+  "landmarks/parked_car": {
+   "offset": [
+    -102.0,
+    -100.0
+   ],
+   "size": [
+    204,
+    115
+   ]
+  },
+  "landmarks/leaf_pile": {
+   "offset": [
+    -64.0,
+    -73.0
+   ],
+   "size": [
+    149,
+    83
+   ]
+  },
+  "landmarks/giant_pumpkin": {
+   "offset": [
+    -72.0,
+    -110.0
+   ],
+   "size": [
+    144,
+    125
+   ]
+  },
+  "landmarks/wheelbarrow": {
+   "offset": [
+    -59.0,
+    -75.0
+   ],
+   "size": [
+    139,
+    88
+   ]
+  },
+  "landmarks/bench": {
+   "offset": [
+    -62.0,
+    -65.0
+   ],
+   "size": [
+    124,
+    75
+   ]
+  },
+  "landmarks/lamp_post": {
+   "offset": [
+    -24.0,
+    -142.0
+   ],
+   "size": [
+    53,
+    150
+   ]
+  },
+  "landmarks/news_box": {
+   "offset": [
+    -22.0,
+    -59.0
+   ],
+   "size": [
+    44,
+    67
+   ]
+  },
+  "landmarks/stump": {
+   "offset": [
+    -37.0,
+    -52.0
+   ],
+   "size": [
+    81,
+    62
+   ]
+  },
+  "landmarks/boulder": {
+   "offset": [
+    -55.0,
+    -56.0
+   ],
+   "size": [
+    110,
+    66
+   ]
+  },
+  "landmarks/dead_tree": {
+   "offset": [
+    -41.0,
+    -179.0
+   ],
+   "size": [
+    82,
+    189
+   ]
+  },
+  "landmarks/old_well": {
+   "offset": [
+    -49.0,
+    -119.0
+   ],
+   "size": [
+    98,
+    129
    ]
   },
   "bg/backyard_dusk": {

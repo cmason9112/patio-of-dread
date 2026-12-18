@@ -233,7 +233,23 @@
     "feral_inflatable",
     "lawn_flamingo"
    ],
-   "bg": "culdesac"
+   "bg": "culdesac",
+   "landmarks": [
+    "mailbox",
+    "trash_cans",
+    "parked_car",
+    "leaf_pile",
+    "patio/jack_o_lantern",
+    "patio/hay_bale",
+    "patio/scarecrow",
+    "lamp_post"
+   ],
+   "weather": {
+    "clear": 3,
+    "windy": 2,
+    "drizzle": 1,
+    "fog": 1
+   }
   },
   {
    "id": "pumpkin_patch",
@@ -249,7 +265,22 @@
    "pests": [
     "crow",
     "gourdling"
-   ]
+   ],
+   "landmarks": [
+    "giant_pumpkin",
+    "wheelbarrow",
+    "patio/hay_bale",
+    "patio/scarecrow",
+    "patio/jack_o_lantern",
+    "stump",
+    "leaf_pile"
+   ],
+   "weather": {
+    "clear": 2,
+    "windy": 3,
+    "drizzle": 1,
+    "fog": 1
+   }
   },
   {
    "id": "old_town",
@@ -265,7 +296,22 @@
    "pests": [
     "vhs_bat",
     "mannequin"
-   ]
+   ],
+   "landmarks": [
+    "bench",
+    "lamp_post",
+    "news_box",
+    "trash_cans",
+    "parked_car",
+    "mailbox",
+    "patio/jack_o_lantern"
+   ],
+   "weather": {
+    "clear": 2,
+    "windy": 1,
+    "drizzle": 3,
+    "fog": 1
+   }
   },
   {
    "id": "hollow_woods",
@@ -281,7 +327,22 @@
    "pests": [
     "wisp",
     "grabbing_hand"
-   ]
+   ],
+   "landmarks": [
+    "dead_tree",
+    "stump",
+    "boulder",
+    "old_well",
+    "patio/tombstone",
+    "bosses/grave_mound",
+    "leaf_pile"
+   ],
+   "weather": {
+    "clear": 1,
+    "windy": 1,
+    "drizzle": 1,
+    "fog": 4
+   }
   }
  ],
  "pests": {
@@ -432,7 +493,8 @@
    "phase2": "Calvin bays! The yard decorations wake up.",
    "phase3": "Matt pulls out tennis balls. Calvin goes wild!",
    "win": "Black Matt gives up! Calvin trots over to you. He's coming home.",
-   "color": "#96b8ff"
+   "color": "#96b8ff",
+   "arena": "Black Matt's Driveway"
   },
   "gourd_king": {
    "name": "The Gourd King",
@@ -447,7 +509,8 @@
    "phase2": "The King summons more decoys!",
    "phase3": "The King hurls flaming pumpkins!",
    "win": "The Gourd King slumps into a pile of straw. The patch is yours.",
-   "color": "#ff9a3a"
+   "color": "#ff9a3a",
+   "arena": "The Heart of the Maze"
   },
   "be_kind_rewind": {
    "name": "Be Kind, Rewind",
@@ -462,7 +525,8 @@
    "phase2": "Tapes fly off the shelves!",
    "phase3": "The rewind beam spins wildly!",
    "win": "Click. The rewinder spits out a tape and goes quiet.",
-   "color": "#ff5a7a"
+   "color": "#ff5a7a",
+   "arena": "The Rewind Video Lot"
   },
   "groundskeeper": {
    "name": "The Groundskeeper",
@@ -477,7 +541,8 @@
    "phase2": "Hands claw up from every grave!",
    "phase3": "His lantern flares. Keep your flashlight on him!",
    "win": "The Groundskeeper tips his hat and sinks into an open grave.",
-   "color": "#a8e0a0"
+   "color": "#a8e0a0",
+   "arena": "The Old Cemetery"
   }
  },
  "final_goal": 66000,

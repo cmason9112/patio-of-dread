@@ -20,6 +20,10 @@ const GENRE_GIFTS := {
 	"Classic": {"fabric": 2}, "Creature": {"parts": 2}, "Supernatural": {"ecto": 1},
 }
 var patio: Dictionary = {}          # Vector2i -> buildable id
+var levels: Dictionary = {}         # Vector2i -> upgrade level (1 if missing, up to MAX_LEVEL)
+const MAX_LEVEL := 3
+## Each level adds this much to a piece's stats (level 2 = +50%, level 3 = +100%).
+const LEVEL_STEP := 0.5
 var entity_power := 0.0
 var favors_taken: Array = []
 var tonight: Array = []             # film ids picked for tonight
@@ -52,6 +56,7 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	for gid in Data.season.start_guests:
 		add_guest(gid)
 	patio = {}
+	levels = {}
 	for p in Data.season.start_patio:
 		patio[Vector2i(p.cell[0], p.cell[1])] = p.id
 	entity_power = 0.0
@@ -224,13 +229,51 @@ func remove(cell: Vector2i) -> bool:
 	for k in c:
 		resources[k] = int(resources.get(k, 0)) + int(floor(float(c[k]) * float(Data.refund)))
 	patio.erase(cell)
+	levels.erase(cell)
+	return true
+
+
+func level_of(cell: Vector2i) -> int:
+	return int(levels.get(cell, 1))
+
+
+## The stat multiplier for a piece at its level.
+func level_factor(cell: Vector2i) -> float:
+	return 1.0 + LEVEL_STEP * (level_of(cell) - 1)
+
+
+## Cost to take a placed piece to its next level: its build cost times the
+## new level minus one (so level 2 costs one more build, level 3 two), plus
+## one ecto for the top level. Empty when it can't go higher.
+func upgrade_cost(cell: Vector2i) -> Dictionary:
+	if not patio.has(cell) or level_of(cell) >= MAX_LEVEL:
+		return {}
+	var base := cost_of(patio[cell])
+	var lvl := level_of(cell)
+	var c := {}
+	for k in base:
+		c[k] = int(base[k]) * lvl
+	if lvl + 1 == MAX_LEVEL:
+		c["ecto"] = int(c.get("ecto", 0)) + 1
+	return c
+
+
+func upgrade(cell: Vector2i) -> bool:
+	var c := upgrade_cost(cell)
+	if c.is_empty() or not spend(c):
+		return false
+	levels[cell] = level_of(cell) + 1
 	return true
 
 
 func _stat(key: String) -> float:
 	var total := 0.0
 	for cell in patio:
-		total += float(Data.buildables[patio[cell]].get(key, 0))
+		var v := float(Data.buildables[patio[cell]].get(key, 0))
+		# upgrades raise what a piece gives, not the power it draws or the seats it has
+		if key not in ["power", "seats"]:
+			v *= level_factor(cell)
+		total += v
 	return total
 
 
@@ -395,7 +438,10 @@ func save_run() -> void:
 	var p := {}
 	for cell in patio:
 		p["%d,%d" % [cell.x, cell.y]] = patio[cell]
-	var d := {"day": day, "difficulty": difficulty, "resources": resources, "library": library,
+	var lv := {}
+	for cell in levels:
+		lv["%d,%d" % [cell.x, cell.y]] = levels[cell]
+	var d := {"levels": lv, "day": day, "difficulty": difficulty, "resources": resources, "library": library,
 		"roster": roster, "loyalty": loyalty, "affinity": affinity, "patio": p, "entity_power": entity_power,
 		"favors": favors_taken, "last_genre": last_genre, "ending": ending,
 		"pets": pets, "bosses_beaten": bosses_beaten}
@@ -427,6 +473,11 @@ func load_run() -> bool:
 	for key in d.patio:
 		var parts: PackedStringArray = key.split(",")
 		patio[Vector2i(int(parts[0]), int(parts[1]))] = d.patio[key]
+	levels = {}
+	var lv: Dictionary = d.get("levels", {})
+	for key in lv:
+		var parts: PackedStringArray = key.split(",")
+		levels[Vector2i(int(parts[0]), int(parts[1]))] = int(lv[key])
 	entity_power = float(d.entity_power)
 	favors_taken = d.favors
 	last_genre = d.last_genre

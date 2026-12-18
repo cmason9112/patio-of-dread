@@ -14,8 +14,8 @@ This build covers **all of October** at 123 North Street: four zones that open w
 
 | Phase | What you do |
 | --- | --- |
-| **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore its three screens before sunset (150 s in week one, 15 s less each week). Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
-| **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. New pieces unlock each week: Scarecrow and Pumpkin Throne (day 8), Popcorn Cart and Neon Sign (day 15), Coffin Couch and Static Antenna (day 22). Pick tonight's film (two on double features). |
+| **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore its three screens before sunset (150 s in week one, 15 s less each week). Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. Every day lays the zone out fresh: the two lead-in screens swap order, piles come scattered, in clumps, along a trail or round the edges, 7 to 10 solid landmarks (parked cars, leaf piles, giant pumpkins, benches, dead trees, an old well) stand in new spots, and the weather changes (fog lets you sneak closer to pests, drizzle slows them, wind blows in extra piles). Hold attack to charge a big swing: it hits everything around David for double damage. David walks at 215 on outings and 235 at night; the Quick Feet (+20%) and Static Sprint (+30%) favors speed him up. |
+| **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. New pieces unlock each week: Scarecrow and Pumpkin Throne (day 8), Popcorn Cart and Neon Sign (day 15), Coffin Couch and Static Antenna (day 22). Pick tonight's film (two on double features). Click a placed piece to upgrade it: level 2 gives +50% of its stats for one more build cost, level 3 gives +100% for double the cost plus 1 ecto. Seats and power use stay the same, and snack tables hold more snacks. Gold pips show each piece's level. Guests spread across all the snack tables. |
 | **Night** (screening) | Pre-show first: guests arrive and mingle, and chatting with them (E) adds a loyalty heart and gets you a gift. Then the film plays on the screen as a short silhouette movie. Keep the fire in its cozy band, restock tables, relight jack-o'-lantern candles, and shoo off Karen and the neighbor dogs. From week 2 crows raid the tables, from week 3 trick-or-treaters want candy at the gate (or they TP the yard), and from week 4 static wisps drift off the screen at your guests. Toll Nights glow red with the Static leaning in, and Halloween lines the fence with jack-o'-lanterns. The on-screen jump scare makes the patio scream. |
 | **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Days 7, 14, 21 and 28 are Toll Nights: reach the target or the lights go out. Day 31 is the Halloween marathon, and the Static's final verdict: **The Rising**, **A Stirring** or **Lights Out**. |
 
@@ -32,7 +32,7 @@ All dialogue is text only and lives in `data/dialogue.json`. It plays in a pop-u
 
 ## Bosses
 
-Each week's last outing ends at a boss who blocks the way home. Specs are in `data/season_october.json` under `bosses`; each fight is a script in `scripts/bosses/` built on `boss.gd`.
+Each week's last outing ends at a boss who blocks the way home. Every boss fights on its own ground, the outing's last screen, announced with a title card: Black Matt's Driveway, the Heart of the Maze, the Rewind Video Lot and the Old Cemetery. Specs are in `data/season_october.json` under `bosses`; each fight is a script in `scripts/bosses/` built on `boss.gd`.
 
 | Day | Zone | Boss | How to win |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ Seasons are data-driven: `data/season_october.json` holds the calendar, tolls, d
 
 All art is generated from code, in `tools/art/`:
 
-- `style.py` (palette, David, the Static), `guests.py` (the guests, Karen, Black Matt), `echoes.py` (Villain Echoes), `props.py` (pickups, Cul-de-sac pests, dogs, patio pieces, backgrounds) and `zones.py` (the other three zones, their pests, boss props, the Groundskeeper) draw layered SVG.
+- `style.py` (palette, David, the Static), `guests.py` (the guests, Karen, Black Matt), `echoes.py` (Villain Echoes), `props.py` (pickups, Cul-de-sac pests, dogs, patio pieces, backgrounds) `zones.py` (the other three zones, their pests, boss props, the Groundskeeper) and `arenas.py` (the four boss arenas and the outing landmarks) draw layered SVG.
 - `build.py` renders everything to `assets/art/` with headless Chromium and writes `assets/art/manifest.json`: each image's offset from its origin and, for characters, the joint each puppet part turns around.
 - `scripts/art.gd` draws sprites and animates the puppets (walk, idle breathing, cheering, sitting) from that manifest.
 

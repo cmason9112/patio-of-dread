@@ -11,7 +11,7 @@ import json, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import style, guests, echoes, props, zones, scenes, pieces, random
+import style, guests, echoes, props, zones, scenes, pieces, arenas, random
 from style import DEFS
 
 ROOT = HERE.parent.parent
@@ -137,6 +137,12 @@ for name, f in [('culdesac', props.bg_culdesac), ('pumpkin_patch', zones.bg_pump
         add(f'bg/{name}_{k}', f'<g transform="scale({1280 / 1200:.4f} 1)">{f(seed=seed, panel=panel)}</g>', (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/old_town', zones.bg_old_town(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/hollow_woods', zones.bg_hollow_woods(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+# boss arenas: the third screen of a boss day, one place per boss
+for bid, f in arenas.ARENAS.items():
+    add(f'bg/arena_{bid}', f(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+# landmarks the outings scatter in a new layout every day
+for k, (f, box) in arenas.LANDMARKS.items():
+    add(f'landmarks/{k}', f(), box, 0.5)
 add('bg/backyard_dusk', props.bg_backyard(False), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 
 

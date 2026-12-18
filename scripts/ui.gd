@@ -188,3 +188,12 @@ static func res_icons(ci: CanvasItem, pos: Vector2, res: Dictionary, keys: Array
 		text(ci, str(int(res[k])), Vector2(x + 36, pos.y + 14), size + 1, TEXT, false, true)
 		x += 46 + 11 * str(int(res[k])).length()
 	return x
+
+
+## Small gold diamonds marking an upgraded patio piece (none at level 1).
+static func level_pips(ci: CanvasItem, at: Vector2, level: int) -> void:
+	for i in level - 1:
+		var c := at + Vector2(-i * 13.0, 0)
+		var pts := PackedVector2Array([c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)])
+		ci.draw_colored_polygon(pts, Color("#ffd25a"))
+		ci.draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 2.0)

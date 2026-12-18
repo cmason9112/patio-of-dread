@@ -142,6 +142,8 @@ func _process(_delta: float) -> bool:
 	_audio()
 	_dialogue()
 	_settings()
+	_upgrades(Data, Game)
+	_outings(Data, Game)
 	_month(Data, Game)
 	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
@@ -354,3 +356,63 @@ func _settings() -> void:
 			if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and e.device != -1:
 				bad += 1
 	_check(bad == 0, "pad bindings work on any controller slot (%d tied to one)" % bad)
+
+
+func _upgrades(Data, Game) -> void:
+	# patio upgrades: two levels up, +50% stats each, cost scales, saved with the run
+	Game.new_run(5)
+	Game.resources = {"wood": 40, "pumpkins": 20, "fabric": 20, "parts": 20, "candy": 20, "ecto": 5}
+	var cell := Vector2i(0, 0)
+	_check(Game.place(cell, "tombstone"), "place a tombstone to upgrade")
+	var d0: float = Game.dread()
+	_check(Game.upgrade_cost(cell) == {"wood": 2}, "level 2 costs one more build (got %s)" % Game.upgrade_cost(cell))
+	_check(Game.upgrade(cell) and Game.level_of(cell) == 2, "upgrade to level 2")
+	_check(absf(Game.dread() - (d0 + 1.0)) < 0.01, "level 2 tombstone gives +50%% dread (%s -> %s)" % [d0, Game.dread()])
+	_check(Game.upgrade_cost(cell).get("ecto", 0) == 1 and Game.upgrade_cost(cell).get("wood", 0) == 4, "level 3 costs double plus an ecto")
+	_check(Game.upgrade(cell) and Game.level_of(cell) == 3, "upgrade to level 3")
+	_check(Game.upgrade_cost(cell).is_empty() and not Game.upgrade(cell), "level 3 is the top")
+	Game.save_run()
+	Game.levels = {}
+	Game.load_run()
+	_check(Game.level_of(cell) == 3, "upgrade levels survive save and load")
+	Game.remove(cell)
+	_check(Game.level_of(cell) == 1, "removing a piece forgets its level")
+	_check(Data.favors.has("static_sprint") and float(Data.favors.static_sprint.mod.speed) > 0.0, "a speed favor from the Static")
+
+
+func _outings(Data, Game) -> void:
+	# every outing is laid out fresh: landmarks spread out, piles clear of them,
+	# and every boss fights in its own arena
+	Game.new_run(9)
+	Game.day = 3
+	var Exp = load("res://scripts/phases/expedition.gd")
+	var seen := {}
+	for z in Data.season.zones:
+		for lk in z.get("landmarks", []):
+			var nm: String = lk if "/" in lk else "landmarks/" + lk
+			_check(Art.has(nm), "landmark art exists: %s" % nm)
+		_check(not z.get("weather", {}).is_empty(), "zone has weather: %s" % z.id)
+		for seed in 4:
+			var e = Exp.new()
+			e.zone = z
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 100 + seed
+			e._plan_day(rng)
+			_check(e.landmarks.size() >= 7, "%s gets 7+ landmarks (got %d)" % [z.id, e.landmarks.size()])
+			var apart := true
+			for a in e.landmarks:
+				for b in e.landmarks:
+					if a != b and a.pos.distance_to(b.pos) < 200.0:
+						apart = false
+			_check(apart, "landmarks stand apart in %s" % z.id)
+			var clear := true
+			for i in 30:
+				if e._blocked(e._free_spot(rng), 0.0):
+					clear = false
+			_check(clear, "piles land clear of landmarks (%s, %s)" % [z.id, e.pattern])
+			seen["%s|%s|%s|%s" % [e.pattern, e.weather, e.panels[0], e.landmarks[0].kind]] = true
+			e.free()
+	_check(seen.size() >= 10, "outings differ from day to day (%d distinct layouts of 16)" % seen.size())
+	for bid in Data.season.bosses:
+		_check(Art.has("bg/arena_" + bid), "%s has an arena" % bid)
+		_check(str(Data.season.bosses[bid].get("arena", "")) != "", "%s's arena has a name" % bid)

@@ -14,7 +14,7 @@ var film_len := 75.0
 var intermission := 0.0
 var david := Vector2(200, 420)
 var target = null            # Vector2 for click-to-move
-var speed := 280.0
+var speed := 235.0
 var carrying := false
 var fuel := 70.0
 var tables: Dictionary = {}  # Vector2i -> {kind, count, cap}
@@ -82,7 +82,8 @@ func _ready() -> void:
 		films = Game.film_offer(Game.films_tonight())
 	for cell in Game.stock_cells("snack") + Game.stock_cells("drink"):
 		var b: Dictionary = Data.buildables[Game.patio[cell]]
-		tables[cell] = {"kind": b.stock, "count": int(b.capacity) / 2, "cap": int(b.capacity)}
+		var cap := int(round(float(b.capacity) * Game.level_factor(cell)))   # upgraded tables hold more
+		tables[cell] = {"kind": b.stock, "count": cap / 2, "cap": cap}
 	var seats := Game.seat_cells()
 	var used := {}
 	var stand_x := 0
@@ -574,7 +575,7 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 			if g.want == "":
 				return
 			g.wait += delta
-			var cell = _stocked(g.want)
+			var cell = _stocked(g.want, g)
 			if cell != null:
 				g.trip = "going"
 				g.tcell = cell
@@ -760,11 +761,25 @@ func _give_up(g: Dictionary) -> void:
 	g.mood = maxf(0.0, g.mood - 6.0)
 
 
-func _stocked(kind: String):
+## The best stocked table of a kind for a guest: close by, with plenty on it,
+## and not already crowded by other guests heading there.
+func _stocked(kind: String, who = null):
+	var best = null
+	var best_score := INF
 	for cell in tables:
-		if tables[cell].kind == kind and tables[cell].count > 0:
-			return cell
-	return null
+		if tables[cell].kind != kind or tables[cell].count <= 0:
+			continue
+		var score := 0.0
+		if who != null:
+			score += (who.pos as Vector2).distance_to(_cell_center(cell))
+			for o in guests:
+				if o != who and o.trip in ["going", "waiting"] and o.tcell == cell:
+					score += 140.0
+		score -= 12.0 * float(tables[cell].count)
+		if score < best_score:
+			best_score = score
+			best = cell
+	return best
 
 
 func _empty(kind: String) -> bool:
@@ -920,6 +935,7 @@ func _draw_world(n: Node2D) -> void:
 				var dark: bool = candles.has(cell) and candles[cell] <= 0.0
 				Art.sprite(n, "patio/" + Game.patio[cell], _cell_center(cell) + Vector2(0, CELL / 2.0 - 8), 1.0,
 					Color(0.45, 0.4, 0.5) if dark else Color.WHITE)
+				UI.level_pips(n, _cell_center(cell) + Vector2(CELL * 0.32, CELL / 2.0 - 16), Game.level_of(cell))
 			"fire":
 				var fc := _cell_center(Game.fire_cell()) + Vector2(0, CELL / 2.0 - 12)
 				Art.sprite(n, "patio/fire_pit", fc)

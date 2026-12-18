@@ -16,6 +16,7 @@ var needed := 1
 var auto := false
 var auto_t := 0.0
 var film_cursor := -1
+var notice := ""   # one-off message (a failed build, an upgrade) shown instead of the selection line
 
 
 func _ready() -> void:
@@ -50,7 +51,7 @@ func _ready() -> void:
 
 
 func _palette() -> void:
-	UI.label(ui_root, "BUILD (click a piece, then a cell · right-click removes)", Vector2(760, 100), 16, UI.QUIET)
+	UI.label(ui_root, "BUILD: pick, then click a cell · click a placed piece to upgrade", Vector2(760, 100), 16, UI.QUIET)
 	# two compact columns: name on top, cost under it; pieces unlock as October goes on
 	var i := 0
 	for bid in Game.unlocked_pieces():
@@ -173,10 +174,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _place(cell: Vector2i) -> void:
-	if selected != "" and Game.place(cell, selected):
+	if Game.patio.has(cell) and (selected == "" or Game.patio[cell] == selected):
+		# clicking a placed piece with the same piece selected (or nothing) upgrades it
+		var name: String = Data.buildables[Game.patio[cell]].name
+		if Game.level_of(cell) >= Game.MAX_LEVEL:
+			notice = "%s is already at the top level." % name
+		elif Game.upgrade(cell):
+			Audio.sfx("favor", -6.0)
+			notice = "%s upgraded to level %d!" % [name, Game.level_of(cell)]
+		else:
+			notice = "Not enough to upgrade %s: needs %s." % [name, UI.cost_text(Game.upgrade_cost(cell))]
+	elif selected != "" and Game.place(cell, selected):
 		Audio.sfx("build", -6.0)
 	elif selected != "":
-		info.text = "Can't build %s there (blocked or not enough resources)." % Data.buildables[selected].name
+		notice = "Can't build %s there (taken by another piece, or not enough resources)." % Data.buildables[selected].name
 
 
 func _cell_at(p: Vector2) -> Vector2i:
@@ -188,6 +199,17 @@ func _refresh() -> void:
 	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build: click it, or %s / %s (LB / RB on a pad)." % [Settings.key_name("prev_piece"), Settings.key_name("next_piece")]
 	res_label.text = ""
 	queue_redraw()
+	if Game.patio.has(cursor):
+		var cell := cursor
+		var b: Dictionary = Data.buildables[Game.patio[cell]]
+		var up := Game.upgrade_cost(cell)
+		sel = "%s · level %d/%d · %s" % [b.name, Game.level_of(cell), Game.MAX_LEVEL,
+			("click it to upgrade (+50%%): %s" % UI.cost_text(up)) if not up.is_empty() else "fully upgraded"]
+		if selected != "" and selected != Game.patio[cell]:
+			sel += " · right-click to remove"
+	if notice != "":
+		sel = notice
+		notice = ""
 	info.text = sel
 	var crowd := Game.crowd_genres()
 	var cg: Array = []
@@ -228,6 +250,11 @@ func _process(delta: float) -> void:
 						break
 				if done:
 					break
+		# from week 2 the bot upgrades its decor when it can spare the materials
+		if Game.day >= 8:
+			for cell in Game.patio.keys():
+				if Game.patio[cell] in ["tombstone", "jack_o_lantern", "cider_cauldron"]:
+					Game.upgrade(cell)
 		_start_night()
 
 
@@ -256,6 +283,7 @@ func _draw() -> void:
 				Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -36), 0.8)
 			elif Game.patio.has(cell):
 				Art.sprite(self, "patio/" + Game.patio[cell], base)
+				UI.level_pips(self, base + Vector2(CELL * 0.32, -8), Game.level_of(cell))
 	# cursor and a ghost of the selected piece
 	var cr := Rect2(ORIGIN + Vector2(cursor) * CELL, Vector2(CELL, CELL)).grow(-2)
 	draw_rect(cr, Color(UI.ACCENT, 0.18))
