@@ -203,10 +203,10 @@
   }
  ],
  "toll_targets": {
-  "7": 4900,
-  "14": 15300,
-  "21": 25400,
-  "28": 36400
+  "7": 5500,
+  "14": 15500,
+  "21": 27500,
+  "28": 40000
  },
  "difficulty": {
   "Chill": 0.7,
@@ -215,7 +215,7 @@
   "Slasher": 1.6
  },
  "film_seconds": 75,
- "daylight_seconds": 70,
+ "daylight_seconds": 150,
  "zones": [
   {
    "id": "cul_de_sac",
@@ -444,7 +444,8 @@
    "color": "#a8e0a0"
   }
  },
- "final_goal": 47000,
+ "final_goal": 55000,
  "stirring_fraction": 0.6,
- "marathon_film_seconds": 55
+ "marathon_film_seconds": 55,
+ "daylight_drop_per_week": 15
 }

@@ -129,6 +129,12 @@ for v in (0, 1):
 add('bg/culdesac', props.bg_culdesac(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/backyard_night', props.bg_backyard(True), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/pumpkin_patch', zones.bg_pumpkin_patch(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+# outings are three screens wide: two lead-in panels (a new seed each, stretched a
+# touch so the HOME gate strip falls off the right edge), then the panel with the gate
+for name, f in [('culdesac', props.bg_culdesac), ('pumpkin_patch', zones.bg_pumpkin_patch),
+                ('old_town', zones.bg_old_town), ('hollow_woods', zones.bg_hollow_woods)]:
+    for k, seed in (('a', 101), ('b', 202)):
+        add(f'bg/{name}_{k}', f'<g transform="scale({1280 / 1200:.4f} 1)">{f(seed=seed)}</g>', (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/old_town', zones.bg_old_town(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/hollow_woods', zones.bg_hollow_woods(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/backyard_dusk', props.bg_backyard(False), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)

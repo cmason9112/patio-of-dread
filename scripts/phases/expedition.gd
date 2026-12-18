@@ -2,10 +2,13 @@ extends Node2D
 ## Day phase: one neighborhood room. Gather piles, fight pests, find a film,
 ## meet a guest near the exit, and get home before sunset.
 
-const W := 1280.0
+const W := 1280.0                 # one screen
+const WORLD := W * 3.0            # the whole outing: three screens, scrolled
+const ARENA_X := WORLD - W        # boss fights happen on the last screen
 const H := 720.0
 const TOP := 70.0
-const EXIT_X := 1210.0
+const EXIT_X := WORLD - 70.0
+const AGGRO := 430.0              # pests chase David once he's this close
 
 var zone: Dictionary
 var player := Vector2(90, 400)
@@ -39,6 +42,17 @@ var boss_film := ""
 var candy_cd := 0.0
 var lock_note_t := 0.0
 var dusk: CanvasModulate
+var cam: Camera2D
+# survivor-style favors from the Static (see data/favors.json)
+var orbit_a := 0.0
+var bat_buddy := Vector2.ZERO
+var bat_t := 0.0
+var bat_target: Dictionary = {}
+var volley_t := 0.0
+var shots: Array = []             # candy corn in flight: {pos, vel, t}
+var bursts: Array = []            # static crackles: {pos, t}
+var safe_t := 0.0                 # seconds since David last got hurt
+var arena: Node2D                 # boss drawing, in the boss's own screen coordinates
 var started := false
 var picker: CanvasLayer
 
@@ -54,9 +68,19 @@ func _ready() -> void:
 	hp = max_hp
 	speed *= 1.0 + Game.mod("speed")
 	var week := int((Game.day - 1) / 7)
-	daylight = float(Data.season.daylight_seconds) - week * 10.0 + Game.mod("daylight")
+	daylight = float(Data.season.daylight_seconds) - week * float(Data.season.get("daylight_drop_per_week", 10)) + Game.mod("daylight")
 	time_left = daylight
 	hud = Art.hud(self, _draw_hud)
+	cam = Camera2D.new()
+	cam.limit_left = 0
+	cam.limit_right = int(WORLD)
+	cam.limit_top = 0
+	cam.limit_bottom = int(H)
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 6.0
+	add_child(cam)
+	cam.position = Vector2(player.x, H / 2.0)
+	cam.make_current()
 	dusk = CanvasModulate.new()
 	add_child(dusk)
 	var open := Game.zones_open()
@@ -127,20 +151,24 @@ func _build_room() -> void:
 	for k in loot:
 		for i in int(loot[k]):
 			bag.append(k)
-	var count := rng.randi_range(9, 12)
+	var count := rng.randi_range(26, 32)
 	for i in count:
 		var kind: String = bag[rng.randi_range(0, bag.size() - 1)]
 		piles.append({"pos": _free_spot(rng), "kind": kind, "amount": rng.randi_range(1, 2)})
 	var week := int((Game.day - 1) / 7)
-	var n := mini(3 + week * 2 + rng.randi_range(0, 2), 12)
+	var n := mini(8 + week * 4 + rng.randi_range(0, 3), 26)
 	var bid := Game.boss_today()
 	if bid != "":
 		boss = boss_types.get(bid, BossBlackMatt).new(bid, Data.season.bosses[bid], Game.rng)
-		n = 2  # the boss is the main threat today
+		n = 6  # the boss is the main threat today
+		arena = Node2D.new()
+		arena.position = Vector2(ARENA_X, 0)
+		arena.draw.connect(_draw_arena)
+		add_child(arena)
 	for i in n:
 		var pid: String = zone.pests[rng.randi_range(0, zone.pests.size() - 1)]
 		var pos := _free_spot(rng)
-		while pos.distance_to(player) < 300:
+		while pos.distance_to(player) < 500 or (boss != null and pos.x > ARENA_X):
 			pos = _free_spot(rng)
 		_add_pest(pid, pos)
 	var fid := Game.random_unowned_film()
@@ -173,6 +201,7 @@ func _process(delta: float) -> void:
 		return
 	anim_t += delta
 	time_left -= delta
+	cam.position = Vector2(player.x, H / 2.0)
 	# the light warms, then dims, as sunset gets close
 	var sun := clampf(time_left / daylight, 0.0, 1.0)
 	dusk.color = Color(1, 1, 1).lerp(Color(1.0, 0.72, 0.55), clampf(1.0 - sun * 2.0, 0.0, 1.0)).lerp(Color(0.55, 0.42, 0.65), clampf(0.25 - sun, 0.0, 0.25) * 4.0)
@@ -183,6 +212,7 @@ func _process(delta: float) -> void:
 	swing_t -= delta
 	_move(delta)
 	_combat(delta)
+	_powers(delta)
 	_boss(delta)
 	_pickups()
 	if time_left <= 0.0:
@@ -204,17 +234,17 @@ func _auto_dir() -> Vector2:
 	var target := Vector2(EXIT_X + 20, player.y)
 	if not film_drop.is_empty() and time_left > daylight * 0.3:
 		target = film_drop.pos
-	elif not piles.is_empty() and time_left > daylight * 0.45:
+	elif not piles.is_empty() and time_left > daylight * (0.6 if boss != null else 0.45) and hp > 1:
 		var best: Dictionary = piles[0]
 		for p in piles:
 			if p.pos.distance_to(player) < best.pos.distance_to(player):
 				best = p
 		target = best.pos
 	elif _boss_live():
-		target = boss.auto_target(player)
-		if boss.auto_interact(player):
+		target = _world(boss.auto_target(_local(player)))
+		if boss.auto_interact(_local(player)):
 			if not boss.uses_candy():
-				facing = (boss.pos - player).normalized()
+				facing = (_world(boss.pos) - player).normalized()
 			_boss_interact()
 	elif not guest.is_empty() and not guest.joined:
 		target = guest.pos
@@ -232,12 +262,17 @@ func _move(delta: float) -> void:
 	if (auto or Input.is_action_just_pressed("dodge")) and dodge_cd <= 0.0 and dir.length() > 0.1 and not (auto and pests.is_empty()):
 		if not auto or _pest_near(90.0):
 			dodge_t = 0.18
+			if Game.mod("dodge_burst") > 0.0:
+				bursts.append({"pos": player, "t": 0.35})
+				for p in pests:
+					if p.pos.distance_to(player) < 110.0:
+						_hurt_pest(p, (p.pos - player).normalized())
 			dodge_cd = 0.8
 			iframes = 0.3
 	if dodge_t > 0.0:
 		s *= 2.8
 	player += dir * s * delta
-	player.x = clamp(player.x, 20, W)
+	player.x = clamp(player.x, 20, WORLD)
 	player.y = clamp(player.y, TOP + 20, H - 20)
 	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined:
 		if player.distance_to(guest.pos) < 70:
@@ -258,7 +293,7 @@ func _candy_left() -> int:
 func _boss_interact() -> void:
 	## E during a boss: toss candy for Black Matt, the flashlight for the Groundskeeper.
 	if not boss.uses_candy():
-		boss.interact(player, facing)
+		boss.interact(_local(player), facing)
 		return
 	if candy_cd > 0.0:
 		return
@@ -270,7 +305,7 @@ func _boss_interact() -> void:
 		_say("No candy left to toss!")
 		return
 	candy_cd = 1.0
-	boss.interact(player, facing)
+	boss.interact(_local(player), facing)
 
 
 func _boss(delta: float) -> void:
@@ -278,15 +313,18 @@ func _boss(delta: float) -> void:
 		return
 	candy_cd -= delta
 	lock_note_t -= delta
-	boss.update(delta, player, Rect2(0, TOP, EXIT_X, H - TOP))
+	arena.queue_redraw()
+	if player.x < ARENA_X - 200.0 and not boss.defeated:
+		return  # the boss waits on the last screen
+	boss.update(delta, _local(player), Rect2(0, TOP, W - 70.0, H - TOP))
 	for e in boss.pop_events():
 		_say(e)
 	for sp in boss.pop_spawns():
-		_add_pest(sp.kind, sp.pos)
+		_add_pest(sp.kind, _world(sp.pos))
 	if boss.rewind_to != null:
-		player = boss.rewind_to
+		player = _world(boss.rewind_to)
 		boss.rewind_to = null
-	if boss.contact_damage(player) and iframes <= 0.0:
+	if boss.contact_damage(_local(player)) and iframes <= 0.0:
 		hp -= 1
 		iframes = 1.0
 		_say("Ouch! %d health left" % hp)
@@ -311,6 +349,30 @@ func _boss(delta: float) -> void:
 			_say(boss.lock_note())
 
 
+## Boss scripts work in one screen's coordinates; the arena is the last screen.
+## World position to HUD (screen) position.
+func _screen(v: Vector2) -> Vector2:
+	return v - cam.get_screen_center_position() + Vector2(W, H) / 2.0
+
+
+func _local(v: Vector2) -> Vector2:
+	return v - Vector2(ARENA_X, 0)
+
+
+func _world(v: Vector2) -> Vector2:
+	return v + Vector2(ARENA_X, 0)
+
+
+func _draw_arena() -> void:
+	if boss == null:
+		return
+	var items: Array = boss.draw_items(anim_t, _local(player))
+	items.sort_custom(func(a, b): return a[0] < b[0])
+	for it in items:
+		it[1].call(arena)
+	boss.draw_over(arena, anim_t)
+
+
 func _pest_near(r: float) -> bool:
 	for p in pests:
 		if p.pos.distance_to(player) < r:
@@ -319,24 +381,23 @@ func _pest_near(r: float) -> bool:
 
 
 func _combat(delta: float) -> void:
-	var attack: bool = Input.is_action_just_pressed("attack") or (auto and (_pest_near(80.0) or (_boss_live() and boss.auto_attack(player))))
+	var attack: bool = Input.is_action_just_pressed("attack") or (auto and (_pest_near(80.0) or (_boss_live() and boss.auto_attack(_local(player)))))
 	if attack and swing_t <= -0.25:
 		swing_t = 0.15
-		var hit_center := player + facing * 40.0
-		if auto and _boss_live() and boss.auto_attack(player):
-			hit_center = player + (boss.pos - player).normalized() * 40.0
+		var reach := 1.0 + Game.mod("reach")
+		var hit_center := player + facing * 40.0 * reach
+		if auto and _boss_live() and boss.auto_attack(_local(player)):
+			hit_center = player + (_world(boss.pos) - player).normalized() * 40.0
 		elif auto:
 			for p in pests:
 				if p.pos.distance_to(player) < 80:
 					hit_center = player + (p.pos - player).normalized() * 40.0
 					break
-		if _boss_live() and boss.hit(hit_center, 62.0):
+		if _boss_live() and boss.hit(_local(hit_center), 62.0):
 			_say("Hit! (%d/%d)" % [boss.hp, boss.max_hp])
 		for p in pests:
-			if p.pos.distance_to(hit_center) < 55:
-				p.hp -= 1
-				p.hit_t = 0.15
-				p.pos += (p.pos - player).normalized() * 40.0
+			if p.pos.distance_to(hit_center) < 55.0 * reach:
+				_hurt_pest(p, (p.pos - player).normalized())
 	for p in pests.duplicate():
 		if p.hp <= 0:
 			pests.erase(p)
@@ -345,9 +406,15 @@ func _combat(delta: float) -> void:
 			continue
 		p.hit_t -= delta
 		if p.hit_t <= 0.0:
-			p.pos += (player - p.pos).normalized() * p.speed * delta
+			if p.pos.distance_to(player) < AGGRO:
+				var slow := 0.6 if Game.mod("slow_aura") > 0.0 and p.pos.distance_to(player) < 170.0 else 1.0
+				p.pos += (player - p.pos).normalized() * p.speed * slow * delta
+			else:
+				# idle: a slow wobble in place until David comes near
+				p.pos += Vector2(sin(anim_t * 0.9 + p.pos.y), cos(anim_t * 0.7 + p.pos.x)) * 18.0 * delta
 		if p.pos.distance_to(player) < 30 and iframes <= 0.0:
 			hp -= 1
+			safe_t = 0.0
 			iframes = 1.0
 			_say("Ouch! %d health left" % hp)
 			if hp <= 0:
@@ -355,10 +422,83 @@ func _combat(delta: float) -> void:
 				return
 
 
+func _hurt_pest(p: Dictionary, push: Vector2) -> void:
+	p.hp -= 1
+	p.hit_t = 0.15
+	p.pos += push * 40.0
+
+
+## The Static's outing favors: orbiting pumpkins, the bat, candy corn,
+## the second-wind heart.
+func _powers(delta: float) -> void:
+	var orbits := int(Game.mod("orbit"))
+	orbit_a += delta * 3.2
+	for i in orbits:
+		var op := _orbit_pos(i, orbits)
+		for p in pests:
+			if p.get("orbit_cd", 0.0) <= 0.0 and p.pos.distance_to(op) < 34.0:
+				_hurt_pest(p, (p.pos - player).normalized())
+				p.orbit_cd = 0.6
+	for p in pests:
+		p.orbit_cd = float(p.get("orbit_cd", 0.0)) - delta
+	if Game.mod("bat") > 0.0:
+		bat_t -= delta
+		if bat_target.is_empty() or not pests.has(bat_target):
+			bat_target = {}
+			if bat_t <= 0.0:
+				var best := 360.0
+				for p in pests:
+					if p.pos.distance_to(player) < best:
+						best = p.pos.distance_to(player)
+						bat_target = p
+		var home := player + Vector2(-30, -90)
+		var goal: Vector2 = bat_target.pos if not bat_target.is_empty() else home
+		bat_buddy = bat_buddy.move_toward(goal, 520.0 * delta) if bat_buddy != Vector2.ZERO else home
+		if not bat_target.is_empty() and bat_buddy.distance_to(bat_target.pos) < 20.0:
+			_hurt_pest(bat_target, (bat_target.pos - player).normalized())
+			bat_target = {}
+			bat_t = 2.0
+	if Game.mod("volley") > 0.0:
+		volley_t -= delta
+		if volley_t <= 0.0:
+			for p in pests:
+				if p.pos.distance_to(player) < 400.0:
+					shots.append({"pos": player + Vector2(0, -30), "vel": (p.pos - player).normalized() * 520.0, "t": 0.9})
+					volley_t = 2.5 / Game.mod("volley")
+					break
+	for sh in shots.duplicate():
+		sh.t -= delta
+		sh.pos += sh.vel * delta
+		for p in pests:
+			if p.pos.distance_to(sh.pos + Vector2(0, 20)) < 30.0:
+				_hurt_pest(p, sh.vel.normalized())
+				sh.t = 0.0
+				break
+		if sh.t <= 0.0:
+			shots.erase(sh)
+	for b in bursts.duplicate():
+		b.t -= delta
+		if b.t <= 0.0:
+			bursts.erase(b)
+	safe_t += delta
+	if Game.mod("regen") > 0.0 and hp < max_hp and safe_t >= 20.0:
+		hp += 1
+		safe_t = 0.0
+		_say("Second wind! +1 heart")
+
+
+func _orbit_pos(i: int, n: int) -> Vector2:
+	return player + Vector2(0, -24) + Vector2.from_angle(orbit_a + TAU * i / maxf(1.0, n)) * 78.0
+
+
 func _pickups() -> void:
 	var bonus := int(Game.mod("gather"))
+	var magnet := Game.mod("magnet")
+	for p in piles:
+		if magnet > 0.0 and p.pos.distance_to(player) < 34.0 + magnet * 2.0:
+			p.pos = p.pos.move_toward(player, 240.0 * get_process_delta_time())
 	for p in piles.duplicate():
-		if p.pos.distance_to(player) < 34:
+		if p.pos.distance_to(player) < 34.0 + magnet:
 			piles.erase(p)
 			var n: int = int(p.amount) + bonus
 			haul[p.kind] = int(haul.get(p.kind, 0)) + n
@@ -400,7 +540,7 @@ func _finish(how: String) -> void:
 		if boss_film != "":
 			note += " Bonus film: %s." % Data.films[boss_film].title
 	if auto and boss != null:
-		print("AUTOTEST boss=%s beaten=%s hp=%d/%d how=%s" % [boss.id, boss.defeated, boss.hp, boss.max_hp, how])
+		print("AUTOTEST boss=%s beaten=%s hp=%d/%d how=%s x=%d t=%d pests=%d" % [boss.id, boss.defeated, boss.hp, boss.max_hp, how, player.x, time_left, pests.size()])
 	Game.last_outing = {"how": how, "note": note, "got": got, "joined": joined, "film": found_film}
 	Game.goto("build")
 
@@ -409,7 +549,10 @@ func _draw() -> void:
 	if not started:
 		Art.frame(self, "bg/culdesac", Rect2(0, 0, W, H))
 		return
-	Art.frame(self, _bg_name(zone), Rect2(0, 0, W, H))
+	var bg := _bg_name(zone)
+	Art.frame(self, bg + "_a", Rect2(0, 0, W, H))
+	Art.frame(self, bg + "_b", Rect2(W, 0, W, H))
+	Art.frame(self, bg, Rect2(W * 2.0, 0, W, H))
 	# everything that stands on the lawn is drawn back to front
 	var items: Array = []
 	for p in piles:
@@ -421,9 +564,6 @@ func _draw() -> void:
 	for p in pests:
 		items.append([p.pos.y, "pest", p])
 	items.append([player.y, "david", null])
-	if boss != null:
-		for bi in boss.draw_items(anim_t, player):
-			items.append([bi[0], "boss", bi[1]])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		match it[1]:
@@ -446,12 +586,25 @@ func _draw() -> void:
 				var alpha := 1.0 if iframes <= 0.0 or int(iframes * 10) % 2 == 0 else 0.35
 				Art.puppet(self, "david", player + Vector2(0, 26), 0.8, {"t": anim_t, "walk": 1.0 if moving else 0.0,
 					"facing": -1.0 if facing.x < -0.1 else 1.0, "tint": Color(1, 1, 1, alpha), "head": "head_scared" if hp <= 1 else ""})
-	if boss != null:
-		boss.draw_over(self, anim_t)
+	for i in int(Game.mod("orbit")):
+		Art.sprite(self, "patio/jack_o_lantern", _orbit_pos(i, int(Game.mod("orbit"))) + Vector2(0, 16), 0.6)
+	if Game.mod("bat") > 0.0 and bat_buddy != Vector2.ZERO:
+		var flap := sin(anim_t * 20.0) * 7.0
+		draw_polyline(PackedVector2Array([bat_buddy + Vector2(-16, -6 - flap), bat_buddy + Vector2(-6, 1), bat_buddy,
+			bat_buddy + Vector2(6, 1), bat_buddy + Vector2(16, -6 - flap)]), UI.INK, 4.0)
+		draw_circle(bat_buddy, 5.0, Color("#3a2a4a"))
+	for sh in shots:
+		var d: Vector2 = sh.vel.normalized()
+		draw_colored_polygon(PackedVector2Array([sh.pos + d * 10.0, sh.pos + d.orthogonal() * 6.0, sh.pos - d.orthogonal() * 6.0]), Color("#ffb347"))
+	for b in bursts:
+		draw_arc(b.pos + Vector2(0, -20), 110.0 * (1.0 - b.t / 0.35) + 10.0, 0, TAU, 28, Color("#b070ff", b.t / 0.35), 5.0)
+	if Game.mod("slow_aura") > 0.0:
+		draw_arc(player + Vector2(0, 10), 170.0, 0, TAU, 40, Color("#96d0e3", 0.18), 3.0)
 	if swing_t > 0.0:
 		var a := facing.angle()
-		draw_arc(player + Vector2(0, -20), 58, a - 1.0, a + 1.0, 16, Color(1, 0.95, 0.75, 0.9), 9)
-		draw_arc(player + Vector2(0, -20), 58, a - 1.0, a + 1.0, 16, UI.INK, 3)
+		var rr := 58.0 * (1.0 + Game.mod("reach"))
+		draw_arc(player + Vector2(0, -20), rr, a - 1.0, a + 1.0, 16, Color(1, 0.95, 0.75, 0.9), 9)
+		draw_arc(player + Vector2(0, -20), rr, a - 1.0, a + 1.0, 16, UI.INK, 3)
 
 
 func _draw_hud(n: Node2D) -> void:
@@ -466,10 +619,13 @@ func _draw_hud(n: Node2D) -> void:
 		n.draw_circle(Vector2(350 + i * 28, 33), 10, Color("#ff5a7a") if i < hp else Color(0.3, 0.2, 0.35))
 		n.draw_arc(Vector2(350 + i * 28, 33), 10, 0, TAU, 16, UI.INK, 3)
 	UI.text(n, "Day %d · %s · Haul: %s" % [Game.day, zone.name, UI.cost_text(haul) if not haul.is_empty() else "nothing yet"], Vector2(350 + max_hp * 28 + 10, 40), 18)
-	UI.title(n, "HOME", Vector2(EXIT_X + 35, 420), 22, UI.ACCENT, true)
+	if player.x > EXIT_X - W:
+		UI.title(n, "HOME", _screen(Vector2(EXIT_X + 35, 420)), 22, UI.ACCENT, true)
+	else:
+		UI.title(n, "HOME >>", Vector2(W - 70, 420), 20, UI.ACCENT, true)
 	if not guest.is_empty():
 		var g: Dictionary = Data.guests[guest.id]
-		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), guest.pos + Vector2(0, -78), 15, UI.TEXT, true, true)
+		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), _screen(guest.pos + Vector2(0, -78)), 15, UI.TEXT, true, true)
 	if boss != null and not boss.defeated:
 		var bx := W / 2.0 - 200.0
 		var col := boss.hud_color()

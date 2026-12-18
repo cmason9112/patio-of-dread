@@ -15,6 +15,7 @@ var autotest := false
 var shots := ""          # folder for screenshots when run with --shots=<dir>
 var shot_taken := {}
 var shot_delay := -1.0   # seconds of game time before a shot (default depends on the phase)
+var start_favors: PackedStringArray = []
 var start_day := 1       # --day=N starts the autotest run on day N (e.g. 6 for the boss)
 
 
@@ -29,9 +30,13 @@ func _ready() -> void:
 			shot_delay = float(a.substr(13))
 		if a.begins_with("--day="):
 			start_day = int(a.substr(6))
+		if a.begins_with("--favors="):
+			start_favors = a.substr(9).split(",")
 	if autotest:
 		Game.new_run(7)
 		Game.day = start_day
+		for fid in start_favors:
+			Game.take_favor(fid)  # --favors=a,b tries out favors from day one
 		Engine.time_scale = 10.0
 		_show("expedition")
 	else:

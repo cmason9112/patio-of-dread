@@ -23,7 +23,12 @@ func _process(_delta: float) -> bool:
 	_check(Data.film_list.size() >= 30, "films loaded")
 	_check(Data.guests.size() == 12, "12 guests")
 	_check(Data.buildables.size() >= 10, "10+ buildables")
-	_check(Data.favors.size() >= 10, "10+ favors")
+	_check(Data.favors.size() >= 20, "20+ favors")
+	for k in ["orbit", "magnet", "bat", "volley", "reach", "slow_aura", "dodge_burst", "regen"]:
+		var found := false
+		for fid in Data.favors:
+			found = found or Data.favors[fid].mod.has(k)
+		_check(found, "an outing favor grants %s" % k)
 	for fid in Data.starting_library:
 		_check(Data.films.has(fid), "starting film exists: %s" % fid)
 	for gid in Data.guests:
