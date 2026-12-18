@@ -1,0 +1,428 @@
+extends Node
+## Run state and the rules that connect the phases. Phases read and change
+## state only through this node, so the rules can be tested without scenes.
+
+signal phase_requested(phase: String)
+
+const SAVE_PATH := "user://run.json"
+const RESOURCE_KEYS := ["wood", "pumpkins", "fabric", "parts", "candy", "ecto"]
+
+var day := 1
+var difficulty := "Standard"
+var resources: Dictionary = {}
+var library: Array = []
+var roster: Array = []              # guest ids at the patio
+var loyalty: Dictionary = {}        # guest id -> hearts left
+var patio: Dictionary = {}          # Vector2i -> buildable id
+var entity_power := 0.0
+var favors_taken: Array = []
+var tonight: Array = []             # film ids picked for tonight
+var last_genre := ""
+var last_night: Dictionary = {}     # summary of the last screening
+var last_outing: Dictionary = {}    # summary of the last expedition
+var ending := ""                    # "", "survived", "lights_out"
+var rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_setup_input()
+
+
+# ---------------------------------------------------------------- run flow
+
+func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
+	rng.seed = seed_value if seed_value >= 0 else int(Time.get_unix_time_from_system())
+	day = 1
+	difficulty = diff
+	resources = {}
+	for k in RESOURCE_KEYS:
+		resources[k] = int(Data.season.start_resources.get(k, 0))
+	library = Data.starting_library.duplicate()
+	roster = []
+	loyalty = {}
+	for gid in Data.season.start_guests:
+		add_guest(gid)
+	patio = {}
+	for p in Data.season.start_patio:
+		patio[Vector2i(p.cell[0], p.cell[1])] = p.id
+	entity_power = 0.0
+	favors_taken = []
+	tonight = []
+	last_genre = ""
+	last_night = {}
+	last_outing = {}
+	ending = ""
+
+
+func goto(phase: String) -> void:
+	save_run()
+	phase_requested.emit(phase)
+
+
+func films_tonight() -> int:
+	return int(Data.day_info(day).films)
+
+
+func advance_day() -> void:
+	day += 1
+
+
+# ---------------------------------------------------------------- modifiers
+
+func mod(key: String) -> float:
+	var total := 0.0
+	for fid in favors_taken:
+		var m: Dictionary = Data.favors[fid].mod
+		if m.has(key):
+			total += float(m[key])
+	return total
+
+
+func take_favor(fid: String) -> void:
+	favors_taken.append(fid)
+	var f: Dictionary = Data.favors[fid]
+	if f.has("grant"):
+		for k in f.grant:
+			resources[k] = int(resources.get(k, 0)) + int(f.grant[k])
+
+
+func favor_offer(count: int = 3) -> Array:
+	var pool: Array = Data.favor_order.duplicate()
+	var out: Array = []
+	while out.size() < count and pool.size() > 0:
+		var i := rng.randi_range(0, pool.size() - 1)
+		out.append(pool[i])
+		pool.remove_at(i)
+	return out
+
+
+# ---------------------------------------------------------------- guests
+
+func add_guest(gid: String) -> bool:
+	if roster.has(gid) or not Data.guests.has(gid):
+		return false
+	roster.append(gid)
+	loyalty[gid] = 3
+	return true
+
+
+func guest_candidates() -> Array:
+	var out: Array = []
+	for gid in Data.guest_order:
+		if not roster.has(gid):
+			out.append(gid)
+	return out
+
+
+func hurt_loyalty(gid: String) -> void:
+	loyalty[gid] = int(loyalty.get(gid, 3)) - 1
+	if loyalty[gid] <= 0:
+		roster.erase(gid)
+
+
+# ---------------------------------------------------------------- resources
+
+func cost_of(bid: String) -> Dictionary:
+	var c: Dictionary = Data.buildables[bid].cost.duplicate()
+	if c.has("wood") and mod("wood_discount") > 0:
+		c.wood = max(1, int(c.wood) - int(mod("wood_discount")))
+	return c
+
+
+func can_afford(cost: Dictionary) -> bool:
+	for k in cost:
+		if int(resources.get(k, 0)) < int(cost[k]):
+			return false
+	return true
+
+
+func spend(cost: Dictionary) -> bool:
+	if not can_afford(cost):
+		return false
+	for k in cost:
+		resources[k] = int(resources[k]) - int(cost[k])
+	return true
+
+
+func gain(haul: Dictionary, factor: float = 1.0) -> Dictionary:
+	var got := {}
+	for k in haul:
+		var n := int(floor(float(haul[k]) * factor))
+		if n > 0:
+			resources[k] = int(resources.get(k, 0)) + n
+			got[k] = n
+	return got
+
+
+# ---------------------------------------------------------------- patio
+
+func fire_cell() -> Vector2i:
+	return Vector2i(Data.grid.fire_cell[0], Data.grid.fire_cell[1])
+
+
+func in_grid(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.y >= 0 and cell.x < int(Data.grid.cols) and cell.y < int(Data.grid.rows)
+
+
+func can_place(cell: Vector2i, bid: String) -> bool:
+	return in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
+
+
+func place(cell: Vector2i, bid: String) -> bool:
+	if not can_place(cell, bid):
+		return false
+	spend(cost_of(bid))
+	patio[cell] = bid
+	return true
+
+
+func remove(cell: Vector2i) -> bool:
+	if not patio.has(cell):
+		return false
+	var c: Dictionary = Data.buildables[patio[cell]].cost
+	for k in c:
+		resources[k] = int(resources.get(k, 0)) + int(floor(float(c[k]) * float(Data.refund)))
+	patio.erase(cell)
+	return true
+
+
+func _stat(key: String) -> float:
+	var total := 0.0
+	for cell in patio:
+		total += float(Data.buildables[patio[cell]].get(key, 0))
+	return total
+
+
+func _adjacency_bonus(key: String) -> float:
+	var total := 0.0
+	for rule in Data.adjacency:
+		if not rule.bonus.has(key):
+			continue
+		for cell in patio:
+			if patio[cell] != rule.a:
+				continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if patio.get(cell + d, "") == rule.b:
+					total += float(rule.bonus[key])
+					break
+	return total
+
+
+func dread() -> float:
+	return _stat("dread") + _adjacency_bonus("dread")
+
+
+func comfort() -> float:
+	return _stat("comfort") + _adjacency_bonus("comfort")
+
+
+func warmth() -> float:
+	return _stat("warmth")
+
+
+func power_use() -> float:
+	return _stat("power")
+
+
+func power_supply() -> float:
+	return float(Data.grid.base_power) + _stat("power_supply")
+
+
+func ritual() -> float:
+	return _stat("ritual")
+
+
+func seat_cells() -> Array:
+	## One entry per seat, closest to the fire first.
+	var seats: Array = []
+	for cell in patio:
+		var n := int(Data.buildables[patio[cell]].get("seats", 0))
+		for i in n:
+			seats.append(cell)
+	var fc := fire_cell()
+	seats.sort_custom(func(a, b): return a.distance_to(fc) < b.distance_to(fc))
+	return seats
+
+
+func stock_cells(kind: String) -> Array:
+	var out: Array = []
+	for cell in patio:
+		if Data.buildables[patio[cell]].get("stock", "") == kind:
+			out.append(cell)
+	return out
+
+
+# ---------------------------------------------------------------- night math
+
+func mood_rate(gid: String, film: Dictionary, ctx: Dictionary) -> float:
+	## Mood change per second for one guest. ctx holds the night's live
+	## state: seated, fire, hungry, thirsty, karen, glitch, next_to_pair.
+	var g: Dictionary = Data.guests[gid]
+	var r := 0.0
+	var match_genre: bool = g.genre == film.genre
+	if match_genre:
+		r += 2.0 if g.quirk != "superfan" else 3.2
+	else:
+		r -= 0.4
+	if g.quirk == "critic" and film.genre == last_genre:
+		r -= 1.0
+	if g.quirk == "scaredy_cat" and dread() >= 8.0:
+		r -= 0.15 * (dread() - 7.0)
+	if not ctx.get("seated", true):
+		r -= 1.2 if g.need == "seat" else 0.6
+	if float(ctx.get("fire", 60.0)) < 20.0:
+		var cold := 2.0 - warmth() * 0.3
+		if g.need == "warmth":
+			cold *= 1.5
+		r -= max(0.2, cold)
+	if ctx.get("hungry", false):
+		r -= 2.0 if g.need == "snacks" else 1.2
+	if ctx.get("thirsty", false):
+		r -= 2.0 if g.need == "drinks" else 1.2
+	if ctx.get("karen", false):
+		r -= 1.5
+	if ctx.get("glitch", false):
+		r -= 2.0
+	if ctx.get("next_to_pair", false):
+		r += 0.8
+	r += comfort() * 0.08
+	return r
+
+
+func vibes_rate(moods: Dictionary, film: Dictionary) -> float:
+	var total := 0.0
+	for gid in moods:
+		var m := float(moods[gid]) / 100.0
+		total += m * 1.0
+		if Data.guests[gid].quirk == "scaredy_cat" and film.dread >= 3:
+			total += 0.3 * m
+	return total * (1.0 + mod("vibes"))
+
+
+func power_from_vibes(vibes: float) -> float:
+	var dread_mult := 1.0 + minf(dread(), 20.0) * 0.04
+	return vibes * dread_mult * (1.0 + ritual()) * (1.0 + mod("power"))
+
+
+func toll_check() -> Dictionary:
+	var target := Data.toll_target(day)
+	if target < 0:
+		return {"toll": false}
+	target *= float(Data.season.difficulty.get(difficulty, 1.0))
+	return {"toll": true, "target": target, "passed": entity_power >= target}
+
+
+# ---------------------------------------------------------------- films
+
+func film_offer(count: int = 3) -> Array:
+	var pool: Array = library.duplicate()
+	var out: Array = []
+	while out.size() < count and pool.size() > 0:
+		var i := rng.randi_range(0, pool.size() - 1)
+		out.append(pool[i])
+		pool.remove_at(i)
+	return out
+
+
+func random_unowned_film() -> String:
+	var pool: Array = []
+	for f in Data.film_list:
+		if not library.has(f.id):
+			pool.append(f.id)
+	if pool.is_empty():
+		return ""
+	return pool[rng.randi_range(0, pool.size() - 1)]
+
+
+func crowd_genres() -> Dictionary:
+	var counts := {}
+	for gid in roster:
+		var g: String = Data.guests[gid].genre
+		counts[g] = int(counts.get(g, 0)) + 1
+	return counts
+
+
+# ---------------------------------------------------------------- saving
+
+func save_run() -> void:
+	var p := {}
+	for cell in patio:
+		p["%d,%d" % [cell.x, cell.y]] = patio[cell]
+	var d := {"day": day, "difficulty": difficulty, "resources": resources, "library": library,
+		"roster": roster, "loyalty": loyalty, "patio": p, "entity_power": entity_power,
+		"favors": favors_taken, "last_genre": last_genre, "ending": ending}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(d))
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func load_run() -> bool:
+	if not has_save():
+		return false
+	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	day = int(d.day)
+	difficulty = d.difficulty
+	resources = {}
+	for k in d.resources:
+		resources[k] = int(d.resources[k])
+	library = d.library
+	roster = d.roster
+	loyalty = d.loyalty
+	patio = {}
+	for key in d.patio:
+		var parts: PackedStringArray = key.split(",")
+		patio[Vector2i(int(parts[0]), int(parts[1]))] = d.patio[key]
+	entity_power = float(d.entity_power)
+	favors_taken = d.favors
+	last_genre = d.last_genre
+	ending = d.ending
+	return true
+
+
+# ---------------------------------------------------------------- input
+
+func _setup_input() -> void:
+	## Keyboard, mouse and controller bindings, defined in code so they are
+	## easy to read and change in one place.
+	var keys := {
+		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
+		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
+		"attack": [KEY_SPACE, KEY_J], "dodge": [KEY_SHIFT, KEY_K],
+		"interact": [KEY_E, KEY_L], "confirm": [KEY_ENTER], "cancel": [KEY_ESCAPE, KEY_Q],
+	}
+	var pads := {
+		"attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B], "interact": [JOY_BUTTON_A],
+		"confirm": [JOY_BUTTON_START], "cancel": [JOY_BUTTON_Y],
+		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
+		"move_up": [JOY_BUTTON_DPAD_UP], "move_down": [JOY_BUTTON_DPAD_DOWN],
+	}
+	var axes := {
+		"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0],
+	}
+	for action in keys:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.3)
+		for k in keys[action]:
+			var e := InputEventKey.new()
+			e.physical_keycode = k
+			InputMap.action_add_event(action, e)
+	for action in pads:
+		for b in pads[action]:
+			var e := InputEventJoypadButton.new()
+			e.button_index = b
+			InputMap.action_add_event(action, e)
+	for action in axes:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axes[action][0]
+		e.axis_value = axes[action][1]
+		InputMap.action_add_event(action, e)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	InputMap.action_add_event("attack", click)

@@ -1,0 +1,208 @@
+extends Node2D
+## Dusk phase: spend resources on the patio grid, then pick tonight's film(s).
+
+const CELL := 84
+const ORIGIN := Vector2(60, 170)
+
+var selected := ""
+var cursor := Vector2i(0, 0)
+var ui_root: Control
+var info: Label
+var stats: Label
+var film_box: VBoxContainer
+var picks: Array = []
+var needed := 1
+var auto := false
+var auto_t := 0.0
+
+
+func _ready() -> void:
+	auto = get_meta("autotest", false)
+	needed = Game.films_tonight()
+	ui_root = Control.new()
+	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ui_root)
+	var o: Dictionary = Game.last_outing
+	var day_type: String = Data.day_info(Game.day).type
+	UI.label(ui_root, "DUSK · DAY %d%s" % [Game.day, "  ·  DOUBLE FEATURE + TOLL NIGHT" if day_type == "double_feature" else ""], Vector2(60, 16), 28, UI.ACCENT)
+	var recap: String = str(o.get("note", ""))
+	if o.has("got") and not o.got.is_empty():
+		recap += "  Brought home: %s." % UI.cost_text(o.got)
+	if o.get("film", "") != "":
+		recap += "  New film: %s." % Data.films[o.film].title
+	for gid in o.get("joined", []):
+		recap += "  %s joined!" % Data.guests[gid].name
+	var r := UI.label(ui_root, recap, Vector2(60, 56), 16, UI.QUIET)
+	r.size = Vector2(1160, 40)
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info = UI.label(ui_root, "", Vector2(60, 108), 18, UI.TEXT)
+	stats = UI.label(ui_root, "", Vector2(60, 610), 17, UI.TEXT)
+	_palette()
+	_films()
+	UI.button(ui_root, "Start the screening (Enter)", Vector2(880, 650), Vector2(360, 50), _start_night)
+	_refresh()
+
+
+func _palette() -> void:
+	UI.label(ui_root, "BUILD (click a piece, then a cell · right-click removes)", Vector2(760, 100), 16, UI.QUIET)
+	var y := 126
+	for bid in Data.buildable_order:
+		var b: Dictionary = Data.buildables[bid]
+		var btn := UI.button(ui_root, "%s  (%s)" % [b.name, UI.cost_text(Game.cost_of(bid))], Vector2(760, y), Vector2(480, 30), _select.bind(bid))
+		btn.add_theme_font_size_override("font_size", 15)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 33
+
+
+func _films() -> void:
+	UI.label(ui_root, "TONIGHT'S FILM%s (pick %d)" % ["S" if needed > 1 else "", needed], Vector2(760, 530), 16, UI.QUIET)
+	film_box = VBoxContainer.new()
+	film_box.position = Vector2(760, 552)
+	ui_root.add_child(film_box)
+	for fid in Game.film_offer(3 if needed == 1 else 4):
+		var f: Dictionary = Data.films[fid]
+		var b := Button.new()
+		b.text = "%s (%d) · %s · Dread %d" % [f.title, f.year, f.genre, f.dread]
+		b.toggle_mode = true
+		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_color_override("font_color", UI.GENRE_COLORS.get(f.genre, UI.TEXT))
+		b.toggled.connect(_pick.bind(fid, b))
+		film_box.add_child(b)
+
+
+func _select(bid: String) -> void:
+	selected = bid
+	_refresh()
+
+
+func _pick(on: bool, fid: String, b: Button) -> void:
+	if on:
+		if picks.size() >= needed:
+			b.set_pressed_no_signal(false)
+			return
+		picks.append(fid)
+	else:
+		picks.erase(fid)
+	_refresh()
+
+
+func _start_night() -> void:
+	if picks.size() < needed:
+		for b in film_box.get_children():
+			if picks.size() >= needed:
+				break
+			if not b.button_pressed:
+				b.button_pressed = true
+	Game.tonight = picks.duplicate()
+	Game.goto("night")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		var cell := _cell_at(event.position)
+		if Game.in_grid(cell):
+			cursor = cell
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				_place(cell)
+			elif event.button_index == MOUSE_BUTTON_RIGHT:
+				Game.remove(cell)
+			_refresh()
+	elif event is InputEventMouseMotion:
+		var cell := _cell_at(event.position)
+		if Game.in_grid(cell):
+			cursor = cell
+			queue_redraw()
+	if event.is_action_pressed("move_left"):
+		cursor.x = max(0, cursor.x - 1)
+	elif event.is_action_pressed("move_right"):
+		cursor.x = min(int(Data.grid.cols) - 1, cursor.x + 1)
+	elif event.is_action_pressed("move_up"):
+		cursor.y = max(0, cursor.y - 1)
+	elif event.is_action_pressed("move_down"):
+		cursor.y = min(int(Data.grid.rows) - 1, cursor.y + 1)
+	elif event.is_action_pressed("interact"):
+		_place(cursor)
+	elif event.is_action_pressed("cancel"):
+		Game.remove(cursor)
+	elif event.is_action_pressed("confirm"):
+		_start_night()
+	_refresh()
+
+
+func _place(cell: Vector2i) -> void:
+	if selected != "" and not Game.place(cell, selected):
+		info.text = "Can't build %s there (blocked or not enough resources)." % Data.buildables[selected].name
+
+
+func _cell_at(p: Vector2) -> Vector2i:
+	var local := (p - ORIGIN) / CELL
+	return Vector2i(int(floor(local.x)), int(floor(local.y)))
+
+
+func _refresh() -> void:
+	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build."
+	info.text = UI.resources_text(Game.resources) + "\n" + sel
+	var crowd := Game.crowd_genres()
+	var cg: Array = []
+	for g in crowd:
+		cg.append("%s %d" % [g, crowd[g]])
+	var over := Game.power_use() > Game.power_supply()
+	stats.text = "Seats %d for %d guests · Dread %.0f · Comfort %.0f · Warmth %.0f · Power %.0f/%.0f%s\nCrowd loves: %s · Entity Power %.0f" % [
+		Game.seat_cells().size(), Game.roster.size(), Game.dread(), Game.comfort(), Game.warmth(),
+		Game.power_use(), Game.power_supply(), "  OVERLOAD: the TV will glitch" if over else "",
+		", ".join(cg), Game.entity_power]
+	queue_redraw()
+
+
+func _describe(bid: String) -> String:
+	var b: Dictionary = Data.buildables[bid]
+	var bits: Array = [b.cat]
+	for k in ["seats", "dread", "comfort", "warmth", "power", "power_supply", "capacity"]:
+		if b.has(k):
+			bits.append("%s %s" % [k.replace("_", " "), str(b[k])])
+	if b.has("ritual"):
+		bits.append("+%d%% Entity Power" % int(float(b.ritual) * 100))
+	return ", ".join(bits)
+
+
+func _process(delta: float) -> void:
+	if not auto:
+		return
+	auto_t += delta
+	if auto_t > 0.5:
+		auto_t = -999.0
+		# Autotest: build what we can afford, then start.
+		for bid in ["lawn_chair", "jack_o_lantern", "tombstone", "cider_cauldron", "lawn_chair"]:
+			for y in int(Data.grid.rows):
+				var done := false
+				for x in int(Data.grid.cols):
+					if Game.place(Vector2i(x, y), bid):
+						done = true
+						break
+				if done:
+					break
+		_start_night()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 1280, 720), UI.BG)
+	var cols := int(Data.grid.cols)
+	var rows := int(Data.grid.rows)
+	draw_rect(Rect2(ORIGIN + Vector2(0, -36), Vector2(cols * CELL, 28)), Color("#e8e8f0"))
+	UI.text(self, "SCREEN", ORIGIN + Vector2(cols * CELL / 2.0, -16), 16, UI.INK, true)
+	for y in rows:
+		for x in cols:
+			var cell := Vector2i(x, y)
+			var r := Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL - 4, CELL - 4))
+			draw_rect(r, Color("#3a2a48"))
+			if cell == Game.fire_cell():
+				draw_circle(r.get_center(), 28, Color("#ff7a1e"))
+				UI.text(self, "FIRE", r.get_center() + Vector2(0, 6), 14, UI.INK, true)
+			elif Game.patio.has(cell):
+				var b: Dictionary = Data.buildables[Game.patio[cell]]
+				draw_rect(r.grow(-8), Color(b.color))
+				draw_rect(r.grow(-8), UI.INK, false, 3)
+				UI.text(self, b.name.left(10), r.get_center() + Vector2(0, 5), 12, UI.INK, true)
+			if cell == cursor:
+				draw_rect(r, UI.ACCENT, false, 4)

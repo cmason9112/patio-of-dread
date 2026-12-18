@@ -1,0 +1,167 @@
+{
+ "grid": {
+  "cols": 8,
+  "rows": 5,
+  "fire_cell": [
+   3,
+   4
+  ],
+  "base_power": 2
+ },
+ "buildables": [
+  {
+   "id": "lawn_chair",
+   "name": "Lawn Chair",
+   "cat": "Seating",
+   "cost": {
+    "wood": 2
+   },
+   "seats": 1,
+   "comfort": 0,
+   "color": "#c8955a"
+  },
+  {
+   "id": "old_couch",
+   "name": "Old Couch",
+   "cat": "Seating",
+   "cost": {
+    "wood": 3,
+    "fabric": 2
+   },
+   "seats": 2,
+   "comfort": 2,
+   "color": "#7a4a6a"
+  },
+  {
+   "id": "hay_bale",
+   "name": "Hay Bale",
+   "cat": "Seating",
+   "cost": {
+    "pumpkins": 1,
+    "wood": 1
+   },
+   "seats": 1,
+   "comfort": 0,
+   "dread": 1,
+   "color": "#d9b44a"
+  },
+  {
+   "id": "snack_table",
+   "name": "Snack Table",
+   "cat": "Food and Drink",
+   "cost": {
+    "wood": 2
+   },
+   "stock": "snack",
+   "capacity": 6,
+   "color": "#f2c14e"
+  },
+  {
+   "id": "cider_cauldron",
+   "name": "Cider Cauldron",
+   "cat": "Food and Drink",
+   "cost": {
+    "parts": 1,
+    "pumpkins": 1
+   },
+   "stock": "drink",
+   "capacity": 6,
+   "color": "#c0392b"
+  },
+  {
+   "id": "jack_o_lantern",
+   "name": "Jack-o'-Lantern",
+   "cat": "Decor",
+   "cost": {
+    "pumpkins": 1
+   },
+   "dread": 1,
+   "comfort": 1,
+   "color": "#f28a1e"
+  },
+  {
+   "id": "tombstone",
+   "name": "Tombstone",
+   "cat": "Decor",
+   "cost": {
+    "wood": 2
+   },
+   "dread": 2,
+   "color": "#8f8a99"
+  },
+  {
+   "id": "fog_machine",
+   "name": "Fog Machine",
+   "cat": "Decor",
+   "cost": {
+    "parts": 2
+   },
+   "dread": 3,
+   "power": 2,
+   "color": "#b9c7d6"
+  },
+  {
+   "id": "string_lights",
+   "name": "String Lights",
+   "cat": "Comfort",
+   "cost": {
+    "parts": 1
+   },
+   "comfort": 2,
+   "power": 1,
+   "color": "#fff1b8"
+  },
+  {
+   "id": "heat_lamp",
+   "name": "Heat Lamp",
+   "cat": "Warmth",
+   "cost": {
+    "parts": 2
+   },
+   "warmth": 3,
+   "power": 2,
+   "color": "#ff8a5a"
+  },
+  {
+   "id": "generator",
+   "name": "Generator",
+   "cat": "Power",
+   "cost": {
+    "parts": 3
+   },
+   "power_supply": 5,
+   "color": "#4a5a4a"
+  },
+  {
+   "id": "static_shrine",
+   "name": "Static Shrine",
+   "cat": "Ritual",
+   "cost": {
+    "ecto": 1,
+    "wood": 1
+   },
+   "ritual": 0.15,
+   "dread": 1,
+   "color": "#6b3fa0"
+  }
+ ],
+ "adjacency": [
+  {
+   "a": "fog_machine",
+   "b": "tombstone",
+   "bonus": {
+    "dread": 1
+   },
+   "text": "Fog next to a tombstone: +1 Dread"
+  },
+  {
+   "a": "jack_o_lantern",
+   "b": "hay_bale",
+   "bonus": {
+    "comfort": 1
+   },
+   "text": "Jack-o'-lantern next to a hay bale: +1 comfort"
+  }
+ ],
+ "refund": 0.5
+}

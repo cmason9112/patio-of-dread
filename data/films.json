@@ -1,0 +1,343 @@
+{
+ "genres": [
+  "Family",
+  "Slasher",
+  "Comedy",
+  "Classic",
+  "Creature",
+  "Supernatural"
+ ],
+ "films": [
+  {
+   "id": "late_night_with_the_devil",
+   "title": "Late Night With the Devil",
+   "year": 2023,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "oddity",
+   "title": "Oddity",
+   "year": 2024,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "the_first_omen",
+   "title": "The First Omen",
+   "year": 2024,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "maxxxine",
+   "title": "MaXXXine",
+   "year": 2024,
+   "genre": "Slasher",
+   "dread": 2,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "companion",
+   "title": "Companion",
+   "year": 2025,
+   "genre": "Comedy",
+   "dread": 2,
+   "echo": "killer_doll",
+   "rarity": "common"
+  },
+  {
+   "id": "weapons",
+   "title": "Weapons",
+   "year": 2025,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "long_fingered_stalker",
+   "rarity": "common"
+  },
+  {
+   "id": "sinners",
+   "title": "Sinners",
+   "year": 2025,
+   "genre": "Creature",
+   "dread": 3,
+   "echo": "the_count",
+   "rarity": "common"
+  },
+  {
+   "id": "nosferatu",
+   "title": "Nosferatu",
+   "year": 2024,
+   "genre": "Classic",
+   "dread": 3,
+   "echo": "the_count",
+   "rarity": "common"
+  },
+  {
+   "id": "heretic",
+   "title": "Heretic",
+   "year": 2024,
+   "genre": "Slasher",
+   "dread": 3,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "bring_her_back",
+   "title": "Bring Her Back",
+   "year": 2025,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "a_quiet_place_day_one",
+   "title": "A Quiet Place: Day One",
+   "year": 2024,
+   "genre": "Creature",
+   "dread": 2,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "m3gan_2_0",
+   "title": "M3GAN 2.0",
+   "year": 2025,
+   "genre": "Family",
+   "dread": 2,
+   "echo": "killer_doll",
+   "rarity": "common"
+  },
+  {
+   "id": "the_substance",
+   "title": "The Substance",
+   "year": 2024,
+   "genre": "Creature",
+   "dread": 3,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "longlegs",
+   "title": "Longlegs",
+   "year": 2024,
+   "genre": "Slasher",
+   "dread": 3,
+   "echo": "long_fingered_stalker",
+   "rarity": "common"
+  },
+  {
+   "id": "the_fly",
+   "title": "The Fly",
+   "year": 1986,
+   "genre": "Classic",
+   "dread": 3,
+   "echo": "the_beast",
+   "rarity": "rare"
+  },
+  {
+   "id": "alien",
+   "title": "Alien",
+   "year": 1979,
+   "genre": "Classic",
+   "dread": 3,
+   "echo": "the_beast",
+   "rarity": "rare"
+  },
+  {
+   "id": "beetlejuice",
+   "title": "Beetlejuice",
+   "year": 1988,
+   "genre": "Family",
+   "dread": 1,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "ghostbusters",
+   "title": "Ghostbusters",
+   "year": 1984,
+   "genre": "Family",
+   "dread": 1,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "shaun_of_the_dead",
+   "title": "Shaun of the Dead",
+   "year": 2004,
+   "genre": "Comedy",
+   "dread": 2,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "freaky",
+   "title": "Freaky",
+   "year": 2020,
+   "genre": "Comedy",
+   "dread": 2,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "cocaine_bear",
+   "title": "Cocaine Bear",
+   "year": 2023,
+   "genre": "Comedy",
+   "dread": 2,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "werewolves_within",
+   "title": "Werewolves Within",
+   "year": 2021,
+   "genre": "Comedy",
+   "dread": 1,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "the_lost_boys",
+   "title": "The Lost Boys",
+   "year": 1987,
+   "genre": "Classic",
+   "dread": 2,
+   "echo": "the_count",
+   "rarity": "common"
+  },
+  {
+   "id": "poltergeist",
+   "title": "Poltergeist",
+   "year": 1982,
+   "genre": "Classic",
+   "dread": 2,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "the_others",
+   "title": "The Others",
+   "year": 2001,
+   "genre": "Classic",
+   "dread": 2,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "misery",
+   "title": "Misery",
+   "year": 1990,
+   "genre": "Classic",
+   "dread": 2,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "re_animator",
+   "title": "Re-Animator",
+   "year": 1985,
+   "genre": "Creature",
+   "dread": 3,
+   "echo": "the_beast",
+   "rarity": "rare"
+  },
+  {
+   "id": "train_to_busan",
+   "title": "Train to Busan",
+   "year": 2016,
+   "genre": "Creature",
+   "dread": 3,
+   "echo": "the_beast",
+   "rarity": "common"
+  },
+  {
+   "id": "talk_to_me",
+   "title": "Talk to Me",
+   "year": 2022,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "long_fingered_stalker",
+   "rarity": "common"
+  },
+  {
+   "id": "the_black_phone",
+   "title": "The Black Phone",
+   "year": 2021,
+   "genre": "Slasher",
+   "dread": 3,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "x",
+   "title": "X",
+   "year": 2022,
+   "genre": "Slasher",
+   "dread": 3,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "pearl",
+   "title": "Pearl",
+   "year": 2022,
+   "genre": "Slasher",
+   "dread": 2,
+   "echo": "killer_doll",
+   "rarity": "common"
+  },
+  {
+   "id": "m3gan",
+   "title": "M3GAN",
+   "year": 2022,
+   "genre": "Family",
+   "dread": 2,
+   "echo": "killer_doll",
+   "rarity": "common"
+  },
+  {
+   "id": "the_witches_2020",
+   "title": "The Witches (2020)",
+   "year": 2020,
+   "genre": "Family",
+   "dread": 1,
+   "echo": "static",
+   "rarity": "common"
+  },
+  {
+   "id": "fear_street_part_one_1994",
+   "title": "Fear Street Part One: 1994",
+   "year": 2021,
+   "genre": "Slasher",
+   "dread": 2,
+   "echo": "masked_slasher",
+   "rarity": "common"
+  },
+  {
+   "id": "evil_dead_rise",
+   "title": "Evil Dead Rise",
+   "year": 2023,
+   "genre": "Supernatural",
+   "dread": 3,
+   "echo": "long_fingered_stalker",
+   "rarity": "common"
+  }
+ ],
+ "starting_library": [
+  "beetlejuice",
+  "ghostbusters",
+  "shaun_of_the_dead",
+  "the_lost_boys",
+  "maxxxine"
+ ]
+}

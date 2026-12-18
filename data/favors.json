@@ -1,0 +1,102 @@
+{
+ "favors": [
+  {
+   "id": "quick_feet",
+   "name": "Quick Feet",
+   "desc": "David moves 15% faster.",
+   "mod": {
+    "speed": 0.15
+   }
+  },
+  {
+   "id": "long_dusk",
+   "name": "Long Dusk",
+   "desc": "+15 seconds of daylight on outings.",
+   "mod": {
+    "daylight": 15
+   }
+  },
+  {
+   "id": "slow_burn",
+   "name": "Slow Burn",
+   "desc": "The fire burns 25% slower.",
+   "mod": {
+    "fire_decay": -0.25
+   }
+  },
+  {
+   "id": "sweet_tooth",
+   "name": "Sweet Tooth",
+   "desc": "Every candy restock gives 2 extra snacks.",
+   "mod": {
+    "snack_bonus": 2
+   }
+  },
+  {
+   "id": "hoarder",
+   "name": "Hoarder",
+   "desc": "Gather +1 from every resource pile.",
+   "mod": {
+    "gather": 1
+   }
+  },
+  {
+   "id": "thick_skin",
+   "name": "Thick Skin",
+   "desc": "+1 health on outings.",
+   "mod": {
+    "hp": 1
+   }
+  },
+  {
+   "id": "hype",
+   "name": "Hype Machine",
+   "desc": "+10% vibes from every guest.",
+   "mod": {
+    "vibes": 0.1
+   }
+  },
+  {
+   "id": "dark_bargain",
+   "name": "Dark Bargain",
+   "desc": "+20% Entity Power, but guests start 10 mood lower.",
+   "mod": {
+    "power": 0.2,
+    "start_mood": -10
+   }
+  },
+  {
+   "id": "hoa_loophole",
+   "name": "HOA Loophole",
+   "desc": "Karen shows up half as often.",
+   "mod": {
+    "karen_rate": -0.5
+   }
+  },
+  {
+   "id": "good_dogs",
+   "name": "Good Dogs",
+   "desc": "The dogs stay home more often.",
+   "mod": {
+    "dog_rate": -0.5
+   }
+  },
+  {
+   "id": "ectoplasm_drip",
+   "name": "Ectoplasm Drip",
+   "desc": "Gain 1 ectoplasm now.",
+   "mod": {},
+   "grant": {
+    "ecto": 1
+   }
+  },
+  {
+   "id": "cheap_lumber",
+   "name": "Cheap Lumber",
+   "desc": "Wood costs 1 less on every build (minimum 1).",
+   "mod": {
+    "wood_discount": 1
+   }
+  }
+ ]
+}

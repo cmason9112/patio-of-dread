@@ -1,0 +1,116 @@
+{
+ "guests": [
+  {
+   "id": "terry",
+   "name": "Terry",
+   "genre": "Family",
+   "need": "warmth",
+   "quirk": "pair",
+   "pair": "gary",
+   "color": "#e8552a",
+   "tall": false
+  },
+  {
+   "id": "gary",
+   "name": "Gary",
+   "genre": "Slasher",
+   "need": "seat",
+   "quirk": "pair",
+   "pair": "terry",
+   "color": "#8fbfd6",
+   "tall": true
+  },
+  {
+   "id": "jesse",
+   "name": "Jesse",
+   "genre": "Comedy",
+   "need": "snacks",
+   "quirk": "talker",
+   "color": "#8d8d92"
+  },
+  {
+   "id": "chris",
+   "name": "Chris",
+   "genre": "Classic",
+   "need": "seat",
+   "quirk": "critic",
+   "color": "#26262c"
+  },
+  {
+   "id": "james",
+   "name": "James",
+   "genre": "Family",
+   "need": "snacks",
+   "quirk": "snack_goblin",
+   "color": "#7fd13a"
+  },
+  {
+   "id": "asa",
+   "name": "Asa",
+   "genre": "Slasher",
+   "need": "drinks",
+   "quirk": "runner",
+   "color": "#2f6b3a",
+   "tall": true
+  },
+  {
+   "id": "katie",
+   "name": "Katie",
+   "genre": "Comedy",
+   "need": "warmth",
+   "quirk": "superfan",
+   "color": "#f7d9d6",
+   "tall": true
+  },
+  {
+   "id": "jackson",
+   "name": "Jackson",
+   "genre": "Classic",
+   "need": "quiet",
+   "quirk": "scaredy_cat",
+   "color": "#23305a"
+  },
+  {
+   "id": "ellen",
+   "name": "Ellen",
+   "genre": "Family",
+   "need": "warmth",
+   "quirk": "firebug",
+   "color": "#f28a1e"
+  },
+  {
+   "id": "jill",
+   "name": "Jill",
+   "genre": "Slasher",
+   "need": "drinks",
+   "quirk": "superfan",
+   "color": "#7fd13a"
+  },
+  {
+   "id": "phillip",
+   "name": "Phillip",
+   "genre": "Comedy",
+   "need": "snacks",
+   "quirk": "talker",
+   "color": "#9a1424"
+  },
+  {
+   "id": "peter",
+   "name": "Peter",
+   "genre": "Classic",
+   "need": "seat",
+   "quirk": "critic",
+   "color": "#9aae6a"
+  }
+ ],
+ "quirks": {
+  "pair": "Arrives with their partner and gains mood when seated next to them.",
+  "talker": "Chats through films: nearby guests lose a little mood, but Comedy nights get a bonus.",
+  "critic": "Loses mood if tonight repeats last night's genre.",
+  "snack_goblin": "Eats twice as many snacks.",
+  "runner": "Restocks the snack table on their own when it empties.",
+  "superfan": "Big mood boost when the film matches their genre.",
+  "scaredy_cat": "Loses mood when the patio's Dread is high, but adds extra vibes when they jump.",
+  "firebug": "Feeds the fire on their own, sometimes with things that should not burn."
+ }
+}
