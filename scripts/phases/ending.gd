@@ -51,6 +51,9 @@ func _ready() -> void:
 	var when := "Halloween night" if Game.is_final_night() else "October %d" % Game.day
 	UI.label(card, "%s · Entity Power %d · Guests %d · Films owned %d · Bosses beaten %d" % [when, int(Game.entity_power), Game.roster.size(), Game.library.size(), Game.bosses_beaten.size()], Vector2(80, 370), 20, UI.QUIET)
 	back = UI.button(card, "Back to title", Vector2(80, 430), Vector2(300, 50), func(): Game.goto("title"))
+	# a thank-you to the real host and everyone who has come to the movie nights
+	thanks = UI.label(card, "For David, who has hosted Hall-oween for years,\nand for everyone who has ever pulled up a chair on the patio. Thank you.", Vector2(80, 500), 20, Color("#ffd9a0"))
+	thanks.modulate.a = 0.0
 	var lines: Array = Data.dialogue.get("endings", {}).get(Game.ending, [])
 	if lines.is_empty() or get_meta("autotest", false):
 		_reveal()
@@ -69,6 +72,7 @@ var t := 0.0
 var card: Control
 var sting_label: Label
 var back: Button
+var thanks: Label
 
 
 ## After the last words with the Static: the ending card fades in, then its sting.
@@ -76,6 +80,7 @@ func _reveal() -> void:
 	art.visible = true
 	create_tween().tween_property(card, "modulate:a", 1.0, 1.2)
 	create_tween().tween_property(sting_label, "modulate:a", 1.0, 2.0).set_delay(2.5)
+	create_tween().tween_property(thanks, "modulate:a", 1.0, 2.5).set_delay(5.0)
 	back.grab_focus()
 
 
