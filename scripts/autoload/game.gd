@@ -20,7 +20,7 @@ var tonight: Array = []             # film ids picked for tonight
 var last_genre := ""
 var last_night: Dictionary = {}     # summary of the last screening
 var last_outing: Dictionary = {}    # summary of the last expedition
-var ending := ""                    # "", "survived", "lights_out"
+var ending := ""                    # "", "rising", "stirring", "lights_out"
 var pets: Array = []                # adopted patio pets (Calvin, after the Black Matt fight)
 var bosses_beaten: Array = []
 var rng := RandomNumberGenerator.new()
@@ -390,6 +390,36 @@ func load_run() -> bool:
 	pets = d.get("pets", [])
 	bosses_beaten = d.get("bosses_beaten", [])
 	return true
+
+
+## Zones David can walk to today, oldest first.
+func zones_open() -> Array:
+	var out: Array = []
+	for z in Data.season.zones:
+		if int(z.get("opens_day", 1)) <= day:
+			out.append(z)
+	return out
+
+
+func zone_by_id(zid: String) -> Dictionary:
+	for z in Data.season.zones:
+		if z.id == zid:
+			return z
+	return Data.season.zones[0]
+
+
+## Day 31's verdict: "rising", "stirring" or "lights_out".
+func final_verdict() -> String:
+	var goal := float(Data.season.final_goal) * float(Data.season.difficulty.get(difficulty, 1.0))
+	if entity_power >= goal:
+		return "rising"
+	if entity_power >= goal * float(Data.season.stirring_fraction):
+		return "stirring"
+	return "lights_out"
+
+
+func is_final_night() -> bool:
+	return day >= int(Data.season.days)
 
 
 ## The boss waiting on today's outing, if any (and not beaten yet).

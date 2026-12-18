@@ -932,6 +932,69 @@
     ]
    },
    "height": 120
+  },
+  "groundskeeper": {
+   "parts": [
+    {
+     "name": "leg_l",
+     "follow": "leg_l"
+    },
+    {
+     "name": "leg_r",
+     "follow": "leg_r"
+    },
+    {
+     "name": "arm_l",
+     "follow": "arm_l"
+    },
+    {
+     "name": "torso",
+     "follow": "torso"
+    },
+    {
+     "name": "prop",
+     "follow": "arm_r"
+    },
+    {
+     "name": "arm_r",
+     "follow": "arm_r"
+    },
+    {
+     "name": "head",
+     "follow": "head"
+    }
+   ],
+   "pivots": {
+    "leg_l": [
+     -6.8,
+     -29.5
+    ],
+    "leg_r": [
+     6.8,
+     -29.5
+    ],
+    "arm_l": [
+     -15.0,
+     -51.1
+    ],
+    "arm_r": [
+     15.0,
+     -51.1
+    ],
+    "torso": [
+     0.0,
+     -28.8
+    ],
+    "head": [
+     0.0,
+     -57.6
+    ],
+    "back": [
+     0.0,
+     -57.6
+    ]
+   },
+   "height": 119
   }
  },
  "sprites": {
@@ -1965,6 +2028,76 @@
     70
    ]
   },
+  "characters/groundskeeper/leg_l": {
+   "offset": [
+    -19.6,
+    -33.4
+   ],
+   "size": [
+    22,
+    39
+   ]
+  },
+  "characters/groundskeeper/leg_r": {
+   "offset": [
+    -1.6,
+    -33.4
+   ],
+   "size": [
+    21,
+    39
+   ]
+  },
+  "characters/groundskeeper/arm_l": {
+   "offset": [
+    -32.6,
+    -56.4
+   ],
+   "size": [
+    23,
+    30
+   ]
+  },
+  "characters/groundskeeper/torso": {
+   "offset": [
+    -22.6,
+    -61.4
+   ],
+   "size": [
+    45,
+    37
+   ]
+  },
+  "characters/groundskeeper/prop": {
+   "offset": [
+    16.4,
+    -57.4
+   ],
+   "size": [
+    22,
+    29
+   ]
+  },
+  "characters/groundskeeper/arm_r": {
+   "offset": [
+    9.4,
+    -56.4
+   ],
+   "size": [
+    25,
+    25
+   ]
+  },
+  "characters/groundskeeper/head": {
+   "offset": [
+    -35.6,
+    -123.4
+   ],
+   "size": [
+    71,
+    71
+   ]
+  },
   "static/static_day1": {
    "offset": [
     -107.0,
@@ -2193,6 +2326,176 @@
    "size": [
     92,
     56
+   ]
+  },
+  "pests/crow_0": {
+   "offset": [
+    -35.6,
+    -37.6
+   ],
+   "size": [
+    71,
+    44
+   ]
+  },
+  "pests/crow_1": {
+   "offset": [
+    -35.6,
+    -37.6
+   ],
+   "size": [
+    71,
+    44
+   ]
+  },
+  "pests/gourdling_0": {
+   "offset": [
+    -20.6,
+    -36.6
+   ],
+   "size": [
+    41,
+    43
+   ]
+  },
+  "pests/gourdling_1": {
+   "offset": [
+    -20.6,
+    -41.6
+   ],
+   "size": [
+    41,
+    48
+   ]
+  },
+  "pests/vhs_bat_0": {
+   "offset": [
+    -39.6,
+    -38.6
+   ],
+   "size": [
+    79,
+    44
+   ]
+  },
+  "pests/vhs_bat_1": {
+   "offset": [
+    -39.6,
+    -35.6
+   ],
+   "size": [
+    79,
+    41
+   ]
+  },
+  "pests/mannequin_0": {
+   "offset": [
+    -27.6,
+    -93.6
+   ],
+   "size": [
+    53,
+    100
+   ]
+  },
+  "pests/mannequin_1": {
+   "offset": [
+    -25.6,
+    -93.6
+   ],
+   "size": [
+    54,
+    100
+   ]
+  },
+  "pests/wisp_0": {
+   "offset": [
+    -8.6,
+    -50.6
+   ],
+   "size": [
+    17,
+    41
+   ]
+  },
+  "pests/wisp_1": {
+   "offset": [
+    -10.6,
+    -52.6
+   ],
+   "size": [
+    21,
+    43
+   ]
+  },
+  "pests/grabbing_hand_0": {
+   "offset": [
+    -21.6,
+    -41.6
+   ],
+   "size": [
+    43,
+    49
+   ]
+  },
+  "pests/grabbing_hand_1": {
+   "offset": [
+    -21.6,
+    -33.6
+   ],
+   "size": [
+    43,
+    41
+   ]
+  },
+  "bosses/scarecrow": {
+   "offset": [
+    -38.8,
+    -100.2
+   ],
+   "size": [
+    78,
+    108
+   ]
+  },
+  "bosses/gourd_king": {
+   "offset": [
+    -39.8,
+    -112.8
+   ],
+   "size": [
+    80,
+    121
+   ]
+  },
+  "bosses/rewinder": {
+   "offset": [
+    -42.0,
+    -90.2
+   ],
+   "size": [
+    84,
+    101
+   ]
+  },
+  "bosses/grave_mound": {
+   "offset": [
+    -28.0,
+    -36.2
+   ],
+   "size": [
+    56,
+    43
+   ]
+  },
+  "bosses/flaming_pumpkin": {
+   "offset": [
+    -12.8,
+    -39.6
+   ],
+   "size": [
+    26,
+    43
    ]
   },
   "patio/lawn_chair": {
@@ -2426,6 +2729,36 @@
    ]
   },
   "bg/backyard_night": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/pumpkin_patch": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/old_town": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/hollow_woods": {
    "offset": [
     0.0,
     0.0

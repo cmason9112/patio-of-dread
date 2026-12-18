@@ -100,7 +100,7 @@ func _process(_delta: float) -> bool:
 	for i in 3:
 		b.matt_hit_t = 0.0
 		b.hit(b.matt, 60.0)
-	_check(b.phase == 2 and b.pop_events().has("@spawn_flamingos"), "phase 2 at 5 hp wakes the flamingos")
+	_check(b.phase == 2 and b.pop_spawns().size() == 2, "phase 2 at 5 hp wakes two flamingos")
 	for i in 3:
 		b.matt_hit_t = 0.0
 		b.hit(b.matt, 60.0)
@@ -123,6 +123,106 @@ func _process(_delta: float) -> bool:
 	Game.new_run(2)
 	Game.load_run()
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
+	_month(Data, Game)
+	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 	return true
+
+
+func _month(Data, Game) -> void:
+	# the full month: four Toll Nights, four bosses, four zones, a marathon
+	_check(int(Data.season.days) == 31, "October has 31 days")
+	var tolls := 0
+	var bosses := 0
+	for d in range(1, 32):
+		if Data.toll_target(d) > 0:
+			tolls += 1
+		if Data.day_info(d).get("boss", "") != "":
+			bosses += 1
+			_check(Data.season.bosses.has(Data.day_info(d).boss), "boss on day %d exists" % d)
+	_check(tolls == 4, "four Toll Nights")
+	_check(bosses == 4, "four bosses")
+	_check(Data.day_info(31).type == "marathon" and int(Data.day_info(31).films) == 5, "Halloween is a five-film marathon")
+	var last := 0.0
+	for d in [7, 14, 21, 28]:
+		_check(Data.toll_target(d) > last, "toll on day %d is higher than the last" % d)
+		last = Data.toll_target(d)
+	_check(float(Data.season.final_goal) > last, "the Halloween goal tops the last toll")
+	for z in Data.season.zones:
+		for pid in z.pests:
+			_check(Data.season.pests.has(pid), "zone pest exists: %s" % pid)
+	for bid in Data.season.bosses:
+		var zid: String = Data.season.bosses[bid].zone
+		var found := false
+		for z in Data.season.zones:
+			found = found or z.id == zid
+		_check(found, "boss zone exists: %s" % bid)
+	Game.new_run(9)
+	_check(Game.zones_open().size() == 1, "one zone open on day 1")
+	Game.day = 15
+	_check(Game.zones_open().size() == 3, "three zones open on day 15")
+	Game.day = 31
+	_check(Game.is_final_night(), "day 31 is the final night")
+	var goal := float(Data.season.final_goal)
+	Game.entity_power = goal
+	_check(Game.final_verdict() == "rising", "hitting the goal is The Rising")
+	Game.entity_power = goal * float(Data.season.stirring_fraction) + 1.0
+	_check(Game.final_verdict() == "stirring", "most of the way is A Stirring")
+	Game.entity_power = 10.0
+	_check(Game.final_verdict() == "lights_out", "falling short is Lights Out")
+	Game.day = 14
+	Game.entity_power = Data.toll_target(14) + 1.0
+	_check(Game.toll_check().passed, "passing a mid-month toll")
+
+
+func _new_bosses(Data, Game) -> void:
+	var room := Rect2(0, 70, 1210, 650)
+	# Gourd King: only the smoking scarecrow (index 0) takes damage, decoys burst into crows
+	var k := BossGourdKing.new("gourd_king", Data.season.bosses.gourd_king, Game.rng)
+	_check(k.crows.size() == 3, "the King starts with two decoys")
+	var decoy: Vector2 = k.crows[1].pos
+	_check(not k.hit(decoy, 60.0) and k.hp == 10, "hitting a decoy doesn't hurt the King")
+	_check(k.pop_spawns().size() == 1 and k.crows.size() == 2, "a decoy bursts into a crow")
+	k.hit_t = 0.0
+	_check(k.hit(k.crows[0].pos, 60.0) and k.hp == 9 and k.underground(), "the real King takes the hit and ducks underground")
+	for i in 3:
+		k.sink_t = 0.0
+		k.hit_t = 0.0
+		k.hit(k.crows[0].pos, 60.0)
+	_check(k.phase == 2, "the King's phase 2 at 6 hp")
+	k.update(1.0, Vector2(100, 400), room)
+	_check(k.crows.size() == 5, "phase 2 adds decoys")
+	k.phase = 3
+	k.lob_t = 0.0
+	k.sink_t = 0.0
+	k.update(0.01, Vector2(300, 400), room)
+	_check(k.lobs.size() == 1, "phase 3 lobs a flaming pumpkin")
+	k.update(1.2, Vector2(300, 400), room)
+	_check(k.contact_damage(Vector2(300, 400)), "a pumpkin landing on David hurts")
+	# Be Kind, Rewind: armored until it fires, then it overheats
+	var r := BossRewind.new("be_kind_rewind", Data.season.bosses.be_kind_rewind, Game.rng)
+	_check(not r.hit(r.pos, 60.0) and r.hp == 10, "the rewinder is armored while idle")
+	var p := Vector2(400, 400)
+	r.state_t = 0.0
+	for i in 40:
+		r.update(0.05, p if i < 20 else p + Vector2(0, 10), room)
+	_check(r.state in ["fire", "hot"], "the rewinder fires after its tell")
+	_check(r.rewind_to != null, "the beam rewinds David")
+	r.state = "hot"
+	r.hit_t = 0.0
+	_check(r.hit(r.pos, 60.0) and r.hp == 9, "an overheated rewinder takes damage")
+	# Groundskeeper: only a dazzled Groundskeeper can be hurt
+	var g := BossGroundskeeper.new("groundskeeper", Data.season.bosses.groundskeeper, Game.rng)
+	g.pos = Vector2(600, 400)
+	_check(not g.hit(g.pos, 60.0) and g.hp == 12, "the Groundskeeper shrugs off a hit")
+	g.hit_t = 0.0
+	g.interact(Vector2(400, 400), Vector2.LEFT)
+	_check(not g.stunned(), "the flashlight pointed away does nothing")
+	g.flash_cd = 0.0
+	g.interact(Vector2(400, 400), Vector2.RIGHT)
+	_check(g.stunned(), "the flashlight dazzles him")
+	_check(g.hit(g.pos, 60.0) and g.hp == 11, "a dazzled Groundskeeper takes the hit")
+	_check(not g.contact_damage(g.pos), "a dazzled Groundskeeper can't swing")
+	g.stun_t = 0.0
+	_check(g.contact_damage(g.pos), "his shovel hurts up close")

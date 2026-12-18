@@ -1,5 +1,5 @@
 class_name BossBlackMatt
-extends RefCounted
+extends Boss
 ## The Cul-de-sac boss. Black Matt keeps his distance and whistles for his
 ## beagle Calvin, who charges at David. Toss candy (interact) and Calvin stops
 ## to eat it, which leaves Matt flustered and easy to hit.
@@ -12,10 +12,6 @@ const CHARGE_TELL := 0.5      # Calvin crouches before charging
 const CHARGE_SPEED := 520.0
 const EAT_TIME := 4.0
 
-var spec: Dictionary
-var hp := 8
-var max_hp := 8
-var phase := 1
 var matt := Vector2(1000, 400)
 var matt_hit_t := 0.0
 var calvin := Vector2(960, 470)
@@ -28,22 +24,6 @@ var whistling := 0.0
 var candy_drop: Dictionary = {}   # {pos}
 var balls: Array = []             # {pos, vel, t}
 var ball_t := 5.0
-var defeated := false
-var clock := 0.0
-var events: Array = []            # messages for the room to show
-
-
-var id := ""
-var rng: RandomNumberGenerator
-
-
-## spec is the boss's entry in the season data; rng is the run's random source.
-func _init(boss_id: String, boss_spec: Dictionary, run_rng: RandomNumberGenerator) -> void:
-	id = boss_id
-	spec = boss_spec
-	rng = run_rng
-	max_hp = int(spec.hp)
-	hp = max_hp
 
 
 func flustered() -> bool:
@@ -65,6 +45,7 @@ func update(delta: float, player: Vector2, room: Rect2) -> void:
 	want.x = clampf(want.x, room.position.x + room.size.x * 0.55, room.end.x - 60.0)
 	want.y = clampf(want.y, room.position.y + 130.0, room.end.y - 80.0)
 	matt = matt.move_toward(want, (60.0 if flustered() else 150.0) * delta)
+	pos = matt
 	_calvin(delta, player)
 	calvin = calvin.clamp(room.position + Vector2(30, 120), room.end - Vector2(30, 10))
 	# phase 3: tennis balls that Calvin chases through David
@@ -153,7 +134,8 @@ func hit(center: Vector2, radius: float) -> bool:
 	elif hp <= 5 and phase < 2:
 		phase = 2
 		events.append(spec.phase2)
-		events.append("@spawn_flamingos")
+		spawns.append({"kind": "lawn_flamingo", "pos": calvin + Vector2(40, -60)})
+		spawns.append({"kind": "lawn_flamingo", "pos": calvin + Vector2(40, 60)})
 	return true
 
 
@@ -162,7 +144,80 @@ func calvin_bites(player: Vector2) -> bool:
 	return calvin_state == "charge" and calvin.distance_to(player) < 36.0
 
 
-func pop_events() -> Array:
-	var e := events
-	events = []
-	return e
+func contact_damage(player: Vector2) -> bool:
+	return calvin_bites(player)
+
+
+func interact(player: Vector2, facing: Vector2) -> bool:
+	throw_candy(player + facing * 50.0)
+	return true
+
+
+func uses_candy() -> bool:
+	return true
+
+
+func interact_hint() -> String:
+	return "E: toss candy"
+
+
+func lock_note() -> String:
+	return "Black Matt won't let you past! Toss candy (E) to distract Calvin."
+
+
+func win_note() -> String:
+	return "Beat Black Matt! Calvin the beagle is now a patio pet (he guards the snacks)."
+
+
+# ---------------------------------------------------------------- autotest pilot
+
+## Bait Calvin with candy, then go after Matt.
+func auto_target(player: Vector2) -> Vector2:
+	if flustered():
+		return matt
+	if calvin_state == "charge" and calvin.distance_to(player) < 220.0:
+		return player + calvin_dir.orthogonal() * 100.0
+	return matt + Vector2(-240, 0)
+
+
+func auto_interact(_player: Vector2) -> bool:
+	return calvin_state in ["tell", "charge"] and candy_drop.is_empty()
+
+
+func auto_attack(player: Vector2) -> bool:
+	return flustered() and matt.distance_to(player) < 80.0
+
+
+# ---------------------------------------------------------------- drawing
+
+func draw_items(t: float, player: Vector2) -> Array:
+	var out := [[matt.y, _draw_matt.bind(t)], [calvin.y, _draw_calvin.bind(t, player)]]
+	if not candy_drop.is_empty():
+		out.append([candy_drop.pos.y - 1, func(c: CanvasItem): Art.sprite(c, "pickups/candy", candy_drop.pos + Vector2(0, 10), 0.55)])
+	return out
+
+
+func _draw_matt(c: CanvasItem, t: float) -> void:
+	var tint := Color(1, 0.5, 0.5) if matt_hit_t > 0.0 else Color.WHITE
+	Art.puppet(c, "matt", matt + Vector2(0, 26), 0.85, {"t": t, "walk": 0.0 if flustered() else 0.6,
+		"facing": -1.0, "cheer": 0.7 if whistling > 0.0 or defeated else 0.0, "tint": tint})
+
+
+func _draw_calvin(c: CanvasItem, t: float, player: Vector2) -> void:
+	var moving_c: bool = calvin_state in ["heel", "charge", "eat"]
+	var fr := int(t * (14.0 if calvin_state == "charge" else 7.0)) % 2 if moving_c else 0
+	var flip: bool = calvin_dir.x < 0.0 if calvin_state in ["tell", "charge", "sniff"] else calvin.x > player.x
+	var sy := 0.82 if calvin_state == "tell" else 1.0
+	Art.sprite_xy(c, "pests/beagle_%d" % fr, calvin + Vector2(0, 16), Vector2(-0.8 if flip else 0.8, 0.8 * sy))
+
+
+func draw_over(c: CanvasItem, _t: float) -> void:
+	for b in balls:
+		c.draw_circle(b.pos + Vector2(0, -10), 9, Color("#d8f04a"))
+		c.draw_arc(b.pos + Vector2(0, -10), 9, 0, TAU, 14, UI.INK, 3)
+	if defeated:
+		return
+	if whistling > 0.0:
+		UI.title(c, "!", matt + Vector2(0, -150), 40, UI.ACCENT, true)
+	if calvin_state == "tell":
+		UI.title(c, "!", calvin + Vector2(0, -60), 36, Color("#ff5a5a"), true)

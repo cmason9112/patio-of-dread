@@ -179,6 +179,12 @@ def prop(kind):
     if kind == 'phone':
         return (f'<g transform="rotate(-12 -62 -96)"><rect x="-76" y="-130" width="30" height="50" rx="6" fill="{INK}" {sw(4)}/>'
                 f'<rect x="-71" y="-124" width="20" height="34" rx="3" fill="#96d0e3"/></g>', 'front')
+    if kind == 'lantern':
+        return (f'<path d="M66 -86 L70 -120" stroke="{INK}" stroke-width="5"/>'
+                f'<path d="M56 -120 Q70 -138 84 -120" fill="none" stroke="{INK}" stroke-width="5"/>'
+                f'<rect x="50" y="-120" width="40" height="52" rx="8" fill="#3a3a40" {sw(4)}/>'
+                f'<g filter="url(#glow)"><rect x="57" y="-112" width="26" height="36" rx="5" fill="#ffd36a"/></g>'
+                f'<path d="M50 -94 L90 -94" stroke="{INK}" stroke-width="3"/>', 'behind')
     if kind == 'medal':
         return (f'<path d="M-30 -136 L0 -96 L30 -136" fill="none" stroke="#2f4fd8" stroke-width="9" stroke-linejoin="round"/>'
                 f'<circle cx="0" cy="-90" r="12" fill="#e8c14a" {sw(4)}/><circle cx="0" cy="-90" r="5" fill="#c79a2a"/>', 'chest')

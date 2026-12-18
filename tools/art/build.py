@@ -11,7 +11,7 @@ import json, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import style, guests, echoes, props
+import style, guests, echoes, props, zones
 from style import DEFS
 
 ROOT = HERE.parent.parent
@@ -66,7 +66,7 @@ character('david', david_body, [('leg_l', ['leg_l']), ('leg_r', ['leg_r']), ('ar
                                 ('arm_r', ['arm_r']), ('head', ['ear_l', 'ear_r', 'head', 'face', 'hair'])])
 add('characters/david/head_scared', style.david('scared'), CHAR_BOX, CHAR_SCALE, ['ear_l', 'ear_r', 'head', 'face', 'hair'])
 
-for g in guests.GUESTS + [guests.KAREN, guests.MATT]:
+for g in guests.GUESTS + [guests.KAREN, guests.MATT, zones.GROUNDSKEEPER]:
     cid = g['n'].lower()
     pr, where = guests.prop(g.get('prop', ''))
     parts = [('leg_l', ['leg_l']), ('leg_r', ['leg_r'])]
@@ -101,6 +101,17 @@ for fr in (0, 1):
     add(f'pests/dog_{fr}', props.dog(fr), (-130, -170, 290, 200), CHAR_SCALE)
     add(f'pests/beagle_{fr}', props.beagle(fr), (-130, -170, 290, 200), CHAR_SCALE)
 
+for k, f in zones.PESTS.items():
+    for fr in (0, 1):
+        add(f'pests/{k}_{fr}', f(fr), (-160, -260, 320, 290), CHAR_SCALE)
+
+# ---------------------------------------------------------------- boss props
+add('bosses/scarecrow', zones.scarecrow(False), (-130, -320, 260, 350), CHAR_SCALE)
+add('bosses/gourd_king', zones.scarecrow(True), (-130, -330, 260, 360), CHAR_SCALE)
+add('bosses/rewinder', zones.rewinder(), (-150, -270, 300, 300), CHAR_SCALE)
+add('bosses/grave_mound', zones.grave_mound(), (-100, -120, 200, 140), CHAR_SCALE)
+add('bosses/flaming_pumpkin', zones.flaming_pumpkin(), (-80, -110, 160, 130), CHAR_SCALE)
+
 # ---------------------------------------------------------------- patio pieces
 for k, f in props.BUILDABLES.items():
     add(f'patio/{k}', f(), (-140, -300, 280, 330), PROP_SCALE)
@@ -117,6 +128,9 @@ for v in (0, 1):
 # ---------------------------------------------------------------- backgrounds (full frames, no crop)
 add('bg/culdesac', props.bg_culdesac(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/backyard_night', props.bg_backyard(True), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+add('bg/pumpkin_patch', zones.bg_pumpkin_patch(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+add('bg/old_town', zones.bg_old_town(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+add('bg/hollow_woods', zones.bg_hollow_woods(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/backyard_dusk', props.bg_backyard(False), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 
 

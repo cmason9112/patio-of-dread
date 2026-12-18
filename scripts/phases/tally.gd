@@ -1,6 +1,8 @@
 extends Control
 ## Midnight: vibes become Entity Power, the Static offers favors, and on a
-## Toll Night it checks whether the patio fed it enough.
+## Toll Night it checks whether the patio fed it enough. Failing a toll ends
+## the run; passing one carries on into the next week. After the Halloween
+## marathon the Static gives its final verdict.
 
 var offer: Array = []
 var gained := 0.0
@@ -27,20 +29,29 @@ func _ready() -> void:
 	if not left.is_empty():
 		lines.append("Stormed off: %s (they lost a heart of loyalty)." % ", ".join(left))
 	UI.label(self, "\n".join(lines), Vector2(80, 110), 22, UI.TEXT)
-	if toll.toll:
-		var verdict := "The Static is satisfied. Week one survived!" if toll.passed else "The Static is NOT satisfied. The screen goes dark..."
-		UI.label(self, "TOLL NIGHT: needed %d power. %s" % [int(toll.target), verdict], Vector2(80, 260), 24, UI.ACCENT if toll.passed else Color("#ff5a5a"))
-		var b := UI.button(self, "Continue", Vector2(80, 330), Vector2(300, 50), _end)
-		b.grab_focus()
-		if get_meta("autotest", false):
-			get_tree().create_timer(0.6).timeout.connect(_end)
+	var diff := float(Data.season.difficulty.get(Game.difficulty, 1.0))
+	if Game.is_final_night():
+		var verdict := Game.final_verdict()
+		var goal := float(Data.season.final_goal) * diff
+		UI.label(self, "HALLOWEEN. The Static wanted %d power and holds %d." % [int(goal), int(Game.entity_power)], Vector2(80, 260), 24,
+			Color("#ff5a5a") if verdict == "lights_out" else UI.ACCENT)
+		_continue_to(verdict)
+		return
+	if toll.toll and not toll.passed:
+		UI.label(self, "TOLL NIGHT: needed %d power. The Static is NOT satisfied. The screen goes dark..." % int(toll.target), Vector2(80, 260), 24, Color("#ff5a5a"))
+		_continue_to("lights_out")
 		return
 	var next_toll := ""
 	for d in range(Game.day + 1, int(Data.season.days) + 1):
 		if Data.toll_target(d) > 0:
-			next_toll = "Next Toll Night: day %d, needs %d power." % [d, int(Data.toll_target(d) * float(Data.season.difficulty.get(Game.difficulty, 1.0)))]
+			next_toll = "Next Toll Night: day %d, needs %d power." % [d, int(Data.toll_target(d) * diff)]
 			break
-	UI.label(self, next_toll, Vector2(80, 260), 20, UI.QUIET)
+	if next_toll == "":
+		next_toll = "Halloween: the Static wants %d power by the end of the marathon." % int(float(Data.season.final_goal) * diff)
+	if toll.toll:
+		UI.label(self, "TOLL NIGHT PASSED: needed %d. The Static is satisfied... for now. %s" % [int(toll.target), next_toll], Vector2(80, 260), 21, UI.ACCENT)
+	else:
+		UI.label(self, next_toll, Vector2(80, 260), 20, UI.QUIET)
 	UI.label(self, "The Static whispers. Choose one favor:", Vector2(80, 320), 24, UI.ACCENT)
 	offer = Game.favor_offer(3)
 	var x := 80
@@ -68,8 +79,9 @@ func _process(delta: float) -> void:
 
 func _draw_art(n: Node2D) -> void:
 	## The Static, a little bigger every night it is fed.
-	var grow := clampf(Game.entity_power / 1400.0, 0.0, 1.0)
-	Art.sprite(n, "static/static_day1", Vector2(1080, 680 + sin(t * 1.4) * 5.0), 0.8 + 0.5 * grow, Color(1, 1, 1, 0.7 + 0.3 * grow))
+	var grow := clampf(Game.entity_power / float(Data.season.final_goal), 0.0, 1.0)
+	var look := "static/static_day31" if grow > 0.5 else "static/static_day1"
+	Art.sprite(n, look, Vector2(1080, 680 + sin(t * 1.4) * 5.0), 0.8 + 0.5 * grow, Color(1, 1, 1, 0.7 + 0.3 * grow))
 
 
 func _choose(fid: String) -> void:
@@ -78,6 +90,13 @@ func _choose(fid: String) -> void:
 	Game.goto("expedition")
 
 
-func _end() -> void:
-	Game.ending = "survived" if toll.passed else "lights_out"
+func _continue_to(ending: String) -> void:
+	var b := UI.button(self, "Continue", Vector2(80, 330), Vector2(300, 50), _end.bind(ending))
+	b.grab_focus()
+	if get_meta("autotest", false):
+		get_tree().create_timer(0.6).timeout.connect(_end.bind(ending))
+
+
+func _end(ending: String) -> void:
+	Game.ending = ending
 	Game.goto("ending")

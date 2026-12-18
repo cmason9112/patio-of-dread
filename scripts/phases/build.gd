@@ -10,7 +10,7 @@ var ui_root: Control
 var info: Label
 var res_label: Label
 var stats: Label
-var film_box: VBoxContainer
+var film_box: GridContainer
 var picks: Array = []
 var needed := 1
 var auto := false
@@ -27,7 +27,8 @@ func _ready() -> void:
 	add_child(ui_root)
 	var o: Dictionary = Game.last_outing
 	var day_type: String = Data.day_info(Game.day).type
-	UI.label(ui_root, "DUSK · DAY %d%s" % [Game.day, "  ·  DOUBLE FEATURE + TOLL NIGHT" if day_type == "double_feature" else ""], Vector2(60, 16), 28, UI.ACCENT)
+	var tag: String = {"double_feature": "  ·  DOUBLE FEATURE + TOLL NIGHT", "marathon": "  ·  HALLOWEEN MARATHON"}.get(day_type, "")
+	UI.label(ui_root, "DUSK · DAY %d%s" % [Game.day, tag], Vector2(60, 16), 28, UI.ACCENT)
 	var recap: String = str(o.get("note", ""))
 	if o.has("got") and not o.got.is_empty():
 		recap += "  Brought home: %s." % UI.cost_text(o.got)
@@ -62,13 +63,20 @@ func _palette() -> void:
 
 func _films() -> void:
 	UI.label(ui_root, "TONIGHT'S FILM%s (pick %d)" % ["S" if needed > 1 else "", needed], Vector2(760, 530), 16, UI.QUIET)
-	film_box = VBoxContainer.new()
+	# a two-column grid when the marathon needs more films than fit in a column
+	film_box = GridContainer.new()
+	film_box.columns = 1 if needed <= 2 else 2
 	film_box.position = Vector2(760, 552)
 	ui_root.add_child(film_box)
-	for fid in Game.film_offer(3 if needed == 1 else 4):
+	for fid in Game.film_offer(3 if needed == 1 else needed + 1):
 		var f: Dictionary = Data.films[fid]
 		var b := Button.new()
 		b.text = "%s (%d) · %s · Dread %d" % [f.title, f.year, f.genre, f.dread]
+		if needed > 2:
+			b.custom_minimum_size = Vector2(238, 0)
+			b.clip_text = true
+			b.tooltip_text = b.text
+			b.text = "%s · D%d" % [f.title, f.dread]
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 14)
 		var gcol: Color = UI.GENRE_COLORS.get(f.genre, UI.TEXT)

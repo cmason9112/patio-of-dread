@@ -22,6 +22,7 @@ var guests: Array = []       # {id, seat, pos, mood, want, want_t}
 var karen: Dictionary = {}
 var dogs: Array = []
 var glitch := false
+var ev_timers: Dictionary = {}     # night event -> {t, left}
 var vibes := 0.0
 var vibe_rate := 0.0
 var left_tonight: Array = []
@@ -45,6 +46,8 @@ var calvin_pos := Vector2.ZERO      # Calvin's guard spot, when he's a patio pet
 func _ready() -> void:
 	auto = get_meta("autotest", false)
 	film_len = float(Data.season.film_seconds)
+	if Data.day_info(Game.day).type == "marathon":
+		film_len = float(Data.season.get("marathon_film_seconds", film_len))
 	speed *= 1.0 + Game.mod("speed")
 	films = Game.tonight.duplicate()
 	if films.is_empty():
@@ -241,18 +244,49 @@ func _fire(delta: float) -> void:
 	fuel = clamp(fuel, 0.0, 100.0)
 
 
-func _events(delta: float) -> void:
-	var ev: Dictionary = Data.season.night_events
+## Night events (Karen, the loose dogs, the TV glitch) run on timers: each
+## waits a while before its first show, rests after it is dealt with, and
+## has a cap per night that grows with the number of films.
+func _event_timer(kind: String) -> Dictionary:
+	var spec: Dictionary = Data.season.night_events[kind]
+	var cap := 0
+	if Game.day >= int(spec.get("from_day", 1)):
+		var expect := float(spec.per_film) * films.size()
+		cap = int(expect) + (1 if Game.rng.randf() < expect - int(expect) else 0)
+	return {"t": Game.rng.randf_range(spec.first[0], spec.first[1]), "left": cap}
+
+
+## Ticks one event timer. True when the event should start now.
+func _event_due(kind: String, delta: float, speedup: float) -> bool:
+	if not ev_timers.has(kind):
+		ev_timers[kind] = _event_timer(kind)
+	var e: Dictionary = ev_timers[kind]
+	if int(e.left) <= 0:
+		return false
 	var diff := float(Data.season.difficulty.get(Game.difficulty, 1.0))
-	if karen.is_empty() and Game.rng.randf() < float(ev.karen) * diff * (1.0 + Game.mod("karen_rate")) * delta * 10.0:
+	e.t -= delta * diff * maxf(0.1, speedup)
+	if e.t > 0.0:
+		return false
+	var spec: Dictionary = Data.season.night_events[kind]
+	e.left = int(e.left) - 1
+	e.t = Game.rng.randf_range(spec.gap[0], spec.gap[1])
+	return true
+
+
+func _events(delta: float) -> void:
+	if karen.is_empty() and _event_due("karen", delta, 1.0 + Game.mod("karen_rate")):
 		karen = {"pos": Vector2(10, 300)}
 		_say("Karen incoming!")
+		if auto:
+			print("AUTOTEST event=karen day=%d" % Game.day)
 	if not karen.is_empty():
 		karen.pos = karen.pos.move_toward(_screen_center() + Vector2(-120, 80), 70.0 * delta)
-	if dogs.is_empty() and Game.rng.randf() < float(ev.dogs) * diff * (1.0 + Game.mod("dog_rate")) * delta * 10.0:
+	if dogs.is_empty() and _event_due("dogs", delta, 1.0 + Game.mod("dog_rate")):
 		for i in 2:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
 		_say("The dogs got out!")
+		if auto:
+			print("AUTOTEST event=dogs day=%d" % Game.day)
 	for d in dogs.duplicate():
 		if d.state == "loose" and calvin_pos != Vector2.ZERO and d.pos.distance_to(calvin_pos) < 170.0:
 			d.state = "fleeing"
@@ -274,8 +308,9 @@ func _events(delta: float) -> void:
 			for cell in tables:
 				if _cell_center(cell) == goal and tables[cell].count > 0:
 					tables[cell].count -= 1
+	# an overloaded power strip makes the TV glitch sooner
 	var overload: float = max(0.0, Game.power_use() - Game.power_supply())
-	if not glitch and Game.rng.randf() < (float(ev.glitch_base) + overload * 0.01) * delta * 10.0:
+	if not glitch and _event_due("glitch", delta, 1.0 + overload * 0.5):
 		glitch = true
 		_say("The TV glitched! Fix it at the screen.")
 

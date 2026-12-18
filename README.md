@@ -2,7 +2,7 @@
 
 An offline action-adventure / roguelike / patio-builder for October. David has been chosen by **The Static**, a shadowy Halloween entity, to fill his patio with guests, spooky decor and Halloween movies. Every night's vibes feed The Static. Keep it fed and it appears after the last film.
 
-This is the **vertical slice**: the first week of October at 123 North Street, with the final art style. David, twelve guests, Karen, the Static and its Villain Echoes are cutout puppets; the Cul-de-sac outing, the dusk patio and the lit night screening use the same art. Design doc: see the project thread.
+This build covers **all of October** at 123 North Street: four zones that open week by week, a boss at the end of each week, four Toll Nights, and a five-film Halloween marathon with three possible endings. Design doc: see the project thread.
 
 ## Running it
 
@@ -14,14 +14,23 @@ This is the **vertical slice**: the first week of October at 123 North Street, w
 
 | Phase | What you do |
 | --- | --- |
-| **Outing** (day) | Explore one room before sunset. Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
+| **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore it before sunset. Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
 | **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. Pick tonight's film (two on double features). |
 | **Night** (screening) | Keep the fire fed from the woodpile, restock tables, answer guest wants, and shoo off Karen and the neighbor dogs. Matching films to guests' favorite genres builds vibes. |
-| **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Day 7 is a Toll Night: reach the target or the lights go out. |
+| **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Days 7, 14, 21 and 28 are Toll Nights: reach the target or the lights go out. Day 31 is the Halloween marathon, and the Static's final verdict: **The Rising**, **A Stirring** or **Lights Out**. |
 
-## Boss: Black Matt (day 6)
+Night events (Karen, the loose dogs, the TV glitch) run on timers set in `night_events` in the season file: each has a delay before it can first appear, a rest after it is dealt with, and an expected count per film.
 
-The outing before the Toll Night ends at Black Matt, who blocks the way home. He whistles (watch for the **!** over him), and his beagle Calvin crouches and charges. Press **interact** to toss a candy: Calvin stops to eat it, Matt is flustered, and your hits land. At half health Calvin's baying wakes two lawn flamingos; near the end Matt throws tennis balls that Calvin chases right through you. Win, and Calvin comes home as a patio pet who chases the neighbor dogs off the snacks at night. Boss data lives in `data/season_october.json` under `bosses`; the fight is `scripts/boss_black_matt.gd`.
+## Bosses
+
+Each week's last outing ends at a boss who blocks the way home. Specs are in `data/season_october.json` under `bosses`; each fight is a script in `scripts/bosses/` built on `boss.gd`.
+
+| Day | Zone | Boss | How to win |
+| --- | --- | --- | --- |
+| 6 | Cul-de-sac | **Black Matt** and Calvin | Matt whistles (**!**) and Calvin charges. Press interact to toss candy: Calvin stops to eat and Matt is wide open. Flamingos at half health, tennis balls near the end. Calvin comes home as a patio pet. |
+| 13 | Pumpkin Patch | **The Gourd King** | He hides among identical scarecrows that sink and reshuffle. The real one has smoke curling off its straw. Decoys burst into crows. Near the end he lobs flaming pumpkins: step out of the shadow. |
+| 20 | Old Town | **Be Kind, Rewind** | Its eyes lock on, then a beam fires along the line. Get caught and you're rewound three seconds and hurt. Firing overheats it, and only then can it be damaged. VHS bats, then a double beam. |
+| 27 | Hollow Woods | **The Groundskeeper** | Can't be hurt until you shine the flashlight (interact) on him. Keep your distance from the shovel. Grabbing hands claw out of the graves. |
 
 ## Controls
 
@@ -40,6 +49,7 @@ The outing before the Toll Night ends at Black Matt, who blocks the way home. He
 data/            all tunable content as JSON (films, guests, buildables, favors, season)
 scripts/autoload data.gd (loads JSON) and game.gd (run state + all rules/math)
 scripts/phases/  one script per screen: title, expedition, build, night, tally, ending
+scripts/bosses/  boss.gd (shared rules) plus one script per boss
 scripts/main.gd  swaps phases; handles --autotest and --shots
 scripts/art.gd   sprite and puppet drawing
 assets/art/      rendered sprites + manifest (from tools/art/build.py)
@@ -53,7 +63,7 @@ Seasons are data-driven: `data/season_october.json` holds the calendar, tolls, d
 
 All art is generated from code, in `tools/art/`:
 
-- `style.py` (palette, David, the Static), `guests.py` (the guests, Karen, Black Matt), `echoes.py` (Villain Echoes) and `props.py` (pickups, pests, dogs, patio pieces, backgrounds) draw layered SVG.
+- `style.py` (palette, David, the Static), `guests.py` (the guests, Karen, Black Matt), `echoes.py` (Villain Echoes), `props.py` (pickups, Cul-de-sac pests, dogs, patio pieces, backgrounds) and `zones.py` (the other three zones, their pests, boss props, the Groundskeeper) draw layered SVG.
 - `build.py` renders everything to `assets/art/` with headless Chromium and writes `assets/art/manifest.json`: each image's offset from its origin and, for characters, the joint each puppet part turns around.
 - `scripts/art.gd` draws sprites and animates the puppets (walk, idle breathing, cheering, sitting) from that manifest.
 
@@ -64,9 +74,9 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 107 rule checks
+godot --headless -s tests/run_tests.gd        # 157 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
-godot --headless --fixed-fps 60 -- --autotest # bot plays all 7 days at 10x speed
+godot --headless --fixed-fps 60 -- --autotest # bot plays all 31 days at 10x speed
 ```
 
 Screenshots of each phase: `godot --rendering-driver opengl3 -- --autotest --shots=/tmp/shots` (add a run without `--autotest` to capture the title screen; `--day=6 --shot-delay=3.5` captures the boss fight). Run `godot --headless --import` once first on a fresh checkout so the images are imported.

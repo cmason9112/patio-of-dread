@@ -7,8 +7,8 @@ func _ready() -> void:
 	art = Art.layer(self, _draw_art)
 	UI.heading(self, "HALL-OWEEN", Vector2(380, 40), 84, UI.ACCENT)
 	UI.heading(self, "Patio of Dread", Vector2(420, 130), 54, Color("#c08aff"))
-	UI.label(self, "123 North Street · October · week one", Vector2(470, 210), 20, UI.QUIET)
-	UI.label(self, "Explore by day, build at dusk, host a movie at night.\nFeed the Static enough vibes to pass the Toll Night on day 7.", Vector2(360, 244), 19, UI.TEXT)
+	UI.label(self, "123 North Street · all of October", Vector2(500, 210), 20, UI.QUIET)
+	UI.label(self, "Explore by day, build at dusk, host a movie at night.\nFeed the Static through four Toll Nights and a Halloween marathon.", Vector2(360, 244), 19, UI.TEXT)
 	var y := 340
 	var first: Button = null
 	for d in ["Chill", "Standard", "Haunted", "Slasher"]:
