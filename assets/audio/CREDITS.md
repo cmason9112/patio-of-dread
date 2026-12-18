@@ -3,7 +3,8 @@
 ## Music (assets/audio/music)
 Made by Chris in Suno for Hall-oween: Patio of Dread.
 - `outing.ogg`: "Patio of Dread - Day Outings" (outings and dusk)
-- `movie_night.ogg`: "Patio of Dread - Movie Night" (nights, title, tally)
+- `title.ogg`: "Patio of Dread - Title Theme" (title screen)
+- `movie_night.ogg`: "Patio of Dread - Movie Night" (nights, tally)
 - `dusk.ogg`: "Patio of Dread - Dusk Build" (dusk)
 - `boss_black_matt.ogg`, `boss_gourd_king.ogg`, `boss_be_kind_rewind.ogg`, `boss_groundskeeper.ogg`: the four boss fights
 - `ending_rising.ogg`, `ending_stirring.ogg`, `ending_lights_out.ogg`: the ending stingers (play once)

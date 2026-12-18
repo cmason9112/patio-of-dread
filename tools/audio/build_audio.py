@@ -311,6 +311,7 @@ MUSIC = {
     'Patio_of_Dread_-_Day_Outings': 'outing',
     'Patio_of_Dread_-_Movie_Night': 'movie_night',
     'Patio_of_Dread_-_Dusk_Build': 'dusk',
+    'Patio_of_Dread_-_Title_Theme': 'title',
     'Patio_of_Dread_-_Boss__Black_Matt': 'boss_black_matt',
     'Patio_of_Dread_-_Boss__Gourd_King': 'boss_gourd_king',
     'Patio_of_Dread_-_Boss__Be_Kind,_Rewind': 'boss_be_kind_rewind',
