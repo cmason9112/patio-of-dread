@@ -128,6 +128,7 @@ func _process(_delta: float) -> bool:
 	Game.new_run(2)
 	Game.load_run()
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
+	_preshow(Data, Game)
 	_month(Data, Game)
 	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
@@ -231,3 +232,21 @@ func _new_bosses(Data, Game) -> void:
 	_check(not g.contact_damage(g.pos), "a dazzled Groundskeeper can't swing")
 	g.stun_t = 0.0
 	_check(g.contact_damage(g.pos), "his shovel hurts up close")
+
+
+func _preshow(Data, Game) -> void:
+	# pre-show chats: +1 heart (capped), a genre gift, and a film every third chat
+	Game.new_run(3)
+	var gid: String = Game.roster[0]
+	var genre: String = Data.guests[gid].genre
+	var key: String = Game.GENRE_GIFTS[genre].keys()[0]
+	var before := int(Game.resources[key])
+	var r: Dictionary = Game.chat_with(gid)
+	_check(int(Game.loyalty[gid]) == 4, "a chat adds a loyalty heart")
+	_check(int(Game.resources[key]) > before, "the guest brings a %s gift" % genre)
+	_check(r.film == "", "no film on the first chat")
+	Game.chat_with(gid)
+	var third: Dictionary = Game.chat_with(gid)
+	_check(int(Game.loyalty[gid]) == Game.MAX_LOYALTY, "loyalty caps at %d" % Game.MAX_LOYALTY)
+	_check(third.film == "" or Data.films[third.film].genre == genre, "every third chat brings a film of their genre")
+	_check(int(Game.affinity[gid]) == 3, "affinity counts chats")

@@ -14,9 +14,9 @@ This build covers **all of October** at 123 North Street: four zones that open w
 
 | Phase | What you do |
 | --- | --- |
-| **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore it before sunset. Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
+| **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore its three screens before sunset (150 s in week one, 15 s less each week). Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
 | **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. Pick tonight's film (two on double features). |
-| **Night** (screening) | Keep the fire fed from the woodpile, restock tables, answer guest wants, and shoo off Karen and the neighbor dogs. Matching films to guests' favorite genres builds vibes. |
+| **Night** (screening) | Pre-show first: guests arrive and mingle, and chatting with them (E) adds a loyalty heart and gets you a gift. Then the film plays on the screen as a short silhouette movie. Keep the fire in its cozy band, restock tables, relight jack-o'-lantern candles, and shoo off Karen and the neighbor dogs. The on-screen jump scare makes the patio scream. |
 | **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Days 7, 14, 21 and 28 are Toll Nights: reach the target or the lights go out. Day 31 is the Halloween marathon, and the Static's final verdict: **The Rising**, **A Stirring** or **Lights Out**. |
 
 Night events (Karen, the loose dogs, the TV glitch) run on timers set in `night_events` in the season file: each has a delay before it can first appear, a rest after it is dealt with, and an expected count per film.
@@ -74,7 +74,7 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 157 rule checks
+godot --headless -s tests/run_tests.gd        # 171 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 31 days at 10x speed
 ```

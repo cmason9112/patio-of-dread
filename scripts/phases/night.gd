@@ -51,6 +51,8 @@ var candles: Dictionary = {}       # jack-o'-lantern cell -> seconds of candle l
 var arrivals: Array = []           # guests still on their way: [delay, guest]
 var arrive_t := 0.0
 var screamed := -1                 # film index whose jump scare already landed
+var preshow := 30.0                # seconds of pre-show left; 0 once the film starts
+const PRESHOW_LEN := 30.0
 const GATE := Vector2(40, 470)
 const CANDLE_TIME := 40.0
 
@@ -86,14 +88,17 @@ func _ready() -> void:
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort(),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
-	# the first couple are already seated; the rest trickle in through the gate
-	for i in range(guests.size() - 1, 1, -1):
+	# pre-show: everyone arrives through the gate and mingles on the lawn, where
+	# David can chat with them before the film starts
+	for i in range(guests.size() - 1, -1, -1):
 		var g: Dictionary = guests[i]
 		guests.remove_at(i)
 		g.pos = GATE
-		g.trip = "back"
+		g.trip = "mingle"
+		g.chatted = false
+		g.dest = Vector2(Game.rng.randf_range(60, 250), Game.rng.randf_range(250, 470))
 		arrivals.push_front(g)
-	arrive_t = 4.0
+	arrive_t = 0.5
 	for cell in Game.patio:
 		if Game.patio[cell] == "jack_o_lantern":
 			candles[cell] = Game.rng.randf_range(15.0, CANDLE_TIME)
@@ -102,7 +107,7 @@ func _ready() -> void:
 		calvin_pos = (_cell_center(snacks[0]) if not snacks.is_empty() else _cell_center(Game.fire_cell())) + Vector2(46, 30)
 	_setup_scene()
 	_pick_lead()
-	_say("Now showing: %s" % _film().title)
+	_say("Pre-show! Guests are arriving. Chat with them (E), then press Enter to start the movie.")
 
 
 func _pick_lead() -> void:
@@ -133,6 +138,9 @@ func _process(delta: float) -> void:
 		intermission -= delta
 		return
 	_move(delta)
+	if preshow > 0.0:
+		_preshow(delta)
+		return
 	_fire(delta)
 	_events(delta)
 	_arrivals(delta)
@@ -200,6 +208,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
+	if preshow > 0.0:
+		for g in guests:
+			if not g.chatted and g.trip in ["mingle", "chatting"] and david.distance_to(g.pos) < REACH + 10:
+				_chat(g)
+				return
 	if glitch and david.distance_to(_screen_center()) < REACH + 40:
 		glitch = false
 		_say("TV fixed!")
@@ -248,6 +261,11 @@ func _restock(cell: Vector2i) -> void:
 
 
 func _auto_goal():
+	if preshow > 0.0:
+		for g in guests:
+			if not g.chatted and g.trip == "chatting":
+				return g.pos + Vector2(40, 0)
+		return null
 	if glitch:
 		return _screen_center() + Vector2(0, 40)
 	if _karen_here():
@@ -486,8 +504,50 @@ func _arrivals(delta: float) -> void:
 	if arrive_t <= 0.0:
 		var g: Dictionary = arrivals.pop_front()
 		guests.append(g)
-		arrive_t = 6.0
+		arrive_t = 2.0
 		_pop(GATE + Vector2(0, -70), "%s is here!" % Data.guests[g.id].name, UI.TEXT)
+
+
+## Before the first film: guests arrive and mingle, David chats with them, and
+## then everyone heads to their seats.
+func _preshow(delta: float) -> void:
+	preshow -= delta
+	_arrivals(delta)
+	for g in guests:
+		if g.trip == "mingle":
+			g.pos = g.pos.move_toward(g.dest, 120.0 * delta)
+			if g.pos.distance_to(g.dest) < 2.0:
+				g.trip = "chatting"
+	var all_done := arrivals.is_empty()
+	for g in guests:
+		all_done = all_done and g.chatted
+	if all_done and preshow > 3.0:
+		preshow = 3.0   # everyone's been greeted: start soon
+	if preshow <= 0.0 or (not auto and Input.is_action_just_pressed("confirm")):
+		_start_show()
+
+
+func _start_show() -> void:
+	preshow = 0.0
+	for g in arrivals:
+		guests.append(g)
+		g.pos = GATE
+	arrivals.clear()
+	for g in guests:
+		g.trip = "back"
+	_say("Now showing: %s" % _film().title)
+
+
+func _chat(g: Dictionary) -> void:
+	g.chatted = true
+	g.mood = minf(100.0, g.mood + 15.0)
+	var r := Game.chat_with(g.id)
+	var gd: Dictionary = Data.guests[g.id]
+	var text := "%s: +1 heart, brought %s" % [gd.name, UI.cost_text(r.gift)]
+	if r.film != "":
+		text += " and %s!" % Data.films[r.film].title
+	_say(text)
+	_pop(g.pos + Vector2(0, -80), "<3", Color("#ff7fbf"))
 
 
 ## Jack-o'-lantern candles burn down; relight them (E) for a cozy glow.
@@ -643,6 +703,10 @@ func _draw_picture(n: Node2D) -> void:
 	elif intermission > 0.0:
 		n.draw_rect(pic, Color("#1a1420"))
 		UI.title(n, "INTERMISSION", pic.get_center() + Vector2(0, 10), 30, UI.ACCENT, true)
+	elif preshow > 0.0:
+		ScreenFilm.draw(n, pic, _film(), 0.0, anim_t, lead)
+		n.draw_rect(pic, Color(0, 0, 0, 0.35))
+		UI.title(n, "COMING UP: " + str(_film().title), pic.get_center() + Vector2(0, 10), 24, UI.ACCENT, true)
 	else:
 		ScreenFilm.draw(n, pic, _film(), film_t / film_len, anim_t, lead)
 		n.draw_rect(Rect2(pic.position, Vector2(pic.size.x * film_t / film_len, 3)), Color(1, 1, 1, 0.4))
@@ -687,12 +751,12 @@ func _draw_world(n: Node2D) -> void:
 			"guest":
 				var g: Dictionary = it[2]
 				var seated := _sitting(g)
-				var walking: bool = g.trip in ["going", "back"]
+				var walking: bool = g.trip in ["going", "back", "mingle"]
 				var feet: Vector2 = g.pos + (Vector2(0, 8) if seated else Vector2(0, 26))
 				feet.y -= sin(float(g.get("jump", 0.0)) / 0.5 * PI) * 18.0
 				var happy: float = clampf((g.mood - 60.0) / 40.0, 0.0, 1.0)
 				Art.puppet(n, g.id, feet, 0.62, {"t": anim_t + g.pos.x * 0.01, "sit": seated, "walk": 1.0 if walking else 0.0,
-					"facing": -1.0 if walking and g.dest.x < g.pos.x and g.trip == "going" or walking and g.home.x < g.pos.x and g.trip == "back" else 1.0,
+					"facing": -1.0 if walking and g.dest.x < g.pos.x and g.trip in ["going", "mingle"] or walking and g.home.x < g.pos.x and g.trip == "back" else 1.0,
 					"cheer": happy * (0.5 + 0.5 * sin(anim_t * 4.0)) * 0.6, "squash": -0.03 * happy * sin(anim_t * 8.0)})
 			"karen":
 				Art.puppet(n, "karen", karen.pos + Vector2(0, 24), 0.68, {"t": anim_t * (2.0 if karen.leaving else 1.0), "walk": 1.0,
@@ -735,6 +799,10 @@ func _draw_film_clock(n: Node2D) -> void:
 	n.draw_rect(r, UI.INK, false, 3.0)
 	var left := maxf(0.0, film_len - film_t)
 	var label := "INTERMISSION" if intermission > 0.0 else "FILM %d/%d" % [film_i + 1, films.size()]
+	if preshow > 0.0:
+		UI.text(n, "PRE-SHOW · Enter to start", r.position + Vector2(r.size.x / 2.0, 20), 13, UI.QUIET, true)
+		UI.title(n, "SHOWTIME %d:%02d" % [int(preshow) / 60, int(preshow) % 60], r.position + Vector2(r.size.x / 2.0, 50), 21, UI.ACCENT, true)
+		return
 	UI.text(n, label, r.position + Vector2(r.size.x / 2.0, 20), 14, UI.QUIET, true)
 	var col := Color("#7cf2a0") if left > 10.0 else Color("#ffb347")
 	UI.title(n, "%d:%02d LEFT" % [int(left) / 60, int(left) % 60], r.position + Vector2(r.size.x / 2.0, 50), 24, col, true)
@@ -749,6 +817,12 @@ func _draw_hud(n: Node2D) -> void:
 		var top: Vector2 = g.pos + Vector2(0, -70 if _sitting(g) else -60)
 		n.draw_rect(Rect2(top + Vector2(-20, 0), Vector2(40, 7)), UI.INK)
 		n.draw_rect(Rect2(top + Vector2(-19, 1), Vector2(38 * g.mood / 100.0, 5)), Color("#ff5a5a").lerp(Color("#9ee34a"), g.mood / 100.0))
+		if preshow > 0.0 and g.trip == "chatting":
+			var b := top + Vector2(0, -22)
+			if g.chatted:
+				UI.title(n, "<3", b, 20, Color("#ff7fbf"), true)
+			else:
+				UI.text(n, "E: chat", b, 15, UI.ACCENT, true, true)
 		if g.want != "":
 			var b := top + Vector2(26, -14)
 			n.draw_circle(b, 17, Color("#f6e7cf"))

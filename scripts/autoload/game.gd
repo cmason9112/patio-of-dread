@@ -13,6 +13,12 @@ var resources: Dictionary = {}
 var library: Array = []
 var roster: Array = []              # guest ids at the patio
 var loyalty: Dictionary = {}        # guest id -> hearts left
+var affinity: Dictionary = {}       # guest id -> pre-show chats so far
+const MAX_LOYALTY := 5
+const GENRE_GIFTS := {
+	"Family": {"pumpkins": 2}, "Slasher": {"wood": 2}, "Comedy": {"candy": 3},
+	"Classic": {"fabric": 2}, "Creature": {"parts": 2}, "Supernatural": {"ecto": 1},
+}
 var patio: Dictionary = {}          # Vector2i -> buildable id
 var entity_power := 0.0
 var favors_taken: Array = []
@@ -42,6 +48,7 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	library = Data.starting_library.duplicate()
 	roster = []
 	loyalty = {}
+	affinity = {}
 	for gid in Data.season.start_guests:
 		add_guest(gid)
 	patio = {}
@@ -116,6 +123,28 @@ func guest_candidates() -> Array:
 		if not roster.has(gid):
 			out.append(gid)
 	return out
+
+
+## A pre-show chat: +1 loyalty heart (up to MAX_LOYALTY), +1 affinity, and a
+## gift from the guest's favorite genre. Every third chat they also bring a
+## film of that genre you don't own yet. Returns {"gift": {...}, "film": id}.
+func chat_with(gid: String) -> Dictionary:
+	loyalty[gid] = mini(MAX_LOYALTY, int(loyalty.get(gid, 3)) + 1)
+	affinity[gid] = int(affinity.get(gid, 0)) + 1
+	var genre: String = Data.guests[gid].genre
+	var gift: Dictionary = GENRE_GIFTS.get(genre, {"candy": 2}).duplicate()
+	if int(affinity[gid]) >= 6:
+		for k in gift:
+			gift[k] = int(gift[k]) + 1    # old friends bring more
+	gain(gift)
+	var film := ""
+	if int(affinity[gid]) % 3 == 0:
+		for f in Data.film_list:
+			if f.genre == genre and not library.has(f.id):
+				film = f.id
+				library.append(film)
+				break
+	return {"gift": gift, "film": film}
 
 
 func hurt_loyalty(gid: String) -> void:
@@ -359,7 +388,7 @@ func save_run() -> void:
 	for cell in patio:
 		p["%d,%d" % [cell.x, cell.y]] = patio[cell]
 	var d := {"day": day, "difficulty": difficulty, "resources": resources, "library": library,
-		"roster": roster, "loyalty": loyalty, "patio": p, "entity_power": entity_power,
+		"roster": roster, "loyalty": loyalty, "affinity": affinity, "patio": p, "entity_power": entity_power,
 		"favors": favors_taken, "last_genre": last_genre, "ending": ending,
 		"pets": pets, "bosses_beaten": bosses_beaten}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -385,6 +414,7 @@ func load_run() -> bool:
 	library = d.library
 	roster = d.roster
 	loyalty = d.loyalty
+	affinity = d.get("affinity", {})
 	patio = {}
 	for key in d.patio:
 		var parts: PackedStringArray = key.split(",")
