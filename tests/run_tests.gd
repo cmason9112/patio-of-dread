@@ -46,6 +46,16 @@ func _process(_delta: float) -> bool:
 	_check(Game.seat_cells().size() == 2, "two starting seats")
 	# building
 	var before: int = Game.resources.wood
+	# later-week patio pieces stay locked until their week comes round
+	_check(not Game.unlocked("coffin_couch") and not Game.unlocked_pieces().has("scarecrow"), "week 2+ pieces locked on day 1")
+	_check(not Game.place(Vector2i(0, 0), "scarecrow"), "can't build a locked piece")
+	for bid in ["scarecrow", "pumpkin_throne", "popcorn_machine", "neon_sign", "coffin_couch", "static_antenna"]:
+		_check(Data.buildables.has(bid) and Art.has("patio/" + bid), "late piece has data and art: %s" % bid)
+	Game.day = 22
+	_check(Game.unlocked_pieces().size() == Data.buildable_order.size(), "every piece unlocked by week 4")
+	Game.day = 1
+	for ev in ["crows", "tots", "surge"]:
+		_check(Data.season.night_events.has(ev) and int(Data.season.night_events[ev].from_day) >= 8, "later-week night event: %s" % ev)
 	_check(Game.place(Vector2i(0, 0), "tombstone"), "place tombstone")
 	_check(Game.resources.wood == before - 2, "tombstone costs 2 wood")
 	_check(not Game.place(Vector2i(0, 0), "tombstone"), "cell blocked")

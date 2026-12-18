@@ -50,15 +50,20 @@ func _ready() -> void:
 
 func _palette() -> void:
 	UI.label(ui_root, "BUILD (click a piece, then a cell · right-click removes)", Vector2(760, 100), 16, UI.QUIET)
-	var y := 126
-	for bid in Data.buildable_order:
+	# two compact columns: name on top, cost under it; pieces unlock as October goes on
+	var i := 0
+	for bid in Game.unlocked_pieces():
 		var b: Dictionary = Data.buildables[bid]
-		var btn := UI.button(ui_root, "%s  (%s)" % [b.name, UI.cost_text(Game.cost_of(bid))], Vector2(760, y), Vector2(480, 30), _select.bind(bid))
-		btn.add_theme_font_size_override("font_size", 15)
+		var fresh := int(b.get("unlock_day", 1)) > 1 and Game.day - int(b.unlock_day) < 7
+		var pos := Vector2(760 + (i % 2) * 244, 124 + (i / 2) * 43)
+		var btn := UI.button(ui_root, "%s%s\n%s" % [b.name, "  NEW" if fresh else "", UI.cost_text(Game.cost_of(bid))], pos, Vector2(238, 40), _select.bind(bid))
+		btn.add_theme_font_size_override("font_size", 12)
 		btn.icon = Art.tex("patio/" + bid)
 		btn.expand_icon = true
+		btn.clip_text = true
+		btn.tooltip_text = "%s · %s" % [b.name, _describe(bid)]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		y += 33
+		i += 1
 
 
 func _films() -> void:
@@ -191,7 +196,7 @@ func _process(delta: float) -> void:
 	if auto_t > 0.5:
 		auto_t = -999.0
 		# Autotest: build what we can afford, then start.
-		for bid in ["lawn_chair", "jack_o_lantern", "tombstone", "cider_cauldron", "lawn_chair"]:
+		for bid in ["lawn_chair", "jack_o_lantern", "tombstone", "cider_cauldron", "lawn_chair", "scarecrow", "popcorn_machine", "coffin_couch"]:
 			for y in int(Data.grid.rows):
 				var done := false
 				for x in int(Data.grid.cols):

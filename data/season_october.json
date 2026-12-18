@@ -379,6 +379,42 @@
    ],
    "per_film": 0.6,
    "from_day": 1
+  },
+  "crows": {
+   "first": [
+    25,
+    45
+   ],
+   "gap": [
+    45,
+    70
+   ],
+   "per_film": 0.35,
+   "from_day": 8
+  },
+  "tots": {
+   "first": [
+    15,
+    35
+   ],
+   "gap": [
+    50,
+    80
+   ],
+   "per_film": 0.35,
+   "from_day": 15
+  },
+  "surge": {
+   "first": [
+    20,
+    40
+   ],
+   "gap": [
+    45,
+    70
+   ],
+   "per_film": 0.35,
+   "from_day": 22
   }
  },
  "bosses": {

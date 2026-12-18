@@ -55,6 +55,14 @@ var preshow := 30.0                # seconds of pre-show left; 0 once the film s
 const PRESHOW_LEN := 30.0
 const GATE := Vector2(40, 470)
 const CANDLE_TIME := 40.0
+const TOT_PATIENCE := 15.0
+var crows: Dictionary = {}         # week 2+: {cell, t, leaving, pos} crows pecking at a table
+var tots: Dictionary = {}          # week 3+: trick-or-treaters at the gate {pos, t, leaving, paid}
+var tp := false                    # the yard got TP'd tonight
+var wisps: Array = []              # week 4+: static wisps drifting off the screen {pos, goal}
+var toll_night := false
+var halloween := false
+var staged := false                # --force-events screenshot run: the bot leaves the new pests alone
 
 
 func _ready() -> void:
@@ -63,6 +71,10 @@ func _ready() -> void:
 	if Data.day_info(Game.day).type == "marathon":
 		film_len = float(Data.season.get("marathon_film_seconds", film_len))
 	speed *= 1.0 + Game.mod("speed")
+	toll_night = Data.toll_target(Game.day) > 0.0
+	halloween = Data.day_info(Game.day).type == "marathon"
+	for a in OS.get_cmdline_user_args():
+		staged = staged or a.begins_with("--force-events=")
 	films = Game.tonight.duplicate()
 	if films.is_empty():
 		films = Game.film_offer(Game.films_tonight())
@@ -86,7 +98,7 @@ func _ready() -> void:
 		else:
 			pos = Vector2(ORIGIN.x + 40 + stand_x * 46, ORIGIN.y + Data.grid.rows * CELL + 30)
 			stand_x += 1
-		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort(),
+		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort() + (10.0 if halloween else 0.0),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
 	# pre-show: everyone arrives through the gate and mingles on the lawn, where
 	# David can chat with them before the film starts
@@ -200,6 +212,11 @@ func _move(delta: float) -> void:
 		if d.state == "loose" and d.pos.distance_to(david) < 34:
 			d.state = "fleeing"
 			_say("Shoo!")
+	for w in wisps.duplicate():
+		if w.pos.distance_to(david + Vector2(0, -20)) < 40:
+			wisps.erase(w)
+			vibes += 10.0
+			_pop(w.pos, "Caught! +10", Color("#c08aff"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -220,6 +237,13 @@ func _interact() -> void:
 	if _karen_here() and david.distance_to(karen.pos) < REACH:
 		karen.leaving = true
 		_say("Karen stomps off!")
+		return
+	if not tots.is_empty() and not tots.leaving and david.distance_to(tots.pos) < REACH + 20:
+		_treat()
+		return
+	if not crows.is_empty() and not crows.leaving and not staged and david.distance_to(_cell_center(crows.cell)) < REACH + 10:
+		crows.leaving = true
+		_pop(_cell_center(crows.cell) + Vector2(0, -60), "Shoo!", UI.ACCENT)
 		return
 	if david.distance_to(WOODPILE) < REACH and not carrying:
 		if int(Game.resources.wood) > 0:
@@ -273,6 +297,18 @@ func _auto_goal():
 	for d in dogs:
 		if d.state == "loose":
 			return d.pos
+	if staged:
+		pass
+	elif not tots.is_empty() and not tots.leaving and (int(Game.resources.candy) > 0 or tots.t < 6.0):
+		return tots.pos + Vector2(40, 0)
+	elif not wisps.is_empty():
+		var best: Vector2 = wisps[0].pos
+		for w in wisps:
+			if w.pos.distance_to(david) < best.distance_to(david):
+				best = w.pos
+		return best
+	elif not crows.is_empty() and not crows.leaving:
+		return _cell_center(crows.cell) + Vector2(0, 30)
 	if carrying:
 		return _cell_center(Game.fire_cell())
 	if fuel < 55.0 and int(Game.resources.wood) > 0:
@@ -312,6 +348,10 @@ func _event_timer(kind: String) -> Dictionary:
 	if Game.day >= int(spec.get("from_day", 1)):
 		var expect := float(spec.per_film) * films.size()
 		cap = int(expect) + (1 if Game.rng.randf() < expect - int(expect) else 0)
+	# --force-events=crows,tots (screenshot runs): those events show up right away
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--force-events=") and kind in a.substr(15).split(","):
+			return {"t": 1.0, "left": 1}
 	return {"t": Game.rng.randf_range(spec.first[0], spec.first[1]), "left": cap}
 
 
@@ -377,11 +417,93 @@ func _events(delta: float) -> void:
 			for cell in tables:
 				if _cell_center(cell) == goal and tables[cell].count > 0:
 					tables[cell].count -= 1
+	_later_events(delta)
 	# an overloaded power strip makes the TV glitch sooner
 	var overload: float = max(0.0, Game.power_use() - Game.power_supply())
 	if not glitch and _event_due("glitch", delta, 1.0 + overload * 0.5):
 		glitch = true
 		_say("The TV glitched! Fix it at the screen.")
+
+
+## The pests that join the nights as October goes on: crows from week 2,
+## trick-or-treaters from week 3, and static wisps from week 4.
+func _later_events(delta: float) -> void:
+	if crows.is_empty() and not tables.is_empty() and _event_due("crows", delta, 1.0):
+		var cells: Array = tables.keys()
+		var cell: Vector2i = cells[Game.rng.randi_range(0, cells.size() - 1)]
+		crows = {"cell": cell, "t": 3.0, "leaving": false, "pos": _cell_center(cell) + Vector2(-400, -260)}
+		_say("Crows! They're after the %s. Shoo them (E at the table)." % ("snacks" if tables[cell].kind == "snack" else "cider"))
+		if auto:
+			print("AUTOTEST event=crows day=%d" % Game.day)
+	if not crows.is_empty():
+		var perch := _cell_center(crows.cell) + Vector2(0, -34)
+		if crows.leaving:
+			crows.pos += Vector2(260, -220) * delta
+			if crows.pos.y < -60.0:
+				crows = {}
+		else:
+			crows.pos = crows.pos.move_toward(perch, 260.0 * delta)
+			if crows.pos.distance_to(perch) < 2.0:
+				crows.t -= delta
+				if crows.t <= 0.0:
+					crows.t = 3.0
+					var t: Dictionary = tables[crows.cell]
+					if t.count > 0:
+						t.count -= 1
+						_pop(perch + Vector2(0, -30), "CAW", Color("#d6d0e0"))
+	if tots.is_empty() and _event_due("tots", delta, 1.0):
+		tots = {"pos": GATE + Vector2(-60, 0), "t": TOT_PATIENCE, "leaving": false, "paid": false}
+		_say("Trick-or-treaters at the gate! Give them candy (E) before they get ideas.")
+		if auto:
+			print("AUTOTEST event=tots day=%d" % Game.day)
+	if not tots.is_empty():
+		if tots.leaving:
+			tots.pos.x -= 160.0 * delta
+			if tots.pos.x < -80.0:
+				tots = {}
+		else:
+			tots.pos = tots.pos.move_toward(GATE + Vector2(50, 0), 90.0 * delta)
+			tots.t -= 0.0 if staged else delta
+			if tots.t <= 0.0:
+				tots.leaving = true
+				tp = true
+				for g in guests:
+					g.mood = maxf(0.0, g.mood - 8.0)
+				_say("No treat? TRICK! They TP'd the yard. Everyone's a little grumpy.")
+	if wisps.is_empty() and not guests.is_empty() and _event_due("surge", delta, 1.0):
+		for i in 4:
+			var g: Dictionary = guests[Game.rng.randi_range(0, guests.size() - 1)]
+			wisps.append({"pos": _screen_center() + Vector2(Game.rng.randf_range(-200, 200), 30), "id": g.id, "wob": Game.rng.randf() * TAU})
+		_say("A static surge! Catch the wisps before they reach your guests.")
+		if auto:
+			print("AUTOTEST event=surge day=%d" % Game.day)
+	for w in wisps.duplicate():
+		var target_g = null
+		for g in guests:
+			if g.id == w.id:
+				target_g = g
+		if target_g == null:
+			wisps.erase(w)
+			continue
+		var goal: Vector2 = target_g.pos + Vector2(0, -30)
+		w.pos = w.pos.move_toward(goal, (6.0 if staged else 45.0) * delta) + Vector2(sin(anim_t * 3.0 + w.wob), 0) * 0.8
+		if w.pos.distance_to(goal) < 18.0:
+			wisps.erase(w)
+			target_g.mood = maxf(0.0, target_g.mood - 10.0)
+			_pop(goal + Vector2(0, -20), "-10", Color("#ff7fbf"))
+
+
+func _treat() -> void:
+	if int(Game.resources.candy) <= 0:
+		_say("No candy left for the kids! They're getting restless...")
+		return
+	Game.resources.candy = int(Game.resources.candy) - 1
+	tots.leaving = true
+	tots.paid = true
+	vibes += 12.0
+	for g in guests:
+		g.mood = minf(100.0, g.mood + 5.0)
+	_pop(tots.pos + Vector2(0, -60), "Happy Halloween! +12", UI.ACCENT)
 
 
 func _guests(delta: float) -> void:
@@ -658,7 +780,7 @@ func _setup_scene() -> void:
 	layer_world = Art.layer(self, _draw_world)
 	hud = Art.hud(self, _draw_hud)
 	var dark := CanvasModulate.new()
-	dark.color = Color(0.34, 0.29, 0.5)
+	dark.color = Color(0.46, 0.24, 0.36) if toll_night else Color(0.34, 0.29, 0.5)
 	add_child(dark)
 	fire_light = Art.light(self, _cell_center(Game.fire_cell()) + Vector2(0, -10), Color("#ff9a4a"), 360, 1.3)
 	screen_light = Art.light(self, _screen_center() + Vector2(0, 90), Color("#cfd8ff"), 520, 0.55)
@@ -666,7 +788,8 @@ func _setup_scene() -> void:
 	for cell in Game.patio:
 		var bid: String = Game.patio[cell]
 		var spec: Array = {"jack_o_lantern": [Color("#ffa040"), 150.0, 1.0], "string_lights": [Color("#fff1b8"), 190.0, 0.9],
-			"heat_lamp": [Color("#ff6a3a"), 200.0, 1.0], "static_shrine": [Color("#b070ff"), 170.0, 1.1]}.get(bid, [])
+			"heat_lamp": [Color("#ff6a3a"), 200.0, 1.0], "static_shrine": [Color("#b070ff"), 170.0, 1.1],
+			"neon_sign": [Color("#ff5aa0"), 200.0, 1.0], "static_antenna": [Color("#b070ff"), 190.0, 1.1], "popcorn_machine": [Color("#ffd25a"), 130.0, 0.8]}.get(bid, [])
 		if not spec.is_empty():
 			Art.light(self, _cell_center(cell) + Vector2(0, -20), spec[0], spec[1], spec[2])
 
@@ -680,6 +803,10 @@ func _draw_bg(n: Node2D) -> void:
 			Art.frame(n, "patio/deck_%d" % ((x + y) % 2), Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL, CELL)))
 	n.draw_rect(Rect2(ORIGIN, Vector2(cols * CELL, rows * CELL)), UI.INK, false, 4)
 	Art.sprite(n, "patio/woodpile", WOODPILE + Vector2(0, 26), 0.9)
+	if halloween:
+		for i in 6:
+			Art.sprite(n, "patio/jack_o_lantern", Vector2(36 + i * 44, 186 + (i % 2) * 6), 0.42)
+			Art.sprite(n, "patio/jack_o_lantern", Vector2(1244 - i * 44, 186 + (i % 2) * 6), 0.42)
 
 
 func _pic_rect() -> Rect2:
@@ -718,6 +845,11 @@ func _draw_echo(n: Node2D) -> void:
 	var arche: String = _film().get("echo", "static")
 	var name := "echoes/" + arche if Art.has("echoes/" + arche) else "echoes/static"
 	var wob := Vector2(sin(anim_t * 1.7) * 6.0, sin(anim_t * 1.1) * 4.0)
+	if toll_night:
+		# on a Toll Night the Static leans in: bigger, redder and harder to ignore
+		echo = maxf(echo, 0.45)
+		Art.sprite(n, name, Vector2(_screen_center().x, ORIGIN.y - 46) + wob * 1.6, 0.65 + 0.3 * echo, Color(1, 0.75, 0.75, 0.2 + 0.45 * echo))
+		return
 	Art.sprite(n, name, Vector2(_screen_center().x, ORIGIN.y - 36) + wob, 0.5 + 0.25 * echo, Color(1, 1, 1, 0.1 + 0.4 * echo))
 
 
@@ -840,10 +972,63 @@ func _draw_hud(n: Node2D) -> void:
 		n.draw_polyline(PackedVector2Array([bat + Vector2(-14, -6 - flap), bat + Vector2(-6, 1), bat, bat + Vector2(6, 1),
 			bat + Vector2(14, -6 - flap)]), UI.INK, 4.0)
 		n.draw_circle(bat, 4.0, UI.INK)
+	_draw_later_events(n)
 	for p in pops:
 		UI.title(n, p.text, p.pos, 20, Color(p.color, clampf(p.t / 0.5, 0.0, 1.0)), true)
 	_draw_film_clock(n)
+	if toll_night or halloween:
+		var banner := "HAPPY HALLOWEEN · the Static is hungry tonight" if halloween else "TOLL NIGHT · The Static is watching"
+		var bc := Color("#ffb347") if halloween else Color("#ff5a5a")
+		UI.card(n, Rect2(380, 52, 520, 30), Color(UI.INK, 0.8))
+		UI.title(n, banner, Vector2(640, 74), 18, Color(bc, 0.75 + 0.25 * sin(anim_t * 3.0)), true)
 	if _karen_here():
 		UI.title(n, "KAREN!", karen.pos + Vector2(0, -76), 20, Color("#ff7fbf"), true)
 	if message_t > 0.0 or intermission > 0.0:
 		UI.text(n, message, Vector2(640, 704), 20, UI.ACCENT, true, true)
+
+
+## Crows, trick-or-treaters, TP and static wisps, drawn on the HUD layer so
+## they read against the dark yard.
+func _draw_later_events(n: Node2D) -> void:
+	if tp:
+		for i in 7:
+			var x := ORIGIN.x - 40 + i * 120
+			var pts := PackedVector2Array()
+			for k in 9:
+				pts.append(Vector2(x + k * 15, ORIGIN.y - 8 + sin(k * 0.9 + i) * 10 + k * k * 0.6))
+			n.draw_polyline(pts, Color(1, 1, 1, 0.75), 5.0)
+	if not crows.is_empty():
+		for k in 3:
+			var p: Vector2 = crows.pos + Vector2((k - 1) * 22, (k % 2) * 6)
+			var flying: bool = crows.leaving or crows.pos.distance_to(_cell_center(crows.cell) + Vector2(0, -34)) > 2.0
+			var flap := sin(anim_t * 20.0 + k) * 7.0 if flying else 0.0
+			var hop := 0.0 if flying else absf(sin(anim_t * 6.0 + k * 1.7)) * -4.0
+			p.y += hop
+			n.draw_circle(p, 8.0, Color("#15101c"))
+			n.draw_circle(p + Vector2(7, -6), 5.0, Color("#15101c"))
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(11, -7), p + Vector2(18, -5), p + Vector2(11, -4)]), Color("#f2c14e"))
+			n.draw_circle(p + Vector2(8, -7), 1.5, Color("#fff1b8"))
+			n.draw_polyline(PackedVector2Array([p + Vector2(-12, -4 - flap), p + Vector2(-2, -2), p + Vector2(4, -4 - flap * 0.6)]), Color("#2a2234"), 4.0)
+	if not tots.is_empty():
+		for k in 3:
+			var p: Vector2 = tots.pos + Vector2(k * 26 - 26, (k % 2) * 8 - 4)
+			p.y += sin(anim_t * 5.0 + k) * 2.0
+			var col: Color = [Color("#f6f2ff"), Color("#f28a1e"), Color("#9ee34a")][k]
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-12, 0), p + Vector2(-10, -26), p + Vector2(0, -36), p + Vector2(10, -26),
+				p + Vector2(12, 0), p + Vector2(6, -4), p + Vector2(0, 0), p + Vector2(-6, -4)]), col)
+			n.draw_circle(p + Vector2(-4, -24), 2.5, UI.INK)
+			n.draw_circle(p + Vector2(4, -24), 2.5, UI.INK)
+			n.draw_rect(Rect2(p + Vector2(8, -14), Vector2(10, 10)), Color("#e06d10"))
+		if not tots.leaving:
+			var b: Vector2 = tots.pos + Vector2(0, -56)
+			UI.title(n, "TRICK OR TREAT!", b, 16, UI.ACCENT, true)
+			n.draw_rect(Rect2(b + Vector2(-36, 6), Vector2(72, 6)), UI.INK)
+			n.draw_rect(Rect2(b + Vector2(-35, 7), Vector2(70 * tots.t / TOT_PATIENCE, 4)), Color("#ff5a5a").lerp(Color("#9ee34a"), tots.t / TOT_PATIENCE))
+	for w in wisps:
+		var p: Vector2 = w.pos
+		var r := 9.0 + sin(anim_t * 9.0 + float(w.wob)) * 2.0
+		n.draw_circle(p, r + 6.0, Color(0.69, 0.44, 1.0, 0.25))
+		n.draw_circle(p, r, Color("#c08aff"))
+		n.draw_circle(p, r * 0.45, Color("#f6f2ff"))
+		for k in 3:
+			n.draw_rect(Rect2(p + Vector2(-14 + k * 9, 10 + k * 4), Vector2(6, 2)), Color("#c9b6d9", 0.6))

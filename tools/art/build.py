@@ -11,7 +11,7 @@ import json, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import style, guests, echoes, props, zones, scenes, random
+import style, guests, echoes, props, zones, scenes, pieces, random
 from style import DEFS
 
 ROOT = HERE.parent.parent
@@ -113,7 +113,7 @@ add('bosses/grave_mound', zones.grave_mound(), (-100, -120, 200, 140), CHAR_SCAL
 add('bosses/flaming_pumpkin', zones.flaming_pumpkin(), (-80, -110, 160, 130), CHAR_SCALE)
 
 # ---------------------------------------------------------------- patio pieces
-for k, f in props.BUILDABLES.items():
+for k, f in {**props.BUILDABLES, **pieces.PIECES}.items():
     add(f'patio/{k}', f(), (-140, -300, 280, 330), PROP_SCALE)
 add('patio/fire_pit', props.fire_pit(), (-130, -90, 260, 120), PROP_SCALE)
 for fr in range(3):

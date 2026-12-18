@@ -2618,6 +2618,66 @@
     90
    ]
   },
+  "patio/scarecrow": {
+   "offset": [
+    -36.8,
+    -114.0
+   ],
+   "size": [
+    75,
+    123
+   ]
+  },
+  "patio/pumpkin_throne": {
+   "offset": [
+    -51.8,
+    -123.0
+   ],
+   "size": [
+    104,
+    134
+   ]
+  },
+  "patio/popcorn_machine": {
+   "offset": [
+    -32.8,
+    -102.0
+   ],
+   "size": [
+    66,
+    112
+   ]
+  },
+  "patio/neon_sign": {
+   "offset": [
+    -41.8,
+    -86.0
+   ],
+   "size": [
+    84,
+    95
+   ]
+  },
+  "patio/coffin_couch": {
+   "offset": [
+    -49.8,
+    -102.0
+   ],
+   "size": [
+    100,
+    114
+   ]
+  },
+  "patio/static_antenna": {
+   "offset": [
+    -28.8,
+    -123.0
+   ],
+   "size": [
+    58,
+    132
+   ]
+  },
   "patio/fire_pit": {
    "offset": [
     -42.6,

@@ -197,8 +197,16 @@ func in_grid(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.y >= 0 and cell.x < int(Data.grid.cols) and cell.y < int(Data.grid.rows)
 
 
+func unlocked(bid: String) -> bool:
+	return day >= int(Data.buildables[bid].get("unlock_day", 1))
+
+
+func unlocked_pieces() -> Array:
+	return Data.buildable_order.filter(func(bid): return unlocked(bid))
+
+
 func can_place(cell: Vector2i, bid: String) -> bool:
-	return in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
+	return unlocked(bid) and in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
 
 
 func place(cell: Vector2i, bid: String) -> bool:
