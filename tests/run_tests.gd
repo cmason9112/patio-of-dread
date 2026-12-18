@@ -276,7 +276,9 @@ func _audio() -> void:
 		for m in re.search_all(FileAccess.get_file_as_string(path)):
 			asked["%s/%s" % ["sfx" if m.get_string(1) == "sfx" else "loops", m.get_string(2)]] = true
 	for e in ["rising", "stirring", "lights_out"]:
-		asked["sfx/sting_" + e] = true
+		asked["music/" + str(Audio.spec.ending_music[e])] = true
+	for b in root.get_node("Data").season.bosses:
+		asked["music/" + str(Audio.spec.boss_music[b])] = true
 	asked["sfx/step_0"] = true
 	asked["sfx/step_1"] = true
 	_check(asked.size() >= 30, "scripts use 30+ sounds (found %d)" % asked.size())

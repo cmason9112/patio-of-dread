@@ -81,6 +81,12 @@ func boss(boss_id: String) -> void:
 	music(track if track != "" else str(p.get("music", "")), float(p.get("db", -8)))
 
 
+## The ending's own stinger, played once.
+func ending(which: String) -> void:
+	var p: Dictionary = spec.get("phases", {}).get("ending", {})
+	music(str(spec.get("ending_music", {}).get(which, "")), float(p.get("db", -6)))
+
+
 ## Crossfades to a music track. A missing track keeps what's playing; the same
 ## track only eases to the new level.
 func music(track: String, db: float = -10.0) -> void:
@@ -106,7 +112,7 @@ func _cross(pair: Array, idx: String, now: String, fmt: String, name: String, db
 	if s == null:
 		return
 	if s is AudioStreamOggVorbis:
-		s.loop = true
+		s.loop = not name.begins_with("ending_")   # the ending stingers play once
 	_fade(cur, SILENT, true)
 	set(idx, 1 - int(get(idx)))
 	var nxt: AudioStreamPlayer = pair[get(idx)]

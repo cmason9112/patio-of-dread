@@ -8,7 +8,7 @@ Three sources, all free to ship:
   * the rest (ambience loops, dogs, crows, screams, Karen, chatter, footsteps)
              is synthesized here from scratch, so it's ours outright.
 
-Run:  python3 tools/audio/build_audio.py --kit <sfx-kit sounds dir> [--music <dir of WAVs>]
+Run:  python3 tools/audio/build_audio.py [--kit <sfx-kit sounds dir>] [--music <dir of WAVs>]
 Needs Python 3 with numpy, and ffmpeg with libvorbis.
 """
 import argparse, json, pathlib, subprocess, tempfile, wave
@@ -262,11 +262,21 @@ def to_ogg(src, dst, q=4, extra=()):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--kit', required=True, help='the sounds/ folder of @fastmotion/sfx (SFX Kit by Wyzowl, CC0)')
+    ap.add_argument('--kit', help='the sounds/ folder of @fastmotion/sfx (SFX Kit by Wyzowl, CC0); leave out to rebuild only music')
     ap.add_argument('--music', help='folder of the music WAVs, named as in MUSIC below')
     a = ap.parse_args()
-    kit = pathlib.Path(a.kit)
-    manifest = {'music': [], 'sfx': [], 'loops': []}
+    manifest = json.loads((OUT / 'manifest.json').read_text()) if (OUT / 'manifest.json').exists() else {'music': [], 'sfx': [], 'loops': []}
+    if a.kit:
+        _effects(pathlib.Path(a.kit), manifest)
+    if a.music:
+        _music(pathlib.Path(a.music))
+    manifest['music'] = sorted(p.stem for p in (OUT / 'music').glob('*.ogg'))
+    (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
+    print(f"audio: {len(manifest['music'])} music, {len(manifest['sfx'])} sfx, {len(manifest['loops'])} loops")
+
+
+def _effects(kit, manifest):
+    manifest['sfx'], manifest['loops'] = [], []
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
         for name, rel in KIT.items():
@@ -282,25 +292,33 @@ def main():
             write_wav(td / f'{name}.wav', x)
             to_ogg(td / f'{name}.wav', OUT / 'loops' / f'{name}.ogg')
             manifest['loops'].append(name)
-    if a.music:
-        for wav in sorted(pathlib.Path(a.music).glob('*.wav')):
-            name = MUSIC.get(wav.stem)
-            if not name:
-                continue
-            # even out loudness between tracks, short fades so the loop point doesn't click
-            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(wav)],
-                                       capture_output=True, text=True).stdout)
-            to_ogg(wav, OUT / 'music' / f'{name}.ogg', 5,
-                   ['-af', f'loudnorm=I=-18:TP=-1.5:LRA=11,afade=t=in:d=0.05,afade=t=out:st={dur - 0.3:.2f}:d=0.3'])
-    manifest['music'] = sorted(p.stem for p in (OUT / 'music').glob('*.ogg'))
-    (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
-    print(f"audio: {len(manifest['music'])} music, {len(manifest['sfx'])} sfx, {len(manifest['loops'])} loops")
+
+
+def _music(folder):
+    for wav in sorted(folder.glob('*.wav')):
+        name = MUSIC.get(wav.stem, wav.stem if wav.stem in MUSIC.values() else None)
+        if not name:
+            print('skipping', wav.name, '(not a known track name)')
+            continue
+        # even out loudness between tracks, short fades so the loop point doesn't click
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(wav)],
+                                   capture_output=True, text=True).stdout)
+        to_ogg(wav, OUT / 'music' / f'{name}.ogg', 5,
+               ['-af', f'loudnorm=I=-18:TP=-1.5:LRA=11,afade=t=in:d=0.05,afade=t=out:st={dur - 0.3:.2f}:d=0.3'])
 
 # WAV file stem (as Chris uploaded it, id prefix removed) -> game track name
 MUSIC = {
     'Patio_of_Dread_-_Day_Outings': 'outing',
     'Patio_of_Dread_-_Movie_Night': 'movie_night',
-}
+    'Patio_of_Dread_-_Dusk_Build': 'dusk',
+    'Patio_of_Dread_-_Boss__Black_Matt': 'boss_black_matt',
+    'Patio_of_Dread_-_Boss__Gourd_King': 'boss_gourd_king',
+    'Patio_of_Dread_-_Boss__Be_Kind,_Rewind': 'boss_be_kind_rewind',
+    'Patio_of_Dread_-_Boss__Groundskeeper': 'boss_groundskeeper',
+    'Patio_of_Dread_-_Ending__The_Rising': 'ending_rising',
+    'Patio_of_Dread_-_Ending__A_Stirring': 'ending_stirring',
+    'Patio_of_Dread_-_Ending__Lights_Out': 'ending_lights_out',
+}  # ending_* tracks play once; the rest loop
 
 if __name__ == '__main__':
     main()

@@ -85,7 +85,7 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 
 ## Sound
 
-- Music is Chris's Suno tracks: `outing` plays on outings and at dusk, `movie_night` on the title, nights and tally. `data/audio.json` says which track, level and ambience each phase uses, so new tracks (title, dusk, one per boss, stingers) drop in by name. Changing phase crossfades the music and ambience.
+- Music is Chris's Suno tracks: `outing` on outings, `dusk` while building, `movie_night` on the title, nights and tally, a track for each boss fight, and a stinger for each ending. `data/audio.json` says which track, level and ambience each phase uses, so a title theme drops in by name. Changing phase crossfades the music and ambience.
 - Each zone has its own ambience loop, and the patio has crickets and wind, a fire whose crackle follows the fuel, and crowd chatter during the pre-show.
 - Sound effects come from the CC0 SFX Kit by Wyzowl, plus dogs, crows, screams, Karen and footsteps synthesized for the game. See `assets/audio/CREDITS.md`.
 - Rebuild with `python3 tools/audio/build_audio.py --kit <sfx kit sounds dir> --music <folder of WAVs>` (needs numpy and ffmpeg).
