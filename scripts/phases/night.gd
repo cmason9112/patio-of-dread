@@ -73,7 +73,7 @@ func _ready() -> void:
 			pos = Vector2(ORIGIN.x + 40 + stand_x * 46, ORIGIN.y + Data.grid.rows * CELL + 30)
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort(),
-			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0})
+			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
 	if Game.pets.has("calvin"):
 		var snacks := Game.stock_cells("snack")
 		calvin_pos = (_cell_center(snacks[0]) if not snacks.is_empty() else _cell_center(Game.fire_cell())) + Vector2(46, 30)
@@ -171,8 +171,8 @@ func _interact() -> void:
 		glitch = false
 		_say("TV fixed!")
 		return
-	if not karen.is_empty() and david.distance_to(karen.pos) < REACH:
-		karen = {}
+	if _karen_here() and david.distance_to(karen.pos) < REACH:
+		karen.leaving = true
 		_say("Karen stomps off!")
 		return
 	if david.distance_to(WOODPILE) < REACH and not carrying:
@@ -212,7 +212,7 @@ func _restock(cell: Vector2i) -> void:
 func _auto_goal():
 	if glitch:
 		return _screen_center() + Vector2(0, 40)
-	if not karen.is_empty():
+	if _karen_here():
 		return karen.pos
 	for d in dogs:
 		if d.state == "loose":
@@ -273,14 +273,24 @@ func _event_due(kind: String, delta: float, speedup: float) -> bool:
 	return true
 
 
+## Karen is on the patio and complaining (not on her way out).
+func _karen_here() -> bool:
+	return not karen.is_empty() and not karen.leaving
+
+
 func _events(delta: float) -> void:
 	if karen.is_empty() and _event_due("karen", delta, 1.0 + Game.mod("karen_rate")):
-		karen = {"pos": Vector2(10, 300)}
+		karen = {"pos": Vector2(10, 300), "leaving": false}
 		_say("Karen incoming!")
 		if auto:
 			print("AUTOTEST event=karen day=%d" % Game.day)
-	if not karen.is_empty():
+	if _karen_here():
 		karen.pos = karen.pos.move_toward(_screen_center() + Vector2(-120, 80), 70.0 * delta)
+	elif not karen.is_empty():
+		# shooed: she storms back the way she came
+		karen.pos += Vector2(-260, 30) * delta
+		if karen.pos.x < -60.0:
+			karen = {}
 	if dogs.is_empty() and _event_due("dogs", delta, 1.0 + Game.mod("dog_rate")):
 		for i in 2:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
@@ -328,27 +338,11 @@ func _guests(delta: float) -> void:
 			var has_drinks := not Game.stock_cells("drink").is_empty()
 			g.want = "drink" if has_drinks and Game.rng.randf() < 0.45 else "snack"
 			g.wait = 0.0
-		if g.want != "":
-			g.wait += delta
-			if g.wait > 12.0:
-				# gives up on it, a little grumpy
-				g.want = ""
-				g.want_t = Game.rng.randf_range(12, 24)
-				g.mood = maxf(0.0, g.mood - 6.0)
-			if _take(g.want, 2 if (gd.quirk == "snack_goblin" and g.want == "snack") else 1):
-				g.want = ""
-				g.want_t = Game.rng.randf_range(12, 24)
-			elif gd.quirk == "runner" and g.want == "snack" and runner_t <= 0.0 and int(Game.resources.candy) > 0:
-				for cell in tables:
-					if tables[cell].kind == "snack":
-						_restock(cell)
-						_say("Asa sprinted a restock!")
-						runner_t = 15.0
-						break
+		_trip(g, gd, delta)
 		var ctx := {
 			"seated": g.seat != null, "fire": fuel,
 			"hungry": g.want == "snack" and hungry, "thirsty": g.want == "drink" and thirsty,
-			"karen": not karen.is_empty(), "glitch": glitch, "next_to_pair": _next_to_pair(g),
+			"karen": _karen_here(), "glitch": glitch, "next_to_pair": _next_to_pair(g),
 		}
 		g.mood = clamp(g.mood + Game.mood_rate(g.id, film, ctx) * delta, 0.0, 100.0)
 		if g.mood <= 0.0:
@@ -360,6 +354,69 @@ func _guests(delta: float) -> void:
 		moods[g.id] = g.mood
 	vibe_rate = Game.vibes_rate(moods, film) if not glitch else 0.0
 	vibes += vibe_rate * delta
+
+
+## Guests get up and walk to a stocked table for what they want, then go back
+## to their seat. With nothing stocked they wait (and grumble) where they are.
+func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
+	var n := 2 if (gd.quirk == "snack_goblin" and g.want == "snack") else 1
+	match g.trip:
+		"":
+			if g.want == "":
+				return
+			g.wait += delta
+			var cell = _stocked(g.want)
+			if cell != null:
+				g.trip = "going"
+				g.tcell = cell
+				g.dest = _cell_center(cell) + Vector2(Game.rng.randf_range(-24, 24), CELL * 0.42)
+			elif gd.quirk == "runner" and g.want == "snack" and runner_t <= 0.0 and int(Game.resources.candy) > 0:
+				for c in tables:
+					if tables[c].kind == "snack":
+						_restock(c)
+						_say("Asa sprinted a restock!")
+						runner_t = 15.0
+						break
+			elif g.wait > 12.0:
+				_give_up(g)
+		"going":
+			g.pos = g.pos.move_toward(g.dest, 120.0 * delta)
+			if g.pos.distance_to(g.dest) < 2.0:
+				g.trip = "waiting"
+		"waiting":
+			# at the table: take it if there's any, else wait for a restock
+			g.wait += delta
+			var t: Dictionary = tables[g.tcell]
+			if t.count >= 1:
+				t.count = max(0, t.count - n)
+				g.want = ""
+				g.want_t = Game.rng.randf_range(12, 24)
+				g.trip = "back"
+			elif g.wait > 12.0:
+				_give_up(g)
+				g.trip = "back"
+		"back":
+			g.pos = g.pos.move_toward(g.home, 120.0 * delta)
+			if g.pos.distance_to(g.home) < 2.0:
+				g.pos = g.home
+				g.trip = ""
+
+
+func _sitting(g: Dictionary) -> bool:
+	return g.seat != null and g.trip == ""
+
+
+func _give_up(g: Dictionary) -> void:
+	g.want = ""
+	g.want_t = Game.rng.randf_range(12, 24)
+	g.mood = maxf(0.0, g.mood - 6.0)
+
+
+func _stocked(kind: String):
+	for cell in tables:
+		if tables[cell].kind == kind and tables[cell].count > 0:
+			return cell
+	return null
 
 
 func _empty(kind: String) -> bool:
@@ -472,7 +529,7 @@ func _draw_world(n: Node2D) -> void:
 		items.append([_cell_center(cell).y + CELL / 2.0 - 8, "piece", cell])
 	items.append([_cell_center(Game.fire_cell()).y + CELL / 2.0 - 8, "fire", null])
 	for g in guests:
-		items.append([(_cell_center(g.seat).y + CELL / 2.0 - 7.9) if g.seat != null else g.pos.y + 26, "guest", g])
+		items.append([(_cell_center(g.seat).y + CELL / 2.0 - 7.9) if _sitting(g) else g.pos.y + 26, "guest", g])
 	if not karen.is_empty():
 		items.append([karen.pos.y + 24, "karen", null])
 	for d in dogs:
@@ -493,13 +550,16 @@ func _draw_world(n: Node2D) -> void:
 					Art.sprite(n, "patio/flames_%d" % (int(anim_t * 9.0) % 3), fc + Vector2(0, -14), 0.35 + fuel / 100.0 * 0.75)
 			"guest":
 				var g: Dictionary = it[2]
-				var seated: bool = g.seat != null
+				var seated := _sitting(g)
+				var walking: bool = g.trip in ["going", "back"]
 				var feet: Vector2 = g.pos + (Vector2(0, 8) if seated else Vector2(0, 26))
 				var happy: float = clampf((g.mood - 60.0) / 40.0, 0.0, 1.0)
-				Art.puppet(n, g.id, feet, 0.62, {"t": anim_t + g.pos.x * 0.01, "sit": seated,
+				Art.puppet(n, g.id, feet, 0.62, {"t": anim_t + g.pos.x * 0.01, "sit": seated, "walk": 1.0 if walking else 0.0,
+					"facing": -1.0 if walking and g.dest.x < g.pos.x and g.trip == "going" or walking and g.home.x < g.pos.x and g.trip == "back" else 1.0,
 					"cheer": happy * (0.5 + 0.5 * sin(anim_t * 4.0)) * 0.6, "squash": -0.03 * happy * sin(anim_t * 8.0)})
 			"karen":
-				Art.puppet(n, "karen", karen.pos + Vector2(0, 24), 0.68, {"t": anim_t, "walk": 1.0})
+				Art.puppet(n, "karen", karen.pos + Vector2(0, 24), 0.68, {"t": anim_t * (2.0 if karen.leaving else 1.0), "walk": 1.0,
+					"facing": -1.0 if karen.leaving else 1.0})
 			"dog":
 				var d: Dictionary = it[2]
 				Art.sprite(n, "pests/dog_%d" % (int(anim_t * 8.0) % 2), d.pos + Vector2(0, 12), 0.62, Color.WHITE, d.state == "fleeing")
@@ -511,7 +571,7 @@ func _draw_world(n: Node2D) -> void:
 					Vector2(-0.55, 0.55 * (1.0 + 0.02 * sin(anim_t * 2.0))))
 			"david":
 				Art.puppet(n, "david", david + Vector2(0, 26), 0.7, {"t": anim_t, "walk": 1.0 if david_moving else 0.0,
-					"facing": david_facing, "head": "head_scared" if (glitch or not karen.is_empty()) else ""})
+					"facing": david_facing, "head": "head_scared" if (glitch or _karen_here()) else ""})
 				if carrying:
 					Art.sprite(n, "patio/log", david + Vector2(0, -50), 0.9)
 
@@ -521,7 +581,7 @@ func _draw_hud(n: Node2D) -> void:
 	UI.text(n, "NIGHT %d · Film %d/%d · Vibes %d (+%.1f/s) · Fire %d%% · %s" % [Game.day, film_i + 1, films.size(), int(vibes), vibe_rate, int(fuel), UI.resources_text(Game.resources)], Vector2(16, 28), 16)
 	for g in guests:
 		var gd: Dictionary = Data.guests[g.id]
-		var top: Vector2 = g.pos + Vector2(0, -70 if g.seat != null else -60)
+		var top: Vector2 = g.pos + Vector2(0, -70 if _sitting(g) else -60)
 		n.draw_rect(Rect2(top + Vector2(-20, 0), Vector2(40, 7)), UI.INK)
 		n.draw_rect(Rect2(top + Vector2(-19, 1), Vector2(38 * g.mood / 100.0, 5)), Color("#ff5a5a").lerp(Color("#9ee34a"), g.mood / 100.0))
 		if g.want != "":
