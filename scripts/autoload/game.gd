@@ -507,6 +507,7 @@ func _setup_input() -> void:
 			InputMap.add_action(action, 0.3)
 		for b in pads[action]:
 			var e := InputEventJoypadButton.new()
+			e.device = -1   # any controller, whichever slot the OS gives it
 			e.button_index = b
 			InputMap.action_add_event(action, e)
 	axes["next_film"] = [JOY_AXIS_TRIGGER_RIGHT, 1.0]
@@ -514,9 +515,16 @@ func _setup_input() -> void:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.5)
 		var e := InputEventJoypadMotion.new()
+		e.device = -1
 		e.axis = axes[action][0]
 		e.axis_value = axes[action][1]
 		InputMap.action_add_event(action, e)
+	# menus: A presses the focused button, B backs out (Godot's defaults have no pad button for these)
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var e := InputEventJoypadButton.new()
+		e.device = -1
+		e.button_index = pair[1]
+		InputMap.action_add_event(pair[0], e)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", click)

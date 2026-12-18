@@ -343,3 +343,14 @@ func _settings() -> void:
 	S.set_volume("Music", 0.5)
 	_check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - linear_to_db(0.5)) < 0.01, "music slider sets the bus")
 	S.set_volume("Music", 0.8)
+	# controllers: A presses menu buttons, and every pad binding listens to any controller slot
+	var a_ok := false
+	for e in InputMap.action_get_events("ui_accept"):
+		a_ok = a_ok or (e is InputEventJoypadButton and e.button_index == JOY_BUTTON_A)
+	_check(a_ok, "controller A presses the focused menu button")
+	var bad := 0
+	for act in ["move_up", "attack", "dodge", "interact", "confirm", "cancel", "pause", "next_piece", "next_film"]:
+		for e in InputMap.action_get_events(act):
+			if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and e.device != -1:
+				bad += 1
+	_check(bad == 0, "pad bindings work on any controller slot (%d tied to one)" % bad)
