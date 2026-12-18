@@ -47,8 +47,13 @@ static func backdrop(parent: Control, image: String, tint: Color = Color.WHITE) 
 	return r
 
 
-static func button(parent: Node, text: String, pos: Vector2, size: Vector2, cb: Callable) -> Button:
+static func button(parent: Node, text: String, pos: Vector2, size: Vector2, cb: Callable, wrap: bool = false) -> Button:
+	## wrap: long text wraps inside the button's width instead of stretching it
+	## (set before the size, or the button grows to fit one long line).
 	var b := Button.new()
+	if wrap:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.clip_text = true
 	b.text = text
 	b.position = pos
 	b.size = size

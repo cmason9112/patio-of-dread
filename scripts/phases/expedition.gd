@@ -148,7 +148,7 @@ func _zone_picker(open: Array) -> void:
 		var loot: Array = z.loot.keys()
 		loot.sort_custom(func(a, b): return int(z.loot[a]) > int(z.loot[b]))
 		var b := UI.button(root, "%s\nMostly %s · watch for %s" % [z.name, ", ".join(loot.slice(0, 2)), " and ".join(pests)],
-			Vector2(80, y), Vector2(700, 86), _pick_zone.bind(z))
+			Vector2(80, y), Vector2(700, 86), _pick_zone.bind(z), true)
 		b.icon = Art.tex(_bg_name(z))
 		b.expand_icon = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

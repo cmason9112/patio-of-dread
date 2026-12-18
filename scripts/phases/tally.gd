@@ -60,8 +60,7 @@ func _ready() -> void:
 	var first: Button = null
 	for fid in offer:
 		var f: Dictionary = Data.favors[fid]
-		var b := UI.button(self, "%s\n%s" % [f.name, f.desc], Vector2(x, 370), Vector2(360, 110), _choose.bind(fid))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var b := UI.button(self, "%s\n%s" % [f.name, f.desc], Vector2(x, 370), Vector2(360, 140), _choose.bind(fid), true)
 		if first == null:
 			first = b
 		x += 380
