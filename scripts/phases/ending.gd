@@ -30,6 +30,7 @@ const ENDINGS := {
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var e: Dictionary = ENDINGS.get(Game.ending, ENDINGS.lights_out)
+	Audio.sfx("sting_" + (Game.ending if ENDINGS.has(Game.ending) else "lights_out"), -3.0, 0.0)
 	if Game.ending == "lights_out":
 		var bg := ColorRect.new()
 		bg.color = Color.BLACK

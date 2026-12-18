@@ -7,7 +7,7 @@ func _process(_delta: float) -> bool:
 			"res://scripts/phases/expedition.gd", "res://scripts/phases/build.gd", "res://scripts/phases/night.gd",
 			"res://scripts/phases/tally.gd", "res://scripts/phases/ending.gd", "res://scripts/bosses/boss.gd",
 			"res://scripts/bosses/black_matt.gd", "res://scripts/bosses/gourd_king.gd", "res://scripts/bosses/rewind.gd",
-			"res://scripts/bosses/groundskeeper.gd", "res://scripts/screen_film.gd"]:
+			"res://scripts/bosses/groundskeeper.gd", "res://scripts/screen_film.gd", "res://scripts/autoload/audio.gd"]:
 		var s: GDScript = load(path)
 		if s == null or not s.can_instantiate():
 			print("FAIL: ", path)

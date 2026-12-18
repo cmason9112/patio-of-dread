@@ -18,6 +18,10 @@ var max_hp := 3
 var speed := 260.0
 var iframes := 0.0
 var dodge_t := 0.0
+var step_t := 0.0
+var step_i := 0
+var boss_heard := false
+var boss_phase_heard := 0
 var dodge_cd := 0.0
 var swing_t := 0.0
 var piles: Array = []       # {pos, kind, amount}
@@ -136,6 +140,7 @@ func _start(z: Dictionary) -> void:
 	zone = z
 	_build_room()
 	started = true
+	Audio.zone(str(zone.id))
 	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
 	if boss:
 		_say(boss.spec.intro)
@@ -264,6 +269,7 @@ func _move(delta: float) -> void:
 	if (auto or Input.is_action_just_pressed("dodge")) and dodge_cd <= 0.0 and dir.length() > 0.1 and not (auto and pests.is_empty()):
 		if not auto or _pest_near(90.0):
 			dodge_t = 0.18
+			Audio.sfx("dodge", -10.0)
 			if Game.mod("dodge_burst") > 0.0:
 				bursts.append({"pos": player, "t": 0.35})
 				for p in pests:
@@ -274,11 +280,17 @@ func _move(delta: float) -> void:
 	if dodge_t > 0.0:
 		s *= 2.8
 	player += dir * s * delta
+	step_t -= delta * (2.0 if dodge_t > 0.0 else 1.0)
+	if moving and step_t <= 0.0:
+		step_t = 0.3
+		step_i = 1 - step_i
+		Audio.sfx("step_%d" % step_i, -22.0, 0.1)
 	player.x = clamp(player.x, 20, WORLD)
 	player.y = clamp(player.y, TOP + 20, H - 20)
 	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined:
 		if player.distance_to(guest.pos) < 70:
 			_invite()
+			Audio.sfx("chat", -6.0)
 			return
 	if Input.is_action_just_pressed("interact") and _boss_live():
 		_boss_interact()
@@ -318,6 +330,14 @@ func _boss(delta: float) -> void:
 	arena.queue_redraw()
 	if player.x < ARENA_X - 200.0 and not boss.defeated:
 		return  # the boss waits on the last screen
+	if not boss_heard:
+		boss_heard = true
+		Audio.boss(boss.id)
+		Audio.sfx("boss_appear", -4.0, 0.0)
+	if boss.phase != boss_phase_heard:
+		if boss_phase_heard > 0:
+			Audio.sfx("boss_phase", -4.0, 0.0)
+		boss_phase_heard = boss.phase
 	boss.update(delta, _local(player), Rect2(0, TOP, W - 70.0, H - TOP))
 	for e in boss.pop_events():
 		_say(e)
@@ -328,6 +348,7 @@ func _boss(delta: float) -> void:
 		boss.rewind_to = null
 	if boss.contact_damage(_local(player)) and iframes <= 0.0:
 		hp -= 1
+		Audio.sfx("hurt", -4.0)
 		iframes = 1.0
 		_say("Ouch! %d health left" % hp)
 		if hp <= 0:
@@ -335,6 +356,8 @@ func _boss(delta: float) -> void:
 			return
 	if boss.defeated and not boss_paid:
 		boss_paid = true
+		Audio.sfx("boss_down", -3.0, 0.0)
+		Audio.phase("expedition")
 		Game.bosses_beaten.append(boss.id)
 		if boss.spec.has("pet") and not Game.pets.has(boss.spec.pet):
 			Game.pets.append(boss.spec.pet)
@@ -386,6 +409,7 @@ func _combat(delta: float) -> void:
 	var attack: bool = Input.is_action_just_pressed("attack") or (auto and (_pest_near(80.0) or (_boss_live() and boss.auto_attack(_local(player)))))
 	if attack and swing_t <= -0.25:
 		swing_t = 0.15
+		Audio.sfx("swing", -9.0, 0.12)
 		var reach := 1.0 + Game.mod("reach")
 		var hit_center := player + facing * 40.0 * reach
 		if auto and _boss_live() and boss.auto_attack(_local(player)):
@@ -396,6 +420,7 @@ func _combat(delta: float) -> void:
 					hit_center = player + (p.pos - player).normalized() * 40.0
 					break
 		if _boss_live() and boss.hit(_local(hit_center), 62.0):
+			Audio.sfx("hit", -2.0)
 			_say("Hit! (%d/%d)" % [boss.hp, boss.max_hp])
 		for p in pests:
 			if p.pos.distance_to(hit_center) < 55.0 * reach:
@@ -404,6 +429,7 @@ func _combat(delta: float) -> void:
 		if p.hp <= 0:
 			pests.erase(p)
 			_poof(p.pos + Vector2(0, -10))
+			Audio.sfx("pest_pop", -8.0)
 			haul[p.drop] = int(haul.get(p.drop, 0)) + 1
 			_say("+1 %s" % p.drop)
 			continue
@@ -417,6 +443,7 @@ func _combat(delta: float) -> void:
 				p.pos += Vector2(sin(anim_t * 0.9 + p.pos.y), cos(anim_t * 0.7 + p.pos.x)) * 18.0 * delta
 		if p.pos.distance_to(player) < 30 and iframes <= 0.0:
 			hp -= 1
+			Audio.sfx("hurt", -4.0)
 			safe_t = 0.0
 			iframes = 1.0
 			_say("Ouch! %d health left" % hp)
@@ -428,6 +455,7 @@ func _combat(delta: float) -> void:
 func _hurt_pest(p: Dictionary, push: Vector2) -> void:
 	p.hp -= 1
 	p.hit_t = 0.15
+	Audio.sfx("hit", -4.0)
 	p.pos += push * 40.0
 	_spark(p.pos + Vector2(0, -20), Color("#fff1b8"), 6)
 
@@ -531,6 +559,7 @@ func _powers(delta: float) -> void:
 		hp += 1
 		safe_t = 0.0
 		_say("Second wind! +1 heart")
+		Audio.sfx("favor", -6.0)
 
 
 func _orbit_pos(i: int, n: int) -> Vector2:
@@ -549,9 +578,11 @@ func _pickups() -> void:
 			var n: int = int(p.amount) + bonus
 			haul[p.kind] = int(haul.get(p.kind, 0)) + n
 			_sparkle(p.pos, p.kind)
+			Audio.sfx("pickup", -8.0, 0.15)
 			_say("+%d %s" % [n, p.kind])
 	if not film_drop.is_empty() and film_drop.pos.distance_to(player) < 34:
 		found_film = film_drop.id
+		Audio.sfx("pickup_big", -4.0)
 		_say("Found a film: %s" % Data.films[found_film].title)
 		film_drop = {}
 

@@ -15,11 +15,11 @@ This build covers **all of October** at 123 North Street: four zones that open w
 | Phase | What you do |
 | --- | --- |
 | **Outing** (day) | Pick a zone (new ones open on days 8, 15 and 22), then explore its three screens before sunset (150 s in week one, 15 s less each week). Walk over piles to gather wood, pumpkins, fabric, parts and candy. Fight off pests. Grab the film tape. Press interact next to the guest to invite them. Exit right to go home. Late = 75% of the haul, knocked out = 50%. |
-| **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. Pick tonight's film (two on double features). |
-| **Night** (screening) | Pre-show first: guests arrive and mingle, and chatting with them (E) adds a loyalty heart and gets you a gift. Then the film plays on the screen as a short silhouette movie. Keep the fire in its cozy band, restock tables, relight jack-o'-lantern candles, and shoo off Karen and the neighbor dogs. The on-screen jump scare makes the patio scream. |
+| **Dusk** (build) | Spend resources on the 8x5 patio grid. Seats, snack tables, cider, decor (Dread), comfort and warmth, power. New pieces unlock each week: Scarecrow and Pumpkin Throne (day 8), Popcorn Cart and Neon Sign (day 15), Coffin Couch and Static Antenna (day 22). Pick tonight's film (two on double features). |
+| **Night** (screening) | Pre-show first: guests arrive and mingle, and chatting with them (E) adds a loyalty heart and gets you a gift. Then the film plays on the screen as a short silhouette movie. Keep the fire in its cozy band, restock tables, relight jack-o'-lantern candles, and shoo off Karen and the neighbor dogs. From week 2 crows raid the tables, from week 3 trick-or-treaters want candy at the gate (or they TP the yard), and from week 4 static wisps drift off the screen at your guests. Toll Nights glow red with the Static leaning in, and Halloween lines the fence with jack-o'-lanterns. The on-screen jump scare makes the patio scream. |
 | **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Days 7, 14, 21 and 28 are Toll Nights: reach the target or the lights go out. Day 31 is the Halloween marathon, and the Static's final verdict: **The Rising**, **A Stirring** or **Lights Out**. |
 
-Night events (Karen, the loose dogs, the TV glitch) run on timers set in `night_events` in the season file: each has a delay before it can first appear, a rest after it is dealt with, and an expected count per film.
+Night events (Karen, the loose dogs, the TV glitch, crows, trick-or-treaters, static surges) run on timers set in `night_events` in the season file: each has a delay before it can first appear, a rest after it is dealt with, and an expected count per film.
 
 ## Bosses
 
@@ -47,13 +47,15 @@ Each week's last outing ends at a boss who blocks the way home. Specs are in `da
 
 ```
 data/            all tunable content as JSON (films, guests, buildables, favors, season)
-scripts/autoload data.gd (loads JSON) and game.gd (run state + all rules/math)
+scripts/autoload data.gd (loads JSON), game.gd (run state + all rules/math), audio.gd (music, ambience, sound)
 scripts/phases/  one script per screen: title, expedition, build, night, tally, ending
 scripts/bosses/  boss.gd (shared rules) plus one script per boss
 scripts/main.gd  swaps phases; handles --autotest and --shots
 scripts/art.gd   sprite and puppet drawing
 assets/art/      rendered sprites + manifest (from tools/art/build.py)
+assets/audio/    music, ambience loops and sound effects (from tools/audio/build_audio.py)
 tools/art/       the art source: Python that draws SVG
+tools/audio/     builds the audio: encodes music, picks CC0 effects, synthesizes the rest
 tests/           headless rule checks and a script compile check
 ```
 
@@ -71,10 +73,17 @@ To regenerate after changing a drawing: `python3 tools/art/build.py` (needs Pill
 
 Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chewy.txt`).
 
+## Sound
+
+- Music is Chris's Suno tracks: `outing` plays on outings and at dusk, `movie_night` on the title, nights and tally. `data/audio.json` says which track, level and ambience each phase uses, so new tracks (title, dusk, one per boss, stingers) drop in by name. Changing phase crossfades the music and ambience.
+- Each zone has its own ambience loop, and the patio has crickets and wind, a fire whose crackle follows the fuel, and crowd chatter during the pre-show.
+- Sound effects come from the CC0 SFX Kit by Wyzowl, plus dogs, crows, screams, Karen and footsteps synthesized for the game. See `assets/audio/CREDITS.md`.
+- Rebuild with `python3 tools/audio/build_audio.py --kit <sfx kit sounds dir> --music <folder of WAVs>` (needs numpy and ffmpeg).
+
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 171 rule checks
+godot --headless -s tests/run_tests.gd        # 239 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 31 days at 10x speed
 ```

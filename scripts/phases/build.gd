@@ -94,6 +94,7 @@ func _films() -> void:
 
 func _select(bid: String) -> void:
 	selected = bid
+	Audio.sfx("click", -8.0, 0.0)
 	_refresh()
 
 
@@ -127,7 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				_place(cell)
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
-				Game.remove(cell)
+				if Game.remove(cell):
+					Audio.sfx("unbuild", -6.0)
 			_refresh()
 	elif event is InputEventMouseMotion:
 		var cell := _cell_at(event.position)
@@ -145,14 +147,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		_place(cursor)
 	elif event.is_action_pressed("cancel"):
-		Game.remove(cursor)
+		if Game.remove(cursor):
+			Audio.sfx("unbuild", -6.0)
 	elif event.is_action_pressed("confirm"):
 		_start_night()
 	_refresh()
 
 
 func _place(cell: Vector2i) -> void:
-	if selected != "" and not Game.place(cell, selected):
+	if selected != "" and Game.place(cell, selected):
+		Audio.sfx("build", -6.0)
+	elif selected != "":
 		info.text = "Can't build %s there (blocked or not enough resources)." % Data.buildables[selected].name
 
 

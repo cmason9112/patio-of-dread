@@ -139,6 +139,7 @@ func _process(_delta: float) -> bool:
 	Game.load_run()
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
 	_preshow(Data, Game)
+	_audio()
 	_month(Data, Game)
 	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
@@ -260,3 +261,37 @@ func _preshow(Data, Game) -> void:
 	_check(int(Game.loyalty[gid]) == Game.MAX_LOYALTY, "loyalty caps at %d" % Game.MAX_LOYALTY)
 	_check(third.film == "" or Data.films[third.film].genre == genre, "every third chat brings a film of their genre")
 	_check(int(Game.affinity[gid]) == 3, "affinity counts chats")
+
+
+func _audio() -> void:
+	# every sound the scripts ask for, and every track and loop audio.json names, exists
+	var Audio = root.get_node_or_null("Audio")
+	_check(Audio != null, "audio autoload present")
+	var re := RegEx.new()
+	re.compile("Audio\\.(sfx|loop)\\(\"([a-z_]*[a-z])\"")
+	var asked := {}
+	for path in ["res://scripts/phases/expedition.gd", "res://scripts/phases/build.gd", "res://scripts/phases/night.gd",
+			"res://scripts/phases/tally.gd", "res://scripts/phases/ending.gd"]:
+		for m in re.search_all(FileAccess.get_file_as_string(path)):
+			asked["%s/%s" % ["sfx" if m.get_string(1) == "sfx" else "loops", m.get_string(2)]] = true
+	for e in ["rising", "stirring", "lights_out"]:
+		asked["sfx/sting_" + e] = true
+	asked["sfx/step_0"] = true
+	asked["sfx/step_1"] = true
+	_check(asked.size() >= 30, "scripts use 30+ sounds (found %d)" % asked.size())
+	for k in asked:
+		_check(ResourceLoader.exists("res://assets/audio/%s.ogg" % k), "sound exists: %s" % k)
+	for ph in Audio.spec.phases.values():
+		if str(ph.get("music", "")) != "":
+			_check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % ph.music), "music exists: %s" % ph.music)
+		if str(ph.get("ambience", "")) != "":
+			_check(ResourceLoader.exists("res://assets/audio/loops/%s.ogg" % ph.ambience), "ambience exists: %s" % ph.ambience)
+	for z in Data_zones():
+		_check(Audio.spec.zone_ambience.has(z), "zone has ambience: %s" % z)
+
+
+func Data_zones() -> Array:
+	var out: Array = []
+	for z in root.get_node("Data").season.zones:
+		out.append(z.id)
+	return out

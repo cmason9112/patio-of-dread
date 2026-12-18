@@ -146,6 +146,8 @@ func _process(delta: float) -> void:
 	anim_t += delta
 	_fx(delta)
 	_redraw()
+	Audio.loop("chatter", -14.0 if preshow > 0.0 else -60.0)
+	Audio.loop("fire", -60.0 if fuel < 1.0 else lerpf(-26.0, -10.0, fuel / 100.0))
 	if intermission > 0.0:
 		intermission -= delta
 		return
@@ -216,6 +218,7 @@ func _move(delta: float) -> void:
 		if w.pos.distance_to(david + Vector2(0, -20)) < 40:
 			wisps.erase(w)
 			vibes += 10.0
+			Audio.sfx("wisp_catch", -6.0, 0.15)
 			_pop(w.pos, "Caught! +10", Color("#c08aff"))
 
 
@@ -232,10 +235,12 @@ func _interact() -> void:
 				return
 	if glitch and david.distance_to(_screen_center()) < REACH + 40:
 		glitch = false
+		Audio.sfx("tv_fixed", -6.0)
 		_say("TV fixed!")
 		return
 	if _karen_here() and david.distance_to(karen.pos) < REACH:
 		karen.leaving = true
+		Audio.sfx("swing", -8.0)
 		_say("Karen stomps off!")
 		return
 	if not tots.is_empty() and not tots.leaving and david.distance_to(tots.pos) < REACH + 20:
@@ -243,12 +248,14 @@ func _interact() -> void:
 		return
 	if not crows.is_empty() and not crows.leaving and not staged and david.distance_to(_cell_center(crows.cell)) < REACH + 10:
 		crows.leaving = true
+		Audio.sfx("caw", -6.0, 0.15)
 		_pop(_cell_center(crows.cell) + Vector2(0, -60), "Shoo!", UI.ACCENT)
 		return
 	if david.distance_to(WOODPILE) < REACH and not carrying:
 		if int(Game.resources.wood) > 0:
 			Game.resources.wood = int(Game.resources.wood) - 1
 			carrying = true
+			Audio.sfx("log", -8.0)
 			_say("Grabbed a log (%d wood left)" % int(Game.resources.wood))
 		else:
 			_say("Out of wood! Gather more tomorrow.")
@@ -256,11 +263,13 @@ func _interact() -> void:
 	if carrying and david.distance_to(_cell_center(Game.fire_cell())) < REACH:
 		carrying = false
 		fuel = min(100.0, fuel + 28.0)
+		Audio.sfx("log", -4.0, 0.15)
 		_pop(_cell_center(Game.fire_cell()) + Vector2(0, -50), "Too hot!" if fuel > 92.0 else "+Fire", Color("#ff6a3a") if fuel > 92.0 else UI.ACCENT)
 		return
 	for cell in candles:
 		if candles[cell] <= 0.0 and david.distance_to(_cell_center(cell)) < REACH:
 			candles[cell] = CANDLE_TIME
+			Audio.sfx("candle", -8.0)
 			_pop(_cell_center(cell) + Vector2(0, -50), "Lit!", UI.ACCENT)
 			return
 	for cell in tables:
@@ -281,6 +290,7 @@ func _restock(cell: Vector2i) -> void:
 	Game.resources[cost_key] = int(Game.resources[cost_key]) - 1
 	var add := 3 + (int(Game.mod("snack_bonus")) if t.kind == "snack" else 1)
 	t.count = min(t.cap, t.count + add)
+	Audio.sfx("restock", -6.0)
 	_pop(_cell_center(cell) + Vector2(0, -50), "Restocked!", UI.ACCENT)
 
 
@@ -380,6 +390,7 @@ func _karen_here() -> bool:
 func _events(delta: float) -> void:
 	if karen.is_empty() and _event_due("karen", delta, 1.0 + Game.mod("karen_rate")):
 		karen = {"pos": Vector2(10, 300), "leaving": false}
+		Audio.sfx("karen", -6.0, 0.05)
 		_say("Karen incoming!")
 		if auto:
 			print("AUTOTEST event=karen day=%d" % Game.day)
@@ -393,12 +404,14 @@ func _events(delta: float) -> void:
 	if dogs.is_empty() and _event_due("dogs", delta, 1.0 + Game.mod("dog_rate")):
 		for i in 2:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
+		Audio.sfx("bark", -6.0)
 		_say("The dogs got out!")
 		if auto:
 			print("AUTOTEST event=dogs day=%d" % Game.day)
 	for d in dogs.duplicate():
 		if d.state == "loose" and calvin_pos != Vector2.ZERO and d.pos.distance_to(calvin_pos) < 170.0:
 			d.state = "fleeing"
+			Audio.sfx("bark", -4.0, 0.2)
 			_say("Calvin bays and chases the dogs off the snacks!")
 		if d.state == "fleeing":
 			d.pos += Vector2(-320, 0) * delta
@@ -422,6 +435,7 @@ func _events(delta: float) -> void:
 	var overload: float = max(0.0, Game.power_use() - Game.power_supply())
 	if not glitch and _event_due("glitch", delta, 1.0 + overload * 0.5):
 		glitch = true
+		Audio.sfx("glitch", -6.0, 0.0)
 		_say("The TV glitched! Fix it at the screen.")
 
 
@@ -432,6 +446,7 @@ func _later_events(delta: float) -> void:
 		var cells: Array = tables.keys()
 		var cell: Vector2i = cells[Game.rng.randi_range(0, cells.size() - 1)]
 		crows = {"cell": cell, "t": 3.0, "leaving": false, "pos": _cell_center(cell) + Vector2(-400, -260)}
+		Audio.sfx("caw", -6.0, 0.15)
 		_say("Crows! They're after the %s. Shoo them (E at the table)." % ("snacks" if tables[cell].kind == "snack" else "cider"))
 		if auto:
 			print("AUTOTEST event=crows day=%d" % Game.day)
@@ -451,8 +466,10 @@ func _later_events(delta: float) -> void:
 					if t.count > 0:
 						t.count -= 1
 						_pop(perch + Vector2(0, -30), "CAW", Color("#d6d0e0"))
+						Audio.sfx("caw", -10.0, 0.2)
 	if tots.is_empty() and _event_due("tots", delta, 1.0):
 		tots = {"pos": GATE + Vector2(-60, 0), "t": TOT_PATIENCE, "leaving": false, "paid": false}
+		Audio.sfx("doorbell", -6.0, 0.0)
 		_say("Trick-or-treaters at the gate! Give them candy (E) before they get ideas.")
 		if auto:
 			print("AUTOTEST event=tots day=%d" % Game.day)
@@ -467,6 +484,7 @@ func _later_events(delta: float) -> void:
 			if tots.t <= 0.0:
 				tots.leaving = true
 				tp = true
+				Audio.sfx("tp", -4.0)
 				for g in guests:
 					g.mood = maxf(0.0, g.mood - 8.0)
 				_say("No treat? TRICK! They TP'd the yard. Everyone's a little grumpy.")
@@ -475,6 +493,7 @@ func _later_events(delta: float) -> void:
 			var g: Dictionary = guests[Game.rng.randi_range(0, guests.size() - 1)]
 			wisps.append({"pos": _screen_center() + Vector2(Game.rng.randf_range(-200, 200), 30), "id": g.id, "wob": Game.rng.randf() * TAU})
 		_say("A static surge! Catch the wisps before they reach your guests.")
+		Audio.sfx("static_surge", -6.0, 0.0)
 		if auto:
 			print("AUTOTEST event=surge day=%d" % Game.day)
 	for w in wisps.duplicate():
@@ -500,6 +519,7 @@ func _treat() -> void:
 	Game.resources.candy = int(Game.resources.candy) - 1
 	tots.leaving = true
 	tots.paid = true
+	Audio.sfx("gift", -8.0)
 	vibes += 12.0
 	for g in guests:
 		g.mood = minf(100.0, g.mood + 5.0)
@@ -575,6 +595,7 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 				var gain := 8.0 * (1.0 + Game.mod("vibes"))
 				vibes += gain
 				_pop(g.pos + Vector2(0, -70), "Yum! +%d" % int(gain), Color("#9ee34a"))
+				Audio.sfx("yum", -10.0, 0.15)
 				g.want = ""
 				g.want_t = Game.rng.randf_range(12, 24)
 				g.trip = "back"
@@ -662,6 +683,7 @@ func _start_show() -> void:
 
 func _chat(g: Dictionary) -> void:
 	g.chatted = true
+	Audio.sfx("gift", -8.0)
 	g.mood = minf(100.0, g.mood + 15.0)
 	var r := Game.chat_with(g.id)
 	var gd: Dictionary = Data.guests[g.id]
@@ -695,6 +717,8 @@ func _scare_moment() -> void:
 	if screamed == film_i or film_t / film_len < 0.75 or glitch:
 		return
 	screamed = film_i
+	Audio.sfx("scare_hit", -3.0, 0.0)
+	Audio.sfx("scream", -6.0, 0.15)
 	var gain := 0.0
 	for g in guests:
 		if g.trip != "":

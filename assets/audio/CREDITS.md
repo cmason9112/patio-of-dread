@@ -1,0 +1,24 @@
+# Audio credits
+
+## Music (assets/audio/music)
+Made by Chris in Suno for Hall-oween: Patio of Dread.
+- `outing.ogg`: "Patio of Dread - Day Outings" (outings and dusk)
+- `movie_night.ogg`: "Patio of Dread - Movie Night" (nights, title, tally)
+
+## Sound effects from a library (assets/audio/sfx)
+These come from **SFX Kit by Wyzowl** (https://github.com/wyzowl/sfx-kit), taken from its npm
+packaging `@fastmotion/sfx` 0.7.0. License: **CC0 1.0** (public domain), so no credit is required.
+We credit it anyway. The game name for each sound and its source file are listed in `KIT` in
+`tools/audio/build_audio.py`. They were trimmed, made mono, limited and encoded to Ogg.
+
+swing, swing_big, hit, hurt, pest_pop, pickup, pickup_big, favor, chat, gift, restock, log, candle,
+yum, click, build, unbuild, glitch, tv_fixed, static_surge, wisp_catch, doorbell, tp, scare_hit,
+boss_appear, boss_phase, boss_down, toll_pass, toll_fail, power_rise, sting_rising, sting_stirring,
+sting_lights_out, dodge
+
+## Made for this game (synthesized in tools/audio/build_audio.py)
+Original sounds generated from code for this project, with no outside samples:
+- sfx: caw, bark, scream, karen, hoot, step_0, step_1
+- loops: amb_patio, amb_culdesac, amb_pumpkin_patch, amb_old_town, amb_hollow_woods, fire, chatter
+
+To rebuild everything, see the header of `tools/audio/build_audio.py`.

@@ -52,6 +52,7 @@ func _show(phase: String) -> void:
 	if current is Control:
 		current.theme = UI.theme()  # themes don't pass through the plain Node above the phases
 	add_child(current)
+	Audio.phase(phase)
 	if shots != "" and not shot_taken.has(phase):
 		shot_taken[phase] = true
 		var delay := shot_delay if shot_delay > 0.0 else (1.2 if phase in ["expedition", "night"] else 0.3)

@@ -37,6 +37,8 @@ func _ready() -> void:
 			Color("#ff5a5a") if verdict == "lights_out" else UI.ACCENT)
 		_continue_to(verdict)
 		return
+	if toll.toll:
+		Audio.sfx("toll_pass" if toll.passed else "toll_fail", -4.0, 0.0)
 	if toll.toll and not toll.passed:
 		UI.label(self, "TOLL NIGHT: needed %d power. The Static is NOT satisfied. The screen goes dark..." % int(toll.target), Vector2(80, 260), 24, Color("#ff5a5a"))
 		_continue_to("lights_out")
