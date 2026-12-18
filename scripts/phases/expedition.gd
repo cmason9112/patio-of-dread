@@ -620,6 +620,15 @@ func _finish(how: String) -> void:
 	if auto and boss != null:
 		print("AUTOTEST boss=%s beaten=%s hp=%d/%d how=%s x=%d t=%d pests=%d" % [boss.id, boss.defeated, boss.hp, boss.max_hp, how, player.x, time_left, pests.size()])
 	Game.last_outing = {"how": how, "note": note, "got": got, "joined": joined, "film": found_film}
+	var scene: Dictionary = Data.dialogue.get("bosses", {}).get(boss.id if boss != null else "", {})
+	if boss != null and boss.defeated and not scene.is_empty():
+		# a short scene with the beaten boss before heading home
+		var looks := {"black_matt": {"puppet": "matt", "extra": "pests/beagle_0"}, "gourd_king": {"sprite": "bosses/gourd_king", "scale": 2.0},
+			"be_kind_rewind": {"sprite": "bosses/rewinder", "scale": 2.2}, "groundskeeper": {"puppet": "groundskeeper"}}
+		var look: Dictionary = looks.get(boss.id, {})
+		look["color"] = Color(str(boss.spec.get("color", "#c08aff")))
+		Dialogue.open(self, scene.lines, str(scene.name), look, func(): Game.goto("build"), auto)
+		return
 	Game.goto("build")
 
 

@@ -43,7 +43,7 @@ func _draw_art(n: Node2D) -> void:
 
 func _start(diff: String) -> void:
 	Game.new_run(-1, diff)
-	Game.goto("expedition")
+	Game.goto("intro")
 
 
 func _continue() -> void:

@@ -62,6 +62,8 @@ var tp := false                    # the yard got TP'd tonight
 var wisps: Array = []              # week 4+: static wisps drifting off the screen {pos, goal}
 var toll_night := false
 var halloween := false
+var talking := false               # a pre-show conversation is open
+var talk_lock := 0.0               # a moment after it closes, so the closing key press doesn't interact
 var staged := false                # --force-events screenshot run: the bot leaves the new pests alone
 
 
@@ -148,6 +150,9 @@ func _process(delta: float) -> void:
 	_redraw()
 	Audio.loop("chatter", -14.0 if preshow > 0.0 else -60.0)
 	Audio.loop("fire", -60.0 if fuel < 1.0 else lerpf(-26.0, -10.0, fuel / 100.0))
+	if talking:
+		return
+	talk_lock -= delta
 	if intermission > 0.0:
 		intermission -= delta
 		return
@@ -228,6 +233,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
+	if talking or talk_lock > 0.0:
+		return
 	if preshow > 0.0:
 		for g in guests:
 			if not g.chatted and g.trip in ["mingle", "chatting"] and david.distance_to(g.pos) < REACH + 10:
@@ -683,15 +690,29 @@ func _start_show() -> void:
 
 func _chat(g: Dictionary) -> void:
 	g.chatted = true
-	Audio.sfx("gift", -8.0)
 	g.mood = minf(100.0, g.mood + 15.0)
 	var r := Game.chat_with(g.id)
 	var gd: Dictionary = Data.guests[g.id]
 	var text := "%s: +1 heart, brought %s" % [gd.name, UI.cost_text(r.gift)]
 	if r.film != "":
 		text += " and %s!" % Data.films[r.film].title
-	_say(text)
-	_pop(g.pos + Vector2(0, -80), "<3", Color("#ff7fbf"))
+	# a one-on-one pop-up: their next conversation, then what they brought
+	var convos: Array = Data.dialogue.get("guests", {}).get(g.id, [])
+	var lines: Array = []
+	if not convos.is_empty():
+		lines = convos[clampi(int(Game.affinity.get(g.id, 1)) - 1, 0, convos.size() - 1)].duplicate()
+	var gift := "%s hands you %s." % [gd.name, UI.cost_text(r.gift)]
+	if r.film != "":
+		gift += " And a tape: %s!" % Data.films[r.film].title
+	lines.append({"who": "n", "text": gift + "  (+1 heart)"})
+	talking = true
+	Audio.sfx("chat", -8.0)
+	Dialogue.open(self, lines, gd.name, {"puppet": g.id}, func():
+		talking = false
+		talk_lock = 0.25
+		Audio.sfx("gift", -8.0)
+		_say(text)
+		_pop(g.pos + Vector2(0, -80), "<3", Color("#ff7fbf")), auto)
 
 
 ## Jack-o'-lantern candles burn down; relight them (E) for a cozy glow.

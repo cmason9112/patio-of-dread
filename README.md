@@ -21,6 +21,15 @@ This build covers **all of October** at 123 North Street: four zones that open w
 
 Night events (Karen, the loose dogs, the TV glitch, crows, trick-or-treaters, static surges) run on timers set in `night_events` in the season file: each has a delay before it can first appear, a rest after it is dealt with, and an expected count per film.
 
+## Story scenes
+
+All dialogue is text only and lives in `data/dialogue.json`. It plays in a pop-up where David and one other character face each other, with the line typed out below them. E, Enter or a click moves on. Esc skips.
+
+- **Opening:** On September 30th the projector clicks on by itself, and the Static introduces itself.
+- **Pre-show chats:** Each guest has three conversations, which play in order. The guest's gift comes at the end.
+- **After each boss:** A short scene with the beaten boss.
+- **Endings:** A last exchange with the Static before the ending card.
+
 ## Bosses
 
 Each week's last outing ends at a boss who blocks the way home. Specs are in `data/season_october.json` under `bosses`; each fight is a script in `scripts/bosses/` built on `boss.gd`.
@@ -48,7 +57,8 @@ Each week's last outing ends at a boss who blocks the way home. Specs are in `da
 ```
 data/            all tunable content as JSON (films, guests, buildables, favors, season)
 scripts/autoload data.gd (loads JSON), game.gd (run state + all rules/math), audio.gd (music, ambience, sound)
-scripts/phases/  one script per screen: title, expedition, build, night, tally, ending
+scripts/phases/  one script per screen: title, intro, expedition, build, night, tally, ending
+scripts/dialogue.gd  the conversation pop-up
 scripts/bosses/  boss.gd (shared rules) plus one script per boss
 scripts/main.gd  swaps phases; handles --autotest and --shots
 scripts/art.gd   sprite and puppet drawing
@@ -83,7 +93,7 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 239 rule checks
+godot --headless -s tests/run_tests.gd        # 262 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 31 days at 10x speed
 ```

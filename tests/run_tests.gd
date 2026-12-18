@@ -140,6 +140,7 @@ func _process(_delta: float) -> bool:
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
 	_preshow(Data, Game)
 	_audio()
+	_dialogue()
 	_month(Data, Game)
 	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
@@ -295,3 +296,29 @@ func Data_zones() -> Array:
 	for z in root.get_node("Data").season.zones:
 		out.append(z.id)
 	return out
+
+
+func _dialogue() -> void:
+	# every story beat has written lines: the opening, three chats per guest, each boss, each ending
+	var Data = root.get_node("Data")
+	var d: Dictionary = Data.dialogue
+	_check(d.intro.size() >= 8, "the opening scene has lines")
+	for gid in Data.guest_order:
+		_check(d.guests.has(gid) and d.guests[gid].size() >= 3, "three pre-show chats for %s" % gid)
+	for bid in Data.season.bosses:
+		_check(d.bosses.has(bid) and d.bosses[bid].lines.size() >= 4, "a scene after beating %s" % bid)
+	for e in ["rising", "stirring", "lights_out"]:
+		_check(d.endings.has(e), "an ending scene for %s" % e)
+	var bad := 0
+	var all: Array = d.intro.duplicate()
+	for gid in d.guests:
+		for c in d.guests[gid]:
+			all += c
+	for bid in d.bosses:
+		all += d.bosses[bid].lines
+	for e in d.endings:
+		all += d.endings[e]
+	for l in all:
+		if not (l.who in ["d", "o", "n"]) or str(l.text).length() < 3 or str(l.text).length() > 200:
+			bad += 1
+	_check(bad == 0, "every dialogue line has a speaker and fits the box (%d bad of %d)" % [bad, all.size()])

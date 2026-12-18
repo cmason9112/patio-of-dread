@@ -10,6 +10,7 @@ var guests: Dictionary = {}         # id -> guest
 var guest_order: Array = []
 var quirks: Dictionary = {}
 var buildables: Dictionary = {}     # id -> buildable
+var dialogue: Dictionary = {}       # all written dialogue (data/dialogue.json)
 var buildable_order: Array = []
 var adjacency: Array = []
 var grid: Dictionary = {}
@@ -47,6 +48,7 @@ func load_all(season_id: String) -> void:
 		favors[favor.id] = favor
 		favor_order.append(favor.id)
 	season = _read("res://data/season_%s.json" % season_id)
+	dialogue = _read("res://data/dialogue.json")
 
 
 func _read(path: String) -> Dictionary:

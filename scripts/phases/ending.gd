@@ -39,15 +39,26 @@ func _ready() -> void:
 	else:
 		UI.backdrop(self, "bg/backyard_night", Color(0.6, 0.5, 0.75) if Game.ending == "rising" else Color(0.4, 0.35, 0.5))
 	art = Art.layer(self, _draw_art)
-	UI.heading(self, e.title, Vector2(80, 90), 64, Color("#ff5a5a") if e.color == "red" else UI.ACCENT)
-	UI.label(self, e.text, Vector2(80, 190), 22, UI.TEXT)
-	var sting := UI.label(self, e.sting, Vector2(80, 300), 21, UI.QUIET)
+	card = Control.new()
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.modulate.a = 0.0
+	add_child(card)
+	UI.heading(card, e.title, Vector2(80, 90), 64, Color("#ff5a5a") if e.color == "red" else UI.ACCENT)
+	UI.label(card, e.text, Vector2(80, 190), 22, UI.TEXT)
+	var sting := UI.label(card, e.sting, Vector2(80, 300), 21, UI.QUIET)
 	sting.modulate.a = 0.0
-	create_tween().tween_property(sting, "modulate:a", 1.0, 2.0).set_delay(2.0)
+	sting_label = sting
 	var when := "Halloween night" if Game.is_final_night() else "October %d" % Game.day
-	UI.label(self, "%s · Entity Power %d · Guests %d · Films owned %d · Bosses beaten %d" % [when, int(Game.entity_power), Game.roster.size(), Game.library.size(), Game.bosses_beaten.size()], Vector2(80, 370), 20, UI.QUIET)
-	var b := UI.button(self, "Back to title", Vector2(80, 430), Vector2(300, 50), func(): Game.goto("title"))
-	b.grab_focus()
+	UI.label(card, "%s · Entity Power %d · Guests %d · Films owned %d · Bosses beaten %d" % [when, int(Game.entity_power), Game.roster.size(), Game.library.size(), Game.bosses_beaten.size()], Vector2(80, 370), 20, UI.QUIET)
+	back = UI.button(card, "Back to title", Vector2(80, 430), Vector2(300, 50), func(): Game.goto("title"))
+	var lines: Array = Data.dialogue.get("endings", {}).get(Game.ending, [])
+	if lines.is_empty() or get_meta("autotest", false):
+		_reveal()
+	else:
+		art.visible = false   # the conversation draws its own David and Static
+		Dialogue.open(self, lines, "The Static", {"sprite": "static/static_day31" if Game.ending == "rising" else "static/static_day1",
+			"scale": 1.0 if Game.ending == "rising" else 1.2, "color": Color("#c08aff"),
+			"alpha": 0.35 if Game.ending == "lights_out" else 0.9, "david_head": "head_scared" if Game.ending == "lights_out" else ""}, _reveal)
 	if get_meta("autotest", false):
 		print("AUTOTEST OK ending=%s power=%.1f day=%d roster=%d library=%d pets=%s bosses=%s" % [Game.ending, Game.entity_power, Game.day, Game.roster.size(), Game.library.size(), Game.pets, Game.bosses_beaten])
 		get_tree().quit()
@@ -55,6 +66,17 @@ func _ready() -> void:
 
 var art: Node2D
 var t := 0.0
+var card: Control
+var sting_label: Label
+var back: Button
+
+
+## After the last words with the Static: the ending card fades in, then its sting.
+func _reveal() -> void:
+	art.visible = true
+	create_tween().tween_property(card, "modulate:a", 1.0, 1.2)
+	create_tween().tween_property(sting_label, "modulate:a", 1.0, 2.0).set_delay(2.5)
+	back.grab_focus()
 
 
 func _process(delta: float) -> void:
