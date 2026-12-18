@@ -2,7 +2,7 @@
 
 An offline action-adventure / roguelike / patio-builder for October. David has been chosen by **The Static**, a shadowy Halloween entity, to fill his patio with guests, spooky decor and Halloween movies. Every night's vibes feed The Static. Keep it fed and it appears after the last film.
 
-This branch is the **gray-box prototype**: the first week of October with placeholder shapes, so the loop and the numbers can be tested before art goes in. Design doc: see the project thread.
+This is the **vertical slice**: the first week of October at 123 North Street, with the final art style. David, twelve guests, Karen, the Static and its Villain Echoes are cutout puppets; the Cul-de-sac outing, the dusk patio and the lit night screening use the same art. Design doc: see the project thread.
 
 ## Running it
 
@@ -37,10 +37,25 @@ data/            all tunable content as JSON (films, guests, buildables, favors,
 scripts/autoload data.gd (loads JSON) and game.gd (run state + all rules/math)
 scripts/phases/  one script per screen: title, expedition, build, night, tally, ending
 scripts/main.gd  swaps phases; handles --autotest and --shots
+scripts/art.gd   sprite and puppet drawing
+assets/art/      rendered sprites + manifest (from tools/art/build.py)
+tools/art/       the art source: Python that draws SVG
 tests/           headless rule checks and a script compile check
 ```
 
 Seasons are data-driven: `data/season_october.json` holds the calendar, tolls, difficulty, timers and events. A winter HALL-iday season is planned as another season file.
+
+## Art
+
+All art is generated from code, in `tools/art/`:
+
+- `style.py` (palette, David, the Static), `guests.py` (the guests, Karen, Black Matt), `echoes.py` (Villain Echoes) and `props.py` (pickups, pests, dogs, patio pieces, backgrounds) draw layered SVG.
+- `build.py` renders everything to `assets/art/` with headless Chromium and writes `assets/art/manifest.json`: each image's offset from its origin and, for characters, the joint each puppet part turns around.
+- `scripts/art.gd` draws sprites and animates the puppets (walk, idle breathing, cheering, sitting) from that manifest.
+
+To regenerate after changing a drawing: `python3 tools/art/build.py` (needs Pillow and Node with Playwright).
+
+Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chewy.txt`).
 
 ## Tests
 
@@ -50,4 +65,4 @@ godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 7 days at 10x speed
 ```
 
-Screenshots of each phase: `godot --rendering-driver opengl3 -- --autotest --shots=/tmp/shots`.
+Screenshots of each phase: `godot --rendering-driver opengl3 -- --autotest --shots=/tmp/shots` (add a run without `--autotest` to capture the title screen). Run `godot --headless --import` once first on a fresh checkout so the images are imported.

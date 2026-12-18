@@ -17,6 +17,7 @@ var shot_taken := {}
 
 
 func _ready() -> void:
+	get_tree().root.theme = UI.theme()
 	Game.phase_requested.connect(_show)
 	autotest = OS.get_cmdline_user_args().has("--autotest")
 	for a in OS.get_cmdline_user_args():
@@ -36,6 +37,8 @@ func _show(phase: String) -> void:
 	var script: GDScript = load(PHASES[phase])
 	current = script.new()
 	current.set_meta("autotest", autotest)
+	if current is Control:
+		current.theme = UI.theme()  # themes don't pass through the plain Node above the phases
 	add_child(current)
 	if shots != "" and not shot_taken.has(phase):
 		shot_taken[phase] = true
@@ -51,3 +54,5 @@ func _shot(phase: String, owner_id: int) -> void:
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(shots)
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shots, phase])
+	if phase == "title" and not autotest:
+		get_tree().quit()  # --shots without --autotest only captures the title screen

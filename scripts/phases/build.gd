@@ -8,6 +8,7 @@ var selected := ""
 var cursor := Vector2i(0, 0)
 var ui_root: Control
 var info: Label
+var res_label: Label
 var stats: Label
 var film_box: VBoxContainer
 var picks: Array = []
@@ -22,6 +23,7 @@ func _ready() -> void:
 	ui_root = Control.new()
 	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.theme = UI.theme()
 	add_child(ui_root)
 	var o: Dictionary = Game.last_outing
 	var day_type: String = Data.day_info(Game.day).type
@@ -36,8 +38,9 @@ func _ready() -> void:
 	var r := UI.label(ui_root, recap, Vector2(60, 56), 16, UI.QUIET)
 	r.size = Vector2(1160, 40)
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info = UI.label(ui_root, "", Vector2(60, 108), 18, UI.TEXT)
-	stats = UI.label(ui_root, "", Vector2(60, 610), 17, UI.TEXT)
+	res_label = UI.label(ui_root, "", Vector2(760, 22), 17, UI.TEXT)
+	info = UI.label(ui_root, "", Vector2(60, 598), 17, UI.ACCENT)
+	stats = UI.label(ui_root, "", Vector2(60, 628), 16, UI.TEXT)
 	_palette()
 	_films()
 	UI.button(ui_root, "Start the screening (Enter)", Vector2(880, 650), Vector2(360, 50), _start_night)
@@ -51,6 +54,8 @@ func _palette() -> void:
 		var b: Dictionary = Data.buildables[bid]
 		var btn := UI.button(ui_root, "%s  (%s)" % [b.name, UI.cost_text(Game.cost_of(bid))], Vector2(760, y), Vector2(480, 30), _select.bind(bid))
 		btn.add_theme_font_size_override("font_size", 15)
+		btn.icon = Art.tex("patio/" + bid)
+		btn.expand_icon = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		y += 33
 
@@ -66,7 +71,10 @@ func _films() -> void:
 		b.text = "%s (%d) · %s · Dread %d" % [f.title, f.year, f.genre, f.dread]
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 14)
-		b.add_theme_color_override("font_color", UI.GENRE_COLORS.get(f.genre, UI.TEXT))
+		var gcol: Color = UI.GENRE_COLORS.get(f.genre, UI.TEXT)
+		for fc in ["font_color", "font_hover_color", "font_focus_color"]:
+			b.add_theme_color_override(fc, gcol.darkened(0.6))
+		b.add_theme_color_override("font_pressed_color", UI.INK)
 		b.toggled.connect(_pick.bind(fid, b))
 		film_box.add_child(b)
 
@@ -142,7 +150,8 @@ func _cell_at(p: Vector2) -> Vector2i:
 
 func _refresh() -> void:
 	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build."
-	info.text = UI.resources_text(Game.resources) + "\n" + sel
+	res_label.text = UI.resources_text(Game.resources)
+	info.text = sel
 	var crowd := Game.crowd_genres()
 	var cg: Array = []
 	for g in crowd:
@@ -186,23 +195,34 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), UI.BG)
+	Art.frame(self, "bg/backyard_dusk", Rect2(0, 0, 1280, 720))
+	draw_rect(Rect2(0, 0, 1280, 96), Color(UI.BG, 0.82))
+	draw_rect(Rect2(748, 96, 532, 624), Color(UI.BG, 0.78))
 	var cols := int(Data.grid.cols)
 	var rows := int(Data.grid.rows)
-	draw_rect(Rect2(ORIGIN + Vector2(0, -36), Vector2(cols * CELL, 28)), Color("#e8e8f0"))
-	UI.text(self, "SCREEN", ORIGIN + Vector2(cols * CELL / 2.0, -16), 16, UI.INK, true)
+	var w := cols * CELL
+	# the bedsheet screen, squashed so it fits above the deck
+	Art.sprite_xy(self, "patio/screen", ORIGIN + Vector2(w / 2.0, -4), Vector2(1.0, 0.42))
+	UI.title(self, "SCREEN", ORIGIN + Vector2(w / 2.0, -26), 18, UI.INK, true)
+	for y in rows:
+		for x in cols:
+			var r := Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL, CELL))
+			Art.frame(self, "patio/deck_%d" % ((x + y) % 2), r)
+	draw_rect(Rect2(ORIGIN, Vector2(w, rows * CELL)), UI.INK, false, 4)
 	for y in rows:
 		for x in cols:
 			var cell := Vector2i(x, y)
-			var r := Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL - 4, CELL - 4))
-			draw_rect(r, Color("#3a2a48"))
+			var base := ORIGIN + Vector2(x + 0.5, y + 1.0) * CELL - Vector2(0, 8)
 			if cell == Game.fire_cell():
-				draw_circle(r.get_center(), 28, Color("#ff7a1e"))
-				UI.text(self, "FIRE", r.get_center() + Vector2(0, 6), 14, UI.INK, true)
+				Art.sprite(self, "patio/fire_pit", base + Vector2(0, -4))
+				Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -18), 0.8)
 			elif Game.patio.has(cell):
-				var b: Dictionary = Data.buildables[Game.patio[cell]]
-				draw_rect(r.grow(-8), Color(b.color))
-				draw_rect(r.grow(-8), UI.INK, false, 3)
-				UI.text(self, b.name.left(10), r.get_center() + Vector2(0, 5), 12, UI.INK, true)
-			if cell == cursor:
-				draw_rect(r, UI.ACCENT, false, 4)
+				Art.sprite(self, "patio/" + Game.patio[cell], base)
+	# cursor and a ghost of the selected piece
+	var cr := Rect2(ORIGIN + Vector2(cursor) * CELL, Vector2(CELL, CELL)).grow(-2)
+	draw_rect(cr, Color(UI.ACCENT, 0.18))
+	draw_rect(cr, UI.ACCENT, false, 4)
+	if selected != "" and not Game.patio.has(cursor) and cursor != Game.fire_cell():
+		var ok := Game.can_place(cursor, selected)
+		Art.sprite(self, "patio/" + selected, ORIGIN + Vector2(cursor.x + 0.5, cursor.y + 1.0) * CELL - Vector2(0, 8), 1.0,
+			Color(1, 1, 1, 0.55) if ok else Color(1, 0.4, 0.4, 0.55))

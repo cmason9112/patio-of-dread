@@ -30,6 +30,10 @@ var message := ""
 var message_t := 0.0
 var auto := false
 var auto_t := 0.0
+var anim_t := 0.0
+var moving := false
+var hud: Node2D
+var dusk: CanvasModulate
 
 
 func _ready() -> void:
@@ -42,6 +46,9 @@ func _ready() -> void:
 	daylight = float(Data.season.daylight_seconds) - week * 10.0 + Game.mod("daylight")
 	time_left = daylight
 	_build_room()
+	hud = Art.hud(self, _draw_hud)
+	dusk = CanvasModulate.new()
+	add_child(dusk)
 	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
 
 
@@ -86,7 +93,11 @@ func _say(s: String) -> void:
 func _process(delta: float) -> void:
 	if done:
 		return
+	anim_t += delta
 	time_left -= delta
+	# the light warms, then dims, as sunset gets close
+	var sun := clampf(time_left / daylight, 0.0, 1.0)
+	dusk.color = Color(1, 1, 1).lerp(Color(1.0, 0.72, 0.55), clampf(1.0 - sun * 2.0, 0.0, 1.0)).lerp(Color(0.55, 0.42, 0.65), clampf(0.25 - sun, 0.0, 0.25) * 4.0)
 	message_t -= delta
 	iframes -= delta
 	dodge_t -= delta
@@ -100,6 +111,7 @@ func _process(delta: float) -> void:
 	elif player.x >= EXIT_X:
 		_finish("home")
 	queue_redraw()
+	hud.queue_redraw()
 
 
 func _input_dir() -> Vector2:
@@ -128,6 +140,7 @@ func _auto_dir() -> Vector2:
 
 func _move(delta: float) -> void:
 	var dir := _input_dir()
+	moving = dir.length() > 0.1
 	if dir.length() > 0.1:
 		facing = dir.normalized()
 	var s := speed
@@ -231,36 +244,57 @@ func _finish(how: String) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, W, H), Color(zone.color).darkened(0.35))
-	draw_rect(Rect2(0, 0, W, TOP), UI.PANEL)
-	draw_rect(Rect2(EXIT_X, TOP, W - EXIT_X, H - TOP), Color("#6b3fa0", 0.35))
-	UI.text(self, "HOME", Vector2(EXIT_X + 35, 400), 18, UI.TEXT)
+	Art.frame(self, "bg/culdesac", Rect2(0, 0, W, H))
+	# everything that stands on the lawn is drawn back to front
+	var items: Array = []
 	for p in piles:
-		draw_rect(Rect2(p.pos - Vector2(14, 14), Vector2(28, 28)), UI.RES_COLORS[p.kind])
-		draw_rect(Rect2(p.pos - Vector2(14, 14), Vector2(28, 28)), UI.INK, false, 3)
+		items.append([p.pos.y, "pile", p])
 	if not film_drop.is_empty():
-		draw_rect(Rect2(film_drop.pos - Vector2(12, 18), Vector2(24, 36)), Color("#111"))
-		draw_rect(Rect2(film_drop.pos - Vector2(12, 18), Vector2(24, 36)), UI.ACCENT, false, 3)
-		UI.text(self, "TAPE", film_drop.pos + Vector2(0, 34), 12, UI.ACCENT, true)
+		items.append([film_drop.pos.y, "tape", film_drop])
+	if not guest.is_empty():
+		items.append([guest.pos.y, "guest", guest])
+	for p in pests:
+		items.append([p.pos.y, "pest", p])
+	items.append([player.y, "david", null])
+	items.sort_custom(func(a, b): return a[0] < b[0])
+	for it in items:
+		match it[1]:
+			"pile":
+				var p: Dictionary = it[2]
+				Art.sprite(self, "pickups/" + p.kind, p.pos + Vector2(0, 14), 1.0 + 0.04 * sin(anim_t * 3.0 + p.pos.x))
+			"tape":
+				Art.sprite(self, "pickups/tape", film_drop.pos + Vector2(0, 14 + 3 * sin(anim_t * 4.0)))
+			"guest":
+				var g: Dictionary = Data.guests[guest.id]
+				Art.puppet(self, guest.id, guest.pos + Vector2(0, 26), 0.8, {"t": anim_t + 1.7, "facing": -1.0, "cheer": 0.6 if guest.joined else 0.0})
+			"pest":
+				var p: Dictionary = it[2]
+				var fr := int(anim_t * 6.0 + p.pos.x) % 2
+				var tint := Color(1, 0.45, 0.45) if p.hit_t > 0.0 else Color.WHITE
+				Art.sprite(self, "pests/%s_%d" % [p.kind, fr], p.pos + Vector2(0, 22), 0.75, tint, player.x < p.pos.x and p.kind != "feral_inflatable")
+			"david":
+				var alpha := 1.0 if iframes <= 0.0 or int(iframes * 10) % 2 == 0 else 0.35
+				Art.puppet(self, "david", player + Vector2(0, 26), 0.8, {"t": anim_t, "walk": 1.0 if moving else 0.0,
+					"facing": -1.0 if facing.x < -0.1 else 1.0, "tint": Color(1, 1, 1, alpha), "head": "head_scared" if hp <= 1 else ""})
+	if swing_t > 0.0:
+		var a := facing.angle()
+		draw_arc(player + Vector2(0, -20), 58, a - 1.0, a + 1.0, 16, Color(1, 0.95, 0.75, 0.9), 9)
+		draw_arc(player + Vector2(0, -20), 58, a - 1.0, a + 1.0, 16, UI.INK, 3)
+
+
+func _draw_hud(n: Node2D) -> void:
+	n.draw_rect(Rect2(0, 0, W, TOP), Color(UI.PANEL, 0.92))
+	var sun := clampf(time_left / daylight, 0.0, 1.0)
+	n.draw_rect(Rect2(20, 20, 300, 26), UI.INK)
+	n.draw_rect(Rect2(22, 22, 296 * sun, 22), Color("#ffb347").lerp(Color("#c0392b"), 1.0 - sun))
+	UI.text(n, "Sunset in %ds" % int(max(0.0, time_left)), Vector2(32, 40), 16, UI.INK)
+	for i in max_hp:
+		n.draw_circle(Vector2(350 + i * 28, 33), 10, Color("#ff5a7a") if i < hp else Color(0.3, 0.2, 0.35))
+		n.draw_arc(Vector2(350 + i * 28, 33), 10, 0, TAU, 16, UI.INK, 3)
+	UI.text(n, "Day %d · %s · Haul: %s" % [Game.day, zone.name, UI.cost_text(haul) if not haul.is_empty() else "nothing yet"], Vector2(350 + max_hp * 28 + 10, 40), 18)
+	UI.title(n, "HOME", Vector2(EXIT_X + 35, 420), 22, UI.ACCENT, true)
 	if not guest.is_empty():
 		var g: Dictionary = Data.guests[guest.id]
-		draw_circle(guest.pos, 22, Color(g.color))
-		draw_arc(guest.pos, 22, 0, TAU, 24, UI.INK, 3)
-		UI.text(self, g.name + (" ✓" if guest.joined else " (E to invite)"), guest.pos + Vector2(0, -32), 14, UI.TEXT, true)
-	for p in pests:
-		var c: Color = p.color if p.hit_t <= 0 else Color.WHITE
-		draw_circle(p.pos, 18, c)
-		draw_arc(p.pos, 18, 0, TAU, 20, UI.INK, 3)
-	var pc := Color("#f28a1e") if iframes <= 0.0 or int(iframes * 10) % 2 == 0 else Color(1, 1, 1, 0.4)
-	draw_rect(Rect2(player - Vector2(16, 20), Vector2(32, 40)), pc)
-	draw_rect(Rect2(player - Vector2(16, 20), Vector2(32, 40)), UI.INK, false, 3)
-	if swing_t > 0.0:
-		draw_arc(player, 50, facing.angle() - 0.9, facing.angle() + 0.9, 12, Color.WHITE, 5)
-	# HUD
-	var sun := clampf(time_left / daylight, 0.0, 1.0)
-	draw_rect(Rect2(20, 20, 300, 24), UI.INK)
-	draw_rect(Rect2(20, 20, 300 * sun, 24), Color("#ffb347").lerp(Color("#c0392b"), 1.0 - sun))
-	UI.text(self, "Sunset in %ds" % int(max(0.0, time_left)), Vector2(30, 38), 16, UI.INK)
-	UI.text(self, "Day %d · HP %d/%d · Haul: %s" % [Game.day, hp, max_hp, UI.cost_text(haul) if not haul.is_empty() else "nothing yet"], Vector2(340, 38), 18)
+		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), guest.pos + Vector2(0, -78), 15, UI.TEXT, true, true)
 	if message_t > 0.0:
-		UI.text(self, message, Vector2(W / 2, H - 20), 20, UI.ACCENT, true)
+		UI.text(n, message, Vector2(W / 2, H - 24), 22, UI.ACCENT, true, true)
