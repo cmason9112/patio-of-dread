@@ -903,7 +903,7 @@ func _draw_world(n: Node2D) -> void:
 				var fc := _cell_center(Game.fire_cell()) + Vector2(0, CELL / 2.0 - 12)
 				Art.sprite(n, "patio/fire_pit", fc)
 				if fuel > 1.0:
-					Art.sprite(n, "patio/flames_%d" % (int(anim_t * 9.0) % 3), fc + Vector2(0, -14), 0.35 + fuel / 100.0 * 0.75)
+					Art.sprite(n, "patio/flames_%d" % (int(anim_t * 9.0) % 3), fc + Vector2(0, -32), 0.35 + fuel / 100.0 * 0.75)
 			"guest":
 				var g: Dictionary = it[2]
 				var seated := _sitting(g)

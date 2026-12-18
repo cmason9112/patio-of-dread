@@ -235,7 +235,7 @@ func _draw() -> void:
 			var base := ORIGIN + Vector2(x + 0.5, y + 1.0) * CELL - Vector2(0, 8)
 			if cell == Game.fire_cell():
 				Art.sprite(self, "patio/fire_pit", base + Vector2(0, -4))
-				Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -18), 0.8)
+				Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -36), 0.8)
 			elif Game.patio.has(cell):
 				Art.sprite(self, "patio/" + Game.patio[cell], base)
 	# cursor and a ghost of the selected piece

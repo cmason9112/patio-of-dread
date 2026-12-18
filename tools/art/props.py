@@ -292,13 +292,23 @@ BUILDABLES = dict(lawn_chair=lawn_chair, old_couch=old_couch, hay_bale=hay_bale,
 
 # ------------------------------------------------------------------ fire, wood, screen
 def fire_pit():
-    stones = ''.join(f'<ellipse cx="{70*math.cos(a):.1f}" cy="{-20 + 22*math.sin(a):.1f}" rx="22" ry="14" fill="{["#8f8a99", "#7a7584", "#a09aa8"][i%3]}" {sw(5)}/>'
-                     for i, a in enumerate([math.pi + k*math.pi/7 for k in range(8)]))
-    front = ''.join(f'<ellipse cx="{70*math.cos(a):.1f}" cy="{-20 + 22*math.sin(a):.1f}" rx="22" ry="14" fill="{["#8f8a99", "#7a7584", "#a09aa8"][i%3]}" {sw(5)}/>'
-                    for i, a in enumerate([k*math.pi/6 for k in range(7)]))
-    logs = (f'<path d="M-50 -14 L40 -40" stroke="{INK}" stroke-width="24" stroke-linecap="round"/><path d="M-50 -14 L40 -40" stroke="#7d4f26" stroke-width="14" stroke-linecap="round"/>'
-            f'<path d="M50 -12 L-36 -42" stroke="{INK}" stroke-width="24" stroke-linecap="round"/><path d="M50 -12 L-36 -42" stroke="#8a5a2e" stroke-width="14" stroke-linecap="round"/>')
-    return shade_ellipse(96) + f'<ellipse cx="0" cy="-20" rx="74" ry="26" fill="#1c1020"/>' + stones + logs + front
+    """A black iron fire bowl on short legs, with cut-outs glowing from the fire inside."""
+    legs = ''.join(f'<path d="M{x} -18 L{x + d} 8" stroke="{INK}" stroke-width="12" stroke-linecap="round"/><path d="M{x} -18 L{x + d} 8" stroke="#3a3640" stroke-width="6" stroke-linecap="round"/>'
+                   for x, d in [(-62, -14), (62, 14), (0, 0)])
+    holes = ''.join(f'<g filter="url(#glow)"><rect x="{x - 4}" y="{-48 + abs(x) * 0.06:.0f}" width="8" height="18" rx="4" fill="#ffb347"/></g>' for x in (-66, -14, 14, 66))
+    moons = ''.join(f'<g filter="url(#glow)"><circle cx="{x}" cy="-40" r="7" fill="#ff8a2a"/></g><circle cx="{x + 4}" cy="-42" r="6" fill="#2a2630"/>' for x in (-38, 38))
+    logs = (f'<path d="M-50 -58 L40 -78" stroke="{INK}" stroke-width="22" stroke-linecap="round"/><path d="M-50 -58 L40 -78" stroke="#7d4f26" stroke-width="12" stroke-linecap="round"/>'
+            f'<path d="M50 -56 L-36 -80" stroke="{INK}" stroke-width="22" stroke-linecap="round"/><path d="M50 -56 L-36 -80" stroke="#8a5a2e" stroke-width="12" stroke-linecap="round"/>')
+    return (shade_ellipse(100) + legs +
+            f'<ellipse cx="0" cy="-62" rx="96" ry="26" fill="#1c1020"/>'
+            f'<ellipse cx="0" cy="-62" rx="84" ry="20" fill="#ff8a2a" opacity=".55"/>' + logs +
+            f'<path d="M-96 -62 Q-92 -10 0 -12 Q92 -10 96 -62 Q90 -40 0 -38 Q-90 -40 -96 -62 Z" fill="#2a2630" {SW}/>'
+            f'<path d="M-96 -62 Q-92 -10 0 -12 Q92 -10 96 -62" fill="none" {SW}/>'
+            + holes + moons +
+            f'<path d="M-70 -30 Q0 -20 70 -30" fill="none" stroke="#4a4652" stroke-width="3"/>'
+            f'<ellipse cx="0" cy="-62" rx="98" ry="26" fill="none" stroke="#1c1020" stroke-width="10"/>'
+            f'<ellipse cx="0" cy="-62" rx="98" ry="26" fill="none" stroke="#56525e" stroke-width="5"/>'
+            f'<path d="M-60 -84 Q0 -92 60 -84" fill="none" stroke="#8f8a99" stroke-width="2" opacity=".5"/>')
 
 def flames(frame=0):
     j = [0, 6, -5][frame]
@@ -438,9 +448,39 @@ def bg_backyard(night=True, seed=9):
     return ''.join(out)
 
 def deck_tile(variant=0):
-    """One 200x200 patio cell of deck planks, seen from a slight tilt."""
-    base = ['#6b4a3a', '#644434'][variant % 2]
-    planks = ''.join(f'<rect x="0" y="{y}" width="200" height="48" fill="{base if (y // 50 + variant) % 2 else "#734f3e"}" {sw(3, "#2a1a1a")}/>' for y in range(0, 200, 50))
-    nails = ''.join(f'<circle cx="{x}" cy="{y + 24}" r="3" fill="#2a1a1a"/>' for y in range(0, 200, 50) for x in (12, 188))
-    grain = ''.join(f'<path d="M{30 + (y*7) % 90} {y + 18} q20 -4 40 0" stroke="#4a3024" stroke-width="2" fill="none"/>' for y in range(0, 200, 50))
-    return planks + nails + grain
+    """One 200x200 patio cell of flagstone pavers, seen from a slight tilt."""
+    r = random.Random(11 + variant)
+    grout = '#2a2630'
+    tones = [['#8f8a99', '#9a948f', '#857f8c', '#a39c95'], ['#948e88', '#8a8592', '#a09a94', '#7f7a86']][variant % 2]
+    # three bands of stones with jittered splits, so the cells read as random flagstone
+    y1, y2 = 62 + r.randint(-10, 10), 132 + r.randint(-10, 10)
+    sy = y1
+    cells = []
+    for (top, bot, n) in [(0, y1, 2 + variant), (y1, y2, 3 - variant), (y2, 200, 2)]:
+        xs = [0] + sorted(r.randint(30, 170) for _ in range(n - 1)) + [200]
+        if n == 3:
+            xs = [0, 60 + r.randint(-12, 12), 135 + r.randint(-12, 12), 200]
+        elif n == 2:
+            xs = [0, 100 + r.randint(-30, 30), 200]
+        cells += [(xs[i], top, xs[i + 1], bot) for i in range(len(xs) - 1)]
+    out = f'<rect x="0" y="0" width="200" height="200" fill="{grout}"/>'
+    for i, (x0, y0, x1, y1) in enumerate(cells):
+        g = 7
+        j = lambda: r.randint(-4, 4)
+        pts = [(x0 + g + j(), y0 + g + j()), ((x0 + x1) / 2 + j(), y0 + g + j() - 2), (x1 - g + j(), y0 + g + j()),
+               (x1 - g + j(), (y0 + y1) / 2 + j()), (x1 - g + j(), y1 - g + j()), ((x0 + x1) / 2 + j(), y1 - g + j() + 2),
+               (x0 + g + j(), y1 - g + j()), (x0 + g + j() - 2, (y0 + y1) / 2 + j())]
+        d = 'M' + ' L'.join(f'{px:.0f} {py:.0f}' for px, py in pts) + ' Z'
+        out += f'<path d="{d}" fill="{tones[r.randint(0, 3)]}" {sw(3, "#1c1020")}/>'
+        # a lighter top edge and a few speckles so it reads as stone
+        out += f'<path d="M{pts[0][0]:.0f} {pts[0][1] + 4:.0f} L{pts[2][0]:.0f} {pts[2][1] + 4:.0f}" stroke="#c9c3cc" stroke-width="3" opacity=".45"/>'
+        for _ in range(3):
+            cx, cy = r.uniform(x0 + 12, x1 - 12), r.uniform(y0 + 12, y1 - 12)
+            out += f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{r.uniform(1.5, 3.5):.1f}" fill="#6f6a7a" opacity=".6"/>'
+        if r.random() < 0.5:
+            cx, cy = r.uniform(x0 + 12, max(x0 + 13, x1 - 34)), r.uniform(y0 + 12, max(y0 + 13, y1 - 12))
+            out += f'<path d="M{cx:.0f} {cy:.0f} l10 6 l8 -4 l12 8" fill="none" stroke="#5f5a68" stroke-width="2"/>'
+    # moss in the grout now and then
+    for _ in range(3):
+        out += f'<circle cx="{r.uniform(0, 200):.0f}" cy="{r.choice([sy, r.uniform(0, 200)]):.0f}" r="{r.uniform(3, 6):.0f}" fill="#4a6a2a" opacity=".7"/>'
+    return out
