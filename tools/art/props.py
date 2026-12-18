@@ -346,7 +346,7 @@ def house_back(x, y, c, roof):
             f'<rect x="40" y="-110" width="50" height="50" fill="#ffd25a" {sw(4)}/><rect x="170" y="-110" width="50" height="50" fill="#3a2a48" {sw(4)}/>'
             f'<path d="M65 -110 L65 -60 M40 -85 L90 -85" stroke="{INK}" stroke-width="4"/></g>')
 
-def bg_culdesac(seed=4):
+def bg_culdesac(seed=4, panel=2):
     rnd = random.Random(seed)
     W, H = 1280, 720
     out = [f'<rect width="{W}" height="{H}" fill="#5f8f3e"/>']
@@ -361,6 +361,14 @@ def bg_culdesac(seed=4):
     for i in range(60):
         x, y = rnd.uniform(0, 1200), rnd.uniform(130, 700)
         out.append(f'<path d="M{x:.0f} {y:.0f} l-4 -12 M{x:.0f} {y:.0f} l0 -15 M{x:.0f} {y:.0f} l5 -11" stroke="#3e6a2a" stroke-width="3" stroke-linecap="round"/>')
+    if panel != 2:
+        import outings
+        out.append(f'<rect x="0" y="70" width="{W}" height="44" fill="#3e6a2a"/>')
+        for x in range(-10, W, 46):
+            out.append(f'<circle cx="{x}" cy="{100 + rnd.randint(-4, 4)}" r="{28 + rnd.randint(0, 6)}" fill="#4a7a32" {sw(5)}/>')
+        out.append(f'<rect x="0" y="660" width="{W}" height="60" fill="#4a4652"/><rect x="0" y="652" width="{W}" height="12" fill="#c9c2b4" {sw(4)}/>')
+        out.append(''.join(f'<rect x="{x}" y="688" width="50" height="6" fill="#e8e0a0"/>' for x in range(20, W, 110)))
+        return ''.join(out) + outings.culdesac(panel)
     # the cul-de-sac bulb of road in the lower middle, with a sidewalk ring
     out.append(f'<ellipse cx="640" cy="760" rx="380" ry="170" fill="#c9c2b4" {sw(6)}/>')
     out.append(f'<ellipse cx="640" cy="770" rx="340" ry="140" fill="#4a4652" {sw(6)}/>')

@@ -763,7 +763,7 @@ func _draw_world(n: Node2D) -> void:
 					"facing": -1.0 if karen.leaving else 1.0})
 			"dog":
 				var d: Dictionary = it[2]
-				Art.sprite(n, "pests/dog_%d" % (int(anim_t * 8.0) % 2), d.pos + Vector2(0, 12), 0.62, Color.WHITE, d.state == "fleeing")
+				Art.critter(n, "dog", d.pos - Vector2(0, 10), 0.62, anim_t + d.pos.y * 0.01, d.state == "fleeing")
 			"calvin":
 				var alert := false
 				for d in dogs:
@@ -795,8 +795,7 @@ func _draw_fire_meter(n: Node2D) -> void:
 ## A VCR-style counter in the corner: which film, and how long it has left.
 func _draw_film_clock(n: Node2D) -> void:
 	var r := Rect2(1096, 54, 168, 62)
-	n.draw_rect(r, Color("#101018", 0.92))
-	n.draw_rect(r, UI.INK, false, 3.0)
+	UI.card(n, r, Color("#101018"))
 	var left := maxf(0.0, film_len - film_t)
 	var label := "INTERMISSION" if intermission > 0.0 else "FILM %d/%d" % [film_i + 1, films.size()]
 	if preshow > 0.0:
@@ -810,8 +809,10 @@ func _draw_film_clock(n: Node2D) -> void:
 
 
 func _draw_hud(n: Node2D) -> void:
-	n.draw_rect(Rect2(0, 0, 1280, 44), Color(UI.PANEL, 0.92))
-	UI.text(n, "NIGHT %d · Film %d/%d · Vibes %d (+%.1f/s) · Fire %d%% · %s" % [Game.day, film_i + 1, films.size(), int(vibes), vibe_rate, int(fuel), UI.resources_text(Game.resources)], Vector2(16, 28), 16)
+	UI.hud_bar(n, Rect2(0, 0, 1280, 46))
+	UI.title(n, "NIGHT %d" % Game.day, Vector2(16, 34), 24, UI.ACCENT)
+	UI.text(n, "Vibes %d  (+%.1f/s)" % [int(vibes), vibe_rate], Vector2(140, 31), 18, Color("#c08aff"), false, true)
+	UI.res_icons(n, Vector2(420, 14), Game.resources, Game.RESOURCE_KEYS)
 	for g in guests:
 		var gd: Dictionary = Data.guests[g.id]
 		var top: Vector2 = g.pos + Vector2(0, -70 if _sitting(g) else -60)

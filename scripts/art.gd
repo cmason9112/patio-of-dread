@@ -59,6 +59,70 @@ static func sprite(ci: CanvasItem, name: String, pos: Vector2, scale: float = 1.
 	ci.draw_set_transform(Vector2.ZERO)
 
 
+## Draws a critter (a pest or a dog) with procedural life on top of its two
+## drawn frames: each kind moves in its own style.
+##   hop      bounces along, squashing on landing (flamingos, gourdlings)
+##   flap     bobs in the air, wings stretching (crows, VHS bats)
+##   float    drifts and pulses (inflatables, wisps)
+##   lurch    stiff tilting steps (mannequins)
+##   grab     sways and clutches (grabbing hands)
+##   run      quick trot bounce (dogs)
+const CRITTER_STYLE := {
+	"feral_inflatable": "float", "lawn_flamingo": "hop", "crow": "flap", "gourdling": "hop",
+	"vhs_bat": "flap", "mannequin": "lurch", "wisp": "float", "grabbing_hand": "grab",
+	"dog": "run", "beagle": "run",
+}
+
+static func critter(ci: CanvasItem, kind: String, pos: Vector2, scale: float, t: float, flip: bool = false,
+		tint: Color = Color.WHITE, moving: bool = true, hurt: float = 0.0) -> void:
+	var style: String = CRITTER_STYLE.get(kind, "hop")
+	var speed := 1.0 if moving else 0.35
+	var lift := 0.0
+	var sx := 1.0
+	var sy := 1.0
+	var rot := 0.0
+	var fr := int(t * 6.0) % 2
+	match style:
+		"hop":
+			var ph := fmod(t * 2.6 * speed, 1.0)
+			lift = sin(ph * PI) * 16.0 * speed
+			var land := clampf(1.0 - ph * 6.0, 0.0, 1.0) + clampf((ph - 0.9) * 10.0, 0.0, 1.0)
+			sy = 1.0 - 0.14 * land + 0.06 * sin(ph * PI)
+			sx = 1.0 + 0.12 * land
+		"flap":
+			lift = 26.0 + sin(t * 5.0) * 8.0
+			sy = 1.0 + 0.1 * sin(t * 18.0)
+			rot = 0.12 * sin(t * 3.0)
+			fr = int(t * 10.0) % 2
+		"float":
+			lift = 6.0 + sin(t * 2.2) * 6.0
+			sx = 1.0 + 0.05 * sin(t * 3.1)
+			sy = 1.0 - 0.05 * sin(t * 3.1)
+			rot = 0.08 * sin(t * 1.7)
+		"lurch":
+			rot = 0.14 * sin(t * 3.0 * speed)
+			lift = absf(sin(t * 3.0 * speed)) * 5.0
+		"grab":
+			rot = 0.2 * sin(t * 4.0)
+			sy = 1.0 + 0.12 * sin(t * 8.0)
+		"run":
+			lift = absf(sin(t * 9.0 * speed)) * 6.0
+			sy = 1.0 + 0.05 * sin(t * 18.0 * speed)
+			fr = int(t * 9.0) % 2
+	if hurt > 0.0:
+		sx *= 1.0 + hurt * 1.2
+		sy *= 1.0 - hurt * 1.0
+		tint = Color(1, 1, 1).lerp(Color(1, 0.4, 0.4), 0.5)
+	shadow(ci, pos + Vector2(0, 20), 26.0 * scale / 0.75 * (1.0 - lift / 80.0), 0.25)
+	var name := "pests/%s_%d" % [kind, fr]
+	var tx := tex(name)
+	if tx == null:
+		return
+	ci.draw_set_transform(pos + Vector2(0, 22 - lift), rot, Vector2(scale * sx * (-1.0 if flip else 1.0), scale * sy))
+	ci.draw_texture(tx, offset(name), tint)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
 ## Draws a stretched full-frame image (backgrounds, tiles).
 static func frame(ci: CanvasItem, name: String, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	var t := tex(name)

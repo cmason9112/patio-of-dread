@@ -52,6 +52,7 @@ var volley_t := 0.0
 var shots: Array = []             # candy corn in flight: {pos, vel, t}
 var bursts: Array = []            # static crackles: {pos, t}
 var safe_t := 0.0                 # seconds since David last got hurt
+var fx: Array = []                # little effects: {kind, pos, t, life, col, vel}
 var arena: Node2D                 # boss drawing, in the boss's own screen coordinates
 var started := false
 var picker: CanvasLayer
@@ -213,6 +214,7 @@ func _process(delta: float) -> void:
 	_move(delta)
 	_combat(delta)
 	_powers(delta)
+	_tick_fx(delta)
 	_boss(delta)
 	_pickups()
 	if time_left <= 0.0:
@@ -401,6 +403,7 @@ func _combat(delta: float) -> void:
 	for p in pests.duplicate():
 		if p.hp <= 0:
 			pests.erase(p)
+			_poof(p.pos + Vector2(0, -10))
 			haul[p.drop] = int(haul.get(p.drop, 0)) + 1
 			_say("+1 %s" % p.drop)
 			continue
@@ -426,6 +429,49 @@ func _hurt_pest(p: Dictionary, push: Vector2) -> void:
 	p.hp -= 1
 	p.hit_t = 0.15
 	p.pos += push * 40.0
+	_spark(p.pos + Vector2(0, -20), Color("#fff1b8"), 6)
+
+
+## Effects: hit sparks, poofs when a pest goes down, pickup sparkles.
+func _spark(at: Vector2, col: Color, n: int) -> void:
+	for i in n:
+		var a := Game.rng.randf_range(0, TAU)
+		fx.append({"kind": "spark", "pos": at, "vel": Vector2.from_angle(a) * Game.rng.randf_range(120, 260), "t": 0.0, "life": 0.35, "col": col})
+
+
+func _poof(at: Vector2) -> void:
+	for i in 6:
+		var a := TAU * i / 6.0
+		fx.append({"kind": "puff", "pos": at + Vector2.from_angle(a) * 10.0, "vel": Vector2.from_angle(a) * 60.0, "t": 0.0, "life": 0.45, "col": Color("#e8e0f0")})
+
+
+func _sparkle(at: Vector2, kind: String) -> void:
+	fx.append({"kind": "ring", "pos": at, "vel": Vector2.ZERO, "t": 0.0, "life": 0.4, "col": UI.RES_COLORS.get(kind, UI.ACCENT)})
+	fx.append({"kind": "icon", "pos": at, "vel": Vector2(0, -90), "t": 0.0, "life": 0.7, "col": Color.WHITE, "name": "pickups/" + kind})
+
+
+func _tick_fx(delta: float) -> void:
+	for f in fx:
+		f.t += delta
+		f.pos += f.vel * delta
+		f.vel *= 0.9
+	fx = fx.filter(func(f): return f.t < f.life)
+
+
+func _draw_fx() -> void:
+	for f in fx:
+		var k: float = f.t / f.life
+		match f.kind:
+			"spark":
+				var d: Vector2 = f.vel.normalized() * 10.0 * (1.0 - k)
+				draw_line(f.pos - d, f.pos + d, Color(f.col, 1.0 - k), 4.0)
+			"puff":
+				draw_circle(f.pos, 10.0 + 14.0 * k, Color(f.col, 0.8 * (1.0 - k)))
+				draw_arc(f.pos, 10.0 + 14.0 * k, 0, TAU, 16, Color(UI.INK, 0.5 * (1.0 - k)), 2.0)
+			"ring":
+				draw_arc(f.pos, 12.0 + 40.0 * k, 0, TAU, 24, Color(f.col, 1.0 - k), 5.0 * (1.0 - k) + 1.0)
+			"icon":
+				Art.sprite(self, f.name, f.pos, 0.6, Color(1, 1, 1, 1.0 - k * k))
 
 
 ## The Static's outing favors: orbiting pumpkins, the bat, candy corn,
@@ -502,6 +548,7 @@ func _pickups() -> void:
 			piles.erase(p)
 			var n: int = int(p.amount) + bonus
 			haul[p.kind] = int(haul.get(p.kind, 0)) + n
+			_sparkle(p.pos, p.kind)
 			_say("+%d %s" % [n, p.kind])
 	if not film_drop.is_empty() and film_drop.pos.distance_to(player) < 34:
 		found_film = film_drop.id
@@ -577,9 +624,8 @@ func _draw() -> void:
 				Art.puppet(self, guest.id, guest.pos + Vector2(0, 26), 0.8, {"t": anim_t + 1.7, "facing": -1.0, "cheer": 0.6 if guest.joined else 0.0})
 			"pest":
 				var p: Dictionary = it[2]
-				var fr := int(anim_t * 6.0 + p.pos.x) % 2
-				var tint := Color(1, 0.45, 0.45) if p.hit_t > 0.0 else Color.WHITE
-				Art.sprite(self, "pests/%s_%d" % [p.kind, fr], p.pos + Vector2(0, 22), 0.75, tint, player.x < p.pos.x and p.kind != "feral_inflatable")
+				Art.critter(self, p.kind, p.pos, 0.75, anim_t + p.pos.x * 0.013, player.x < p.pos.x and p.kind != "feral_inflatable",
+					Color.WHITE, p.pos.distance_to(player) < AGGRO, maxf(0.0, p.hit_t))
 			"boss":
 				it[2].call(self)
 			"david":
@@ -600,25 +646,36 @@ func _draw() -> void:
 		draw_arc(b.pos + Vector2(0, -20), 110.0 * (1.0 - b.t / 0.35) + 10.0, 0, TAU, 28, Color("#b070ff", b.t / 0.35), 5.0)
 	if Game.mod("slow_aura") > 0.0:
 		draw_arc(player + Vector2(0, 10), 170.0, 0, TAU, 40, Color("#96d0e3", 0.18), 3.0)
+	_draw_fx()
 	if swing_t > 0.0:
+		# a bat-swing swoosh: a bright arc with a fading tail that sweeps across
 		var a := facing.angle()
 		var rr := 58.0 * (1.0 + Game.mod("reach"))
-		draw_arc(player + Vector2(0, -20), rr, a - 1.0, a + 1.0, 16, Color(1, 0.95, 0.75, 0.9), 9)
-		draw_arc(player + Vector2(0, -20), rr, a - 1.0, a + 1.0, 16, UI.INK, 3)
+		var k := 1.0 - swing_t / 0.15
+		var sweep := lerpf(-1.1, 1.1, k)
+		for j in 4:
+			var tail := sweep - j * 0.28
+			draw_arc(player + Vector2(0, -20), rr - j * 3.0, a + tail - 0.3, a + tail, 8, Color(1, 0.95, 0.75, 0.85 - j * 0.2), 12.0 - j * 2.0)
+		draw_arc(player + Vector2(0, -20), rr + 6.0, a + sweep - 0.3, a + sweep, 8, UI.INK, 3)
 
 
 func _draw_hud(n: Node2D) -> void:
 	if not started:
 		return
-	n.draw_rect(Rect2(0, 0, W, TOP), Color(UI.PANEL, 0.92))
+	UI.hud_bar(n, Rect2(0, 0, W, TOP))
 	var sun := clampf(time_left / daylight, 0.0, 1.0)
-	n.draw_rect(Rect2(20, 20, 300, 26), UI.INK)
-	n.draw_rect(Rect2(22, 22, 296 * sun, 22), Color("#ffb347").lerp(Color("#c0392b"), 1.0 - sun))
-	UI.text(n, "Sunset in %ds" % int(max(0.0, time_left)), Vector2(32, 40), 16, UI.INK)
+	UI.sun_bar(n, Rect2(36, 20, 280, 28), sun, "Sunset in %ds" % int(max(0.0, time_left)))
 	for i in max_hp:
-		n.draw_circle(Vector2(350 + i * 28, 33), 10, Color("#ff5a7a") if i < hp else Color(0.3, 0.2, 0.35))
-		n.draw_arc(Vector2(350 + i * 28, 33), 10, 0, TAU, 16, UI.INK, 3)
-	UI.text(n, "Day %d · %s · Haul: %s" % [Game.day, zone.name, UI.cost_text(haul) if not haul.is_empty() else "nothing yet"], Vector2(350 + max_hp * 28 + 10, 40), 18)
+		UI.heart(n, Vector2(346 + i * 30, 34), 12.0, i < hp)
+	var x := 346.0 + max_hp * 30.0 + 6.0
+	UI.title(n, "DAY %d" % Game.day, Vector2(x, 44), 22, UI.ACCENT)
+	UI.text(n, zone.name, Vector2(x + 82, 42), 17, UI.QUIET)
+	var hx := x + 110.0 + 9.0 * str(zone.name).length()
+	if haul.is_empty():
+		UI.text(n, "Haul: nothing yet", Vector2(hx, 42), 17, UI.TEXT)
+	else:
+		UI.text(n, "Haul", Vector2(hx, 42), 17, UI.TEXT)
+		UI.res_icons(n, Vector2(hx + 46, 26), haul, Game.RESOURCE_KEYS)
 	if player.x > EXIT_X - W:
 		UI.title(n, "HOME", _screen(Vector2(EXIT_X + 35, 420)), 22, UI.ACCENT, true)
 	else:

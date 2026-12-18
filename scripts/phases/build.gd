@@ -158,7 +158,8 @@ func _cell_at(p: Vector2) -> Vector2i:
 
 func _refresh() -> void:
 	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build."
-	res_label.text = UI.resources_text(Game.resources)
+	res_label.text = ""
+	queue_redraw()
 	info.text = sel
 	var crowd := Game.crowd_genres()
 	var cg: Array = []
@@ -204,8 +205,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	Art.frame(self, "bg/backyard_dusk", Rect2(0, 0, 1280, 720))
-	draw_rect(Rect2(0, 0, 1280, 96), Color(UI.BG, 0.82))
-	draw_rect(Rect2(748, 96, 532, 624), Color(UI.BG, 0.78))
+	UI.hud_bar(self, Rect2(0, 0, 1280, 96))
+	UI.card(self, Rect2(748, 100, 524, 612), Color(UI.BG, 0.85))
+	UI.res_icons(self, Vector2(760, 8), Game.resources, Game.RESOURCE_KEYS)
 	var cols := int(Data.grid.cols)
 	var rows := int(Data.grid.rows)
 	var w := cols * CELL

@@ -3,6 +3,7 @@ Backgrounds, their pests (two frames each) and the boss props, in the puppet sty
 import math, random
 from style import INK, PAL
 from props import sw, SW, shade_ellipse, pumpkin, tombstone, jack_o_lantern
+import outings
 
 W, H, TOP, EXIT_X = 1280, 720, 70, 1210
 
@@ -35,7 +36,7 @@ def tufts(rnd, n, c):
 
 
 # ------------------------------------------------------------------ backgrounds
-def bg_pumpkin_patch(seed=11):
+def bg_pumpkin_patch(seed=11, panel=2):
     rnd = random.Random(seed)
     out = [f'<rect width="{W}" height="{H}" fill="#8a6a2e"/>']
     for i, y in enumerate(range(150, 720, 70)):  # furrows
@@ -49,12 +50,15 @@ def bg_pumpkin_patch(seed=11):
         for x in range(40, 1180, rnd.choice([180, 220, 260])):
             out.append(pumpkin(x + rnd.uniform(-20, 20), y + 10, rnd.uniform(.28, .4)))
     # cornstalk wall along the top, a barn roof peeking over it
-    out.append(f'<path d="M780 112 L860 40 L940 112 Z" fill="#a8322a" {sw(5)}/>')
+    if panel == 2:
+        out.append(f'<path d="M780 112 L860 40 L940 112 Z" fill="#a8322a" {sw(5)}/>')
     for x in range(-10, W, 26):
         h = rnd.uniform(60, 90)
         out.append(f'<path d="M{x} 130 L{x + 4} {130 - h}" stroke="#c9a04a" stroke-width="8" stroke-linecap="round"/>'
                    f'<path d="M{x + 3} {130 - h * .6} q-18 -6 -24 6 M{x + 3} {130 - h * .4} q18 -8 24 4" fill="none" stroke="#b8902e" stroke-width="5" stroke-linecap="round"/>')
     out.append(leaves(rnd, 40, ['#f28a1e', '#c0392b', '#e3b21e']))
+    if panel != 2:
+        return ''.join(out) + outings.pumpkin_patch(panel)
     # hay wagon and a farm-stand sign
     out.append(f'<g transform="translate(140 620)"><rect x="-70" y="-50" width="140" height="40" fill="#a8703c" {SW}/>'
                f'<path d="M-66 -50 Q-40 -86 0 -80 Q40 -90 66 -50 Z" fill="#d9b44a" {SW}/>'
@@ -67,7 +71,7 @@ def bg_pumpkin_patch(seed=11):
     return ''.join(out)
 
 
-def bg_old_town(seed=12):
+def bg_old_town(seed=12, panel=2):
     rnd = random.Random(seed)
     out = [f'<rect width="{W}" height="{H}" fill="#6a6470"/>']
     # brick street
@@ -79,6 +83,11 @@ def bg_old_town(seed=12):
     out.append(f'<rect x="0" y="150" width="1210" height="570" fill="#3a2030" opacity=".18"/>')
     # sidewalk and shop fronts along the top
     out.append(f'<rect x="0" y="122" width="1210" height="30" fill="#b8b0a2" {sw(4)}/>')
+    if panel != 2:
+        out.append(f'<rect x="0" y="690" width="1210" height="30" fill="#2f4f7a"/>'
+                   + ''.join(f'<path d="M{x} 690 L{x} 660 M{x} 668 L{x + 40} 668" stroke="#5a5f6a" stroke-width="6"/>' for x in range(0, 1210, 40)))
+        out.append(leaves(rnd, 30, ['#f28a1e', '#c0392b', '#e3b21e']))
+        return ''.join(out) + outings.old_town(panel)
     shops = [('VIDEO', '#c0392b', '#ff5a7a'), ('BOOKS', '#2f6b3a', '#f6e7cf'), ('DINER', '#2f5fb8', '#fff1b8'),
              ('GIFTS', '#6b3fa0', '#9ee34a'), ('HARDWARE', '#a8703c', '#f6e7cf'), ('COFFEE', '#3a2a22', '#ffb347')]
     for i, (name, c, neon) in enumerate(shops):
@@ -99,7 +108,7 @@ def bg_old_town(seed=12):
     return ''.join(out)
 
 
-def bg_hollow_woods(seed=13):
+def bg_hollow_woods(seed=13, panel=2):
     rnd = random.Random(seed)
     out = [f'<rect width="{W}" height="{H}" fill="#2a3a30"/>']
     for _ in range(26):  # moss patches
@@ -115,6 +124,10 @@ def bg_hollow_woods(seed=13):
     for x in range(-20, 1210, 90):
         out.append(f'<path d="M{x} 150 Q{x + 6} 110 {x + 2} {TOP} L{x + 34} {TOP} Q{x + 30} 110 {x + 40} 150 Q{x + 20} 140 {x} 150 Z" fill="#1c1418" {sw(4)}/>')
     out.append(f'<rect x="0" y="{TOP}" width="1210" height="24" fill="#142018"/>')
+    if panel != 2:
+        for y in (300, 520):
+            out.append(f'<ellipse cx="640" cy="{y}" rx="700" ry="40" fill="#c9d8d0" opacity=".08"/>')
+        return ''.join(out) + outings.hollow_woods(panel)
     # old graves and an iron fence corner (scenery)
     for x, y in [(160, 230), (420, 600), (1000, 640), (760, 200)]:
         out.append(f'<g transform="translate({x} {y}) scale(.4)">{tombstone()}</g>')
