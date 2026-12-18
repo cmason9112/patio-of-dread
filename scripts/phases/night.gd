@@ -36,11 +36,23 @@ var david_moving := false
 var david_facing := 1.0
 var layer_bg: Node2D
 var layer_screen: Node2D
+var pic_layer: Node2D
+var echo_layer: Node2D
+var lead := ""                      # the guest starring in tonight's on-screen film
 var layer_world: Node2D
 var hud: Node2D
 var fire_light: PointLight2D
 var screen_light: PointLight2D
 var calvin_pos := Vector2.ZERO      # Calvin's guard spot, when he's a patio pet
+var pops: Array = []               # floating feedback text: {pos, text, color, t}
+var embers: Array = []             # sparks off the fire: {pos, vel, t}
+var bat := Vector2(-100, -100)     # a bat crossing the sky now and then
+var candles: Dictionary = {}       # jack-o'-lantern cell -> seconds of candle left
+var arrivals: Array = []           # guests still on their way: [delay, guest]
+var arrive_t := 0.0
+var screamed := -1                 # film index whose jump scare already landed
+const GATE := Vector2(40, 470)
+const CANDLE_TIME := 40.0
 
 
 func _ready() -> void:
@@ -74,11 +86,27 @@ func _ready() -> void:
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort(),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
+	# the first couple are already seated; the rest trickle in through the gate
+	for i in range(guests.size() - 1, 1, -1):
+		var g: Dictionary = guests[i]
+		guests.remove_at(i)
+		g.pos = GATE
+		g.trip = "back"
+		arrivals.push_front(g)
+	arrive_t = 4.0
+	for cell in Game.patio:
+		if Game.patio[cell] == "jack_o_lantern":
+			candles[cell] = Game.rng.randf_range(15.0, CANDLE_TIME)
 	if Game.pets.has("calvin"):
 		var snacks := Game.stock_cells("snack")
 		calvin_pos = (_cell_center(snacks[0]) if not snacks.is_empty() else _cell_center(Game.fire_cell())) + Vector2(46, 30)
 	_setup_scene()
+	_pick_lead()
 	_say("Now showing: %s" % _film().title)
+
+
+func _pick_lead() -> void:
+	lead = guests[Game.rng.randi_range(0, guests.size() - 1)].id if not guests.is_empty() else "david"
 
 
 func _film() -> Dictionary:
@@ -99,6 +127,7 @@ func _process(delta: float) -> void:
 		return
 	message_t -= delta
 	anim_t += delta
+	_fx(delta)
 	_redraw()
 	if intermission > 0.0:
 		intermission -= delta
@@ -106,12 +135,16 @@ func _process(delta: float) -> void:
 	_move(delta)
 	_fire(delta)
 	_events(delta)
+	_arrivals(delta)
+	_candles(delta)
 	_guests(delta)
+	_scare_moment()
 	if not glitch:
 		film_t += delta
 	if film_t >= film_len:
 		film_i += 1
 		film_t = 0.0
+		_pick_lead()
 		Game.last_genre = Data.films[films[film_i - 1]].genre
 		if film_i >= films.size():
 			_finish()
@@ -121,7 +154,7 @@ func _process(delta: float) -> void:
 
 
 func _redraw() -> void:
-	for l in [layer_screen, layer_world, hud]:
+	for l in [layer_screen, pic_layer, echo_layer, layer_world, hud]:
 		l.queue_redraw()
 	fire_light.energy = (0.4 + fuel / 100.0 * 1.1) * (0.92 + 0.08 * sin(anim_t * 13.0) * sin(anim_t * 5.3))
 	fire_light.texture_scale = (200.0 + fuel * 2.2) / 128.0
@@ -186,8 +219,13 @@ func _interact() -> void:
 	if carrying and david.distance_to(_cell_center(Game.fire_cell())) < REACH:
 		carrying = false
 		fuel = min(100.0, fuel + 28.0)
-		_say("The fire roars!")
+		_pop(_cell_center(Game.fire_cell()) + Vector2(0, -50), "Too hot!" if fuel > 92.0 else "+Fire", Color("#ff6a3a") if fuel > 92.0 else UI.ACCENT)
 		return
+	for cell in candles:
+		if candles[cell] <= 0.0 and david.distance_to(_cell_center(cell)) < REACH:
+			candles[cell] = CANDLE_TIME
+			_pop(_cell_center(cell) + Vector2(0, -50), "Lit!", UI.ACCENT)
+			return
 	for cell in tables:
 		if david.distance_to(_cell_center(cell)) < REACH:
 			_restock(cell)
@@ -206,7 +244,7 @@ func _restock(cell: Vector2i) -> void:
 	Game.resources[cost_key] = int(Game.resources[cost_key]) - 1
 	var add := 3 + (int(Game.mod("snack_bonus")) if t.kind == "snack" else 1)
 	t.count = min(t.cap, t.count + add)
-	_say("Restocked %s!" % ("snacks" if t.kind == "snack" else "cider"))
+	_pop(_cell_center(cell) + Vector2(0, -50), "Restocked!", UI.ACCENT)
 
 
 func _auto_goal():
@@ -221,6 +259,9 @@ func _auto_goal():
 		return _cell_center(Game.fire_cell())
 	if fuel < 55.0 and int(Game.resources.wood) > 0:
 		return WOODPILE
+	for cell in candles:
+		if candles[cell] <= 0.0:
+			return _cell_center(cell)
 	for cell in tables:
 		var t: Dictionary = tables[cell]
 		var key := "candy" if t.kind == "snack" else "pumpkins"
@@ -236,7 +277,7 @@ func _screen_center() -> Vector2:
 # ---------------------------------------------------------------- the patio
 
 func _fire(delta: float) -> void:
-	fuel -= 1.1 * (1.0 + Game.mod("fire_decay")) * delta
+	fuel -= 1.5 * (1.0 + Game.mod("fire_decay")) * delta
 	for g in guests:
 		if Data.guests[g.id].quirk == "firebug" and fuel < 40.0 and Game.rng.randf() < 0.15 * delta:
 			fuel += 15.0
@@ -333,6 +374,7 @@ func _guests(delta: float) -> void:
 	runner_t -= delta
 	for g in guests.duplicate():
 		var gd: Dictionary = Data.guests[g.id]
+		g.jump = maxf(0.0, float(g.get("jump", 0.0)) - delta)
 		g.want_t -= delta
 		if g.want == "" and g.want_t <= 0.0:
 			var has_drinks := not Game.stock_cells("drink").is_empty()
@@ -342,7 +384,7 @@ func _guests(delta: float) -> void:
 		var ctx := {
 			"seated": g.seat != null, "fire": fuel,
 			"hungry": g.want == "snack" and hungry, "thirsty": g.want == "drink" and thirsty,
-			"karen": _karen_here(), "glitch": glitch, "next_to_pair": _next_to_pair(g),
+			"candles": _lit_candles(), "karen": _karen_here(), "glitch": glitch, "next_to_pair": _next_to_pair(g),
 		}
 		g.mood = clamp(g.mood + Game.mood_rate(g.id, film, ctx) * delta, 0.0, 100.0)
 		if g.mood <= 0.0:
@@ -389,6 +431,10 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 			var t: Dictionary = tables[g.tcell]
 			if t.count >= 1:
 				t.count = max(0, t.count - n)
+				g.mood = minf(100.0, g.mood + 20.0)
+				var gain := 8.0 * (1.0 + Game.mod("vibes"))
+				vibes += gain
+				_pop(g.pos + Vector2(0, -70), "Yum! +%d" % int(gain), Color("#9ee34a"))
 				g.want = ""
 				g.want_t = Game.rng.randf_range(12, 24)
 				g.trip = "back"
@@ -404,6 +450,81 @@ func _trip(g: Dictionary, gd: Dictionary, delta: float) -> void:
 
 func _sitting(g: Dictionary) -> bool:
 	return g.seat != null and g.trip == ""
+
+
+# ---------------------------------------------------------------- night life
+
+func _pop(pos: Vector2, text: String, color: Color) -> void:
+	pops.append({"pos": pos, "text": text, "color": color, "t": 1.4})
+
+
+func _fx(delta: float) -> void:
+	for p in pops:
+		p.t -= delta
+		p.pos.y -= 28.0 * delta
+	pops = pops.filter(func(p): return p.t > 0.0)
+	var fc := _cell_center(Game.fire_cell()) + Vector2(0, CELL / 2.0 - 30)
+	if fuel > 5.0 and Game.rng.randf() < delta * fuel / 6.0:
+		embers.append({"pos": fc + Vector2(Game.rng.randf_range(-10, 10), 0), "vel": Vector2(Game.rng.randf_range(-15, 15), Game.rng.randf_range(-80, -45)), "t": Game.rng.randf_range(0.5, 1.2)})
+	for e in embers:
+		e.t -= delta
+		e.pos += e.vel * delta
+	embers = embers.filter(func(e): return e.t > 0.0)
+	if bat.x < -50.0 and Game.rng.randf() < delta / 14.0:
+		bat = Vector2(-40, Game.rng.randf_range(60, 150))
+	if bat.x > -50.0:
+		bat.x += 110.0 * delta
+		if bat.x > 1320.0:
+			bat = Vector2(-100, -100)
+
+
+## Latecomers walk in from the gate one by one during the first film.
+func _arrivals(delta: float) -> void:
+	if arrivals.is_empty():
+		return
+	arrive_t -= delta
+	if arrive_t <= 0.0:
+		var g: Dictionary = arrivals.pop_front()
+		guests.append(g)
+		arrive_t = 6.0
+		_pop(GATE + Vector2(0, -70), "%s is here!" % Data.guests[g.id].name, UI.TEXT)
+
+
+## Jack-o'-lantern candles burn down; relight them (E) for a cozy glow.
+func _candles(delta: float) -> void:
+	for cell in candles:
+		var was: float = candles[cell]
+		candles[cell] = was - delta
+		if was > 0.0 and candles[cell] <= 0.0:
+			_pop(_cell_center(cell) + Vector2(0, -50), "Candle out!", Color("#ffb347"))
+
+
+func _lit_candles() -> int:
+	var n := 0
+	for cell in candles:
+		if candles[cell] > 0.0:
+			n += 1
+	return n
+
+
+## The on-screen jump scare lands on the patio too: everyone screams, and
+## happy guests love it.
+func _scare_moment() -> void:
+	if screamed == film_i or film_t / film_len < 0.75 or glitch:
+		return
+	screamed = film_i
+	var gain := 0.0
+	for g in guests:
+		if g.trip != "":
+			continue
+		var gd: Dictionary = Data.guests[g.id]
+		var k: float = g.mood / 100.0 * (1.6 if gd.quirk == "scaredy_cat" else 1.0)
+		gain += 6.0 * k
+		g.jump = 0.5
+		_pop(g.pos + Vector2(Game.rng.randf_range(-10, 10), -80), ["AAH!", "EEK!", "NOPE!", "WHOA!"][Game.rng.randi_range(0, 3)], Color("#ff7fbf"))
+	gain *= 1.0 + Game.mod("vibes")
+	vibes += gain
+	_say("JUMP SCARE! The patio screams. +%d vibes" % int(gain))
 
 
 func _give_up(g: Dictionary) -> void:
@@ -465,6 +586,15 @@ func _setup_scene() -> void:
 	## Echo (glowing, unaffected by the dark), the people and props (lit), the HUD.
 	layer_bg = Art.layer(self, _draw_bg)
 	layer_screen = Art.layer(self, _draw_screen, true)
+	# the picture, then the Villain Echo looming over it
+	pic_layer = Node2D.new()
+	pic_layer.use_parent_material = true
+	pic_layer.draw.connect(_draw_picture.bind(pic_layer))
+	layer_screen.add_child(pic_layer)
+	echo_layer = Node2D.new()
+	echo_layer.use_parent_material = true
+	echo_layer.draw.connect(_draw_echo.bind(echo_layer))
+	layer_screen.add_child(echo_layer)
 	layer_world = Art.layer(self, _draw_world)
 	hud = Art.hud(self, _draw_hud)
 	var dark := CanvasModulate.new()
@@ -492,15 +622,18 @@ func _draw_bg(n: Node2D) -> void:
 	Art.sprite(n, "patio/woodpile", WOODPILE + Vector2(0, 26), 0.9)
 
 
-func _draw_screen(n: Node2D) -> void:
+func _pic_rect() -> Rect2:
 	var cols := int(Data.grid.cols)
-	var sc := _screen_center()
-	var base := Vector2(sc.x, ORIGIN.y - 6)
-	Art.sprite(n, "patio/screen", base)
-	# the picture: a slow, flickering glow in the film's genre color
-	var pic := Rect2(base + Vector2(-cols * CELL / 2.0 + 6, -134), Vector2(cols * CELL - 12, 100))
-	var film := _film()
-	var gc: Color = UI.GENRE_COLORS.get(film.genre, UI.TEXT)
+	var base := Vector2(_screen_center().x, ORIGIN.y - 6)
+	return Rect2(base + Vector2(-cols * CELL / 2.0 + 6, -134), Vector2(cols * CELL - 12, 100))
+
+
+func _draw_screen(n: Node2D) -> void:
+	Art.sprite(n, "patio/screen", Vector2(_screen_center().x, ORIGIN.y - 6))
+
+
+func _draw_picture(n: Node2D) -> void:
+	var pic := _pic_rect()
 	if glitch:
 		n.draw_rect(pic, Color("#101018"))
 		for k in 22:
@@ -511,16 +644,17 @@ func _draw_screen(n: Node2D) -> void:
 		n.draw_rect(pic, Color("#1a1420"))
 		UI.title(n, "INTERMISSION", pic.get_center() + Vector2(0, 10), 30, UI.ACCENT, true)
 	else:
-		var flick := 0.85 + 0.15 * sin(anim_t * 7.0) * sin(anim_t * 2.3)
-		n.draw_rect(pic, gc.darkened(0.55) * flick)
-		n.draw_rect(Rect2(pic.position, Vector2(pic.size.x * film_t / film_len, 4)), Color(1, 1, 1, 0.5))
-		UI.title(n, film.title, pic.get_center() + Vector2(0, 10), 26, Color(1, 1, 1, 0.9), true)
+		ScreenFilm.draw(n, pic, _film(), film_t / film_len, anim_t, lead)
+		n.draw_rect(Rect2(pic.position, Vector2(pic.size.x * film_t / film_len, 3)), Color(1, 1, 1, 0.4))
+
+
+func _draw_echo(n: Node2D) -> void:
 	# the Static's Villain Echo looms over the screen, sharper as vibes climb
 	var echo: float = clamp(vibe_rate / max(1.0, float(guests.size())), 0.0, 1.0)
-	var arche: String = film.get("echo", "static")
+	var arche: String = _film().get("echo", "static")
 	var name := "echoes/" + arche if Art.has("echoes/" + arche) else "echoes/static"
 	var wob := Vector2(sin(anim_t * 1.7) * 6.0, sin(anim_t * 1.1) * 4.0)
-	Art.sprite(n, name, base + Vector2(0, -30) + wob, 0.5 + 0.25 * echo, Color(1, 1, 1, 0.18 + 0.6 * echo))
+	Art.sprite(n, name, Vector2(_screen_center().x, ORIGIN.y - 36) + wob, 0.5 + 0.25 * echo, Color(1, 1, 1, 0.1 + 0.4 * echo))
 
 
 func _draw_world(n: Node2D) -> void:
@@ -542,7 +676,9 @@ func _draw_world(n: Node2D) -> void:
 		match it[1]:
 			"piece":
 				var cell: Vector2i = it[2]
-				Art.sprite(n, "patio/" + Game.patio[cell], _cell_center(cell) + Vector2(0, CELL / 2.0 - 8))
+				var dark: bool = candles.has(cell) and candles[cell] <= 0.0
+				Art.sprite(n, "patio/" + Game.patio[cell], _cell_center(cell) + Vector2(0, CELL / 2.0 - 8), 1.0,
+					Color(0.45, 0.4, 0.5) if dark else Color.WHITE)
 			"fire":
 				var fc := _cell_center(Game.fire_cell()) + Vector2(0, CELL / 2.0 - 12)
 				Art.sprite(n, "patio/fire_pit", fc)
@@ -553,6 +689,7 @@ func _draw_world(n: Node2D) -> void:
 				var seated := _sitting(g)
 				var walking: bool = g.trip in ["going", "back"]
 				var feet: Vector2 = g.pos + (Vector2(0, 8) if seated else Vector2(0, 26))
+				feet.y -= sin(float(g.get("jump", 0.0)) / 0.5 * PI) * 18.0
 				var happy: float = clampf((g.mood - 60.0) / 40.0, 0.0, 1.0)
 				Art.puppet(n, g.id, feet, 0.62, {"t": anim_t + g.pos.x * 0.01, "sit": seated, "walk": 1.0 if walking else 0.0,
 					"facing": -1.0 if walking and g.dest.x < g.pos.x and g.trip == "going" or walking and g.home.x < g.pos.x and g.trip == "back" else 1.0,
@@ -576,6 +713,34 @@ func _draw_world(n: Node2D) -> void:
 					Art.sprite(n, "patio/log", david + Vector2(0, -50), 0.9)
 
 
+## A fuel bar under the fire pit: yellow when roaring, red and blinking when
+## it's about to go out.
+func _draw_fire_meter(n: Node2D) -> void:
+	var fc := _cell_center(Game.fire_cell()) + Vector2(0, CELL / 2.0 + 6)
+	var r := Rect2(fc + Vector2(-38, 0), Vector2(76, 12))
+	var k := clampf(fuel / 100.0, 0.0, 1.0)
+	var low := k < 0.25
+	if low and int(anim_t * 4.0) % 2 == 0:
+		n.draw_rect(r.grow(3), Color("#ff3a2a"))
+	n.draw_rect(r, UI.INK)
+	var col := Color("#ff3a2a").lerp(Color("#ff9a2a"), clampf(k * 2.0, 0.0, 1.0)).lerp(Color("#ffe066"), clampf(k * 2.0 - 1.0, 0.0, 1.0))
+	n.draw_rect(Rect2(r.position + Vector2(2, 2), Vector2((r.size.x - 4) * k, r.size.y - 4)), col)
+	UI.text(n, "FIRE %d%%%s" % [int(fuel), "  add wood!" if low else ""], fc + Vector2(0, 30), 13, col if low else UI.TEXT, true, true)
+
+
+## A VCR-style counter in the corner: which film, and how long it has left.
+func _draw_film_clock(n: Node2D) -> void:
+	var r := Rect2(1096, 54, 168, 62)
+	n.draw_rect(r, Color("#101018", 0.92))
+	n.draw_rect(r, UI.INK, false, 3.0)
+	var left := maxf(0.0, film_len - film_t)
+	var label := "INTERMISSION" if intermission > 0.0 else "FILM %d/%d" % [film_i + 1, films.size()]
+	UI.text(n, label, r.position + Vector2(r.size.x / 2.0, 20), 14, UI.QUIET, true)
+	var col := Color("#7cf2a0") if left > 10.0 else Color("#ffb347")
+	UI.title(n, "%d:%02d LEFT" % [int(left) / 60, int(left) % 60], r.position + Vector2(r.size.x / 2.0, 50), 24, col, true)
+	n.draw_rect(Rect2(r.position + Vector2(8, r.size.y - 7), Vector2((r.size.x - 16) * film_t / film_len, 3)), col)
+
+
 func _draw_hud(n: Node2D) -> void:
 	n.draw_rect(Rect2(0, 0, 1280, 44), Color(UI.PANEL, 0.92))
 	UI.text(n, "NIGHT %d · Film %d/%d · Vibes %d (+%.1f/s) · Fire %d%% · %s" % [Game.day, film_i + 1, films.size(), int(vibes), vibe_rate, int(fuel), UI.resources_text(Game.resources)], Vector2(16, 28), 16)
@@ -592,7 +757,18 @@ func _draw_hud(n: Node2D) -> void:
 	for cell in tables:
 		UI.text(n, "%d/%d" % [tables[cell].count, tables[cell].cap], _cell_center(cell) + Vector2(0, 40), 13, UI.TEXT, true, true)
 	UI.text(n, "WOOD x%d" % int(Game.resources.wood), WOODPILE + Vector2(0, 48), 14, UI.TEXT, true, true)
-	if not karen.is_empty():
+	_draw_fire_meter(n)
+	for e in embers:
+		n.draw_circle(e.pos, 2.5, Color("#ffb347", clampf(e.t, 0.0, 1.0)))
+	if bat.x > -50.0:
+		var flap := sin(anim_t * 18.0) * 6.0
+		n.draw_polyline(PackedVector2Array([bat + Vector2(-14, -6 - flap), bat + Vector2(-6, 1), bat, bat + Vector2(6, 1),
+			bat + Vector2(14, -6 - flap)]), UI.INK, 4.0)
+		n.draw_circle(bat, 4.0, UI.INK)
+	for p in pops:
+		UI.title(n, p.text, p.pos, 20, Color(p.color, clampf(p.t / 0.5, 0.0, 1.0)), true)
+	_draw_film_clock(n)
+	if _karen_here():
 		UI.title(n, "KAREN!", karen.pos + Vector2(0, -76), 20, Color("#ff7fbf"), true)
 	if message_t > 0.0 or intermission > 0.0:
 		UI.text(n, message, Vector2(640, 704), 20, UI.ACCENT, true, true)

@@ -283,6 +283,12 @@ func mood_rate(gid: String, film: Dictionary, ctx: Dictionary) -> float:
 		r -= 2.0 if g.need == "snacks" else 1.2
 	if ctx.get("thirsty", false):
 		r -= 2.0 if g.need == "drinks" else 1.2
+	var fuel := float(ctx.get("fire", 60.0))
+	if fuel >= 35.0 and fuel <= 90.0:
+		r += 0.6    # a cozy fire
+	elif fuel > 92.0:
+		r -= 1.0    # too hot to sit near
+	r += 0.25 * int(ctx.get("candles", 0))
 	if ctx.get("karen", false):
 		r -= 1.5
 	if ctx.get("glitch", false):

@@ -203,10 +203,10 @@
   }
  ],
  "toll_targets": {
-  "7": 2300,
-  "14": 8000,
-  "21": 14500,
-  "28": 20500
+  "7": 4900,
+  "14": 15300,
+  "21": 25400,
+  "28": 36400
  },
  "difficulty": {
   "Chill": 0.7,
@@ -444,7 +444,7 @@
    "color": "#a8e0a0"
   }
  },
- "final_goal": 24000,
+ "final_goal": 47000,
  "stirring_fraction": 0.6,
  "marathon_film_seconds": 55
 }

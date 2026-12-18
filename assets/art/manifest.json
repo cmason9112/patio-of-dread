@@ -2777,6 +2777,66 @@
     1280,
     720
    ]
+  },
+  "scenes/slasher": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
+  },
+  "scenes/classic": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
+  },
+  "scenes/creature": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
+  },
+  "scenes/supernatural": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
+  },
+  "scenes/comedy": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
+  },
+  "scenes/family": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    800,
+    120
+   ]
   }
  },
  "scale": {

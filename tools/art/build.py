@@ -11,7 +11,7 @@ import json, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import style, guests, echoes, props, zones
+import style, guests, echoes, props, zones, scenes, random
 from style import DEFS
 
 ROOT = HERE.parent.parent
@@ -132,6 +132,11 @@ add('bg/pumpkin_patch', zones.bg_pumpkin_patch(), (0, 0, 1280, 720), 1.0, wobble
 add('bg/old_town', zones.bg_old_town(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/hollow_woods', zones.bg_hollow_woods(), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
 add('bg/backyard_dusk', props.bg_backyard(False), (0, 0, 1280, 720), 1.0, wobble=False, crop=False)
+
+
+# ---------------------------------------------------------------- movie sets for the night screen
+for k, f in scenes.SCENES.items():
+    add(f'scenes/{k}', f(random.Random(k)), (0, 0, 1600, 240), 0.5, wobble=False, crop=False)
 
 
 # ---------------------------------------------------------------- render + crop
