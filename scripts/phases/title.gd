@@ -19,9 +19,70 @@ func _ready() -> void:
 	if Game.has_save():
 		UI.button(self, "Continue", Vector2(490, y), Vector2(300, 44), _continue)
 		y += 54
+	UI.button(self, "Settings", Vector2(490, y), Vector2(145, 44), func(): SettingsMenu.open(self, func():
+		_controls_card()
+		first.grab_focus()))
+	UI.button(self, "Credits", Vector2(645, y), Vector2(145, 44), _credits)
+	y += 54
 	UI.button(self, "Quit", Vector2(490, y), Vector2(300, 44), func(): get_tree().quit())
-	UI.label(self, "Move WASD / arrows / left stick · Attack Space / click / X · Dodge Shift / B · Interact E / A", Vector2(230, 660), 16, UI.QUIET)
+	_controls_card()
 	first.grab_focus()
+	title_first = first
+
+
+var title_first: Button
+var controls: Control
+
+
+## A small card of the controls, keyboard (as currently bound) and controller.
+func _controls_card() -> void:
+	if controls:
+		controls.queue_free()
+	controls = Control.new()
+	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(controls)
+	var rows := [["Move", "%s%s%s%s / arrows" % [Settings.key_name("move_up"), Settings.key_name("move_left"), Settings.key_name("move_down"), Settings.key_name("move_right")], "Left stick"],
+		["Attack", "%s / click" % Settings.key_name("attack"), "X"], ["Dodge", Settings.key_name("dodge"), "B"],
+		["Talk / interact", Settings.key_name("interact"), "A"], ["Confirm", Settings.key_name("confirm"), "Start"],
+		["Pause", Settings.key_name("pause"), "Back"]]
+	var x0 := 36.0
+	var y0 := 40.0
+	var bg := Panel.new()
+	bg.position = Vector2(x0 - 16, y0 - 14)
+	bg.size = Vector2(330, 40 + rows.size() * 30)
+	bg.modulate = Color(1, 1, 1, 0.92)
+	controls.add_child(bg)
+	UI.label(controls, "CONTROLS", Vector2(x0, y0 - 6), 16, UI.ACCENT)
+	UI.label(controls, "Keys", Vector2(x0 + 130, y0 - 6), 14, UI.QUIET)
+	UI.label(controls, "Pad", Vector2(x0 + 250, y0 - 6), 14, UI.QUIET)
+	for i in rows.size():
+		var yy := y0 + 22 + i * 30
+		UI.label(controls, rows[i][0], Vector2(x0, yy), 15, UI.TEXT)
+		UI.label(controls, rows[i][1], Vector2(x0 + 130, yy), 15, UI.ACCENT)
+		UI.label(controls, rows[i][2], Vector2(x0 + 250, yy), 15, UI.TEXT)
+
+
+func _credits() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	add_child(layer)
+	var r := Control.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.theme = UI.theme()
+	layer.add_child(r)
+	var dim := ColorRect.new()
+	dim.color = Color(0.04, 0.02, 0.07, 0.92)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.add_child(dim)
+	UI.heading(r, "CREDITS", Vector2(160, 60), 48, UI.ACCENT)
+	var text := FileAccess.get_file_as_string("res://data/credits.txt")
+	var l := UI.label(r, text, Vector2(160, 140), 18, UI.TEXT)
+	l.size = Vector2(960, 480)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var back := UI.button(r, "Back", Vector2(160, 630), Vector2(200, 48), func():
+		layer.queue_free()
+		title_first.grab_focus())
+	back.grab_focus()
 
 
 var art: Node2D

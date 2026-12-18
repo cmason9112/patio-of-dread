@@ -481,11 +481,13 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"attack": [KEY_SPACE, KEY_J], "dodge": [KEY_SHIFT, KEY_K],
-		"interact": [KEY_E, KEY_L], "confirm": [KEY_ENTER], "cancel": [KEY_ESCAPE, KEY_Q],
+		"interact": [KEY_E, KEY_L], "confirm": [KEY_ENTER], "cancel": [KEY_Q, KEY_BACKSPACE],
+		"pause": [KEY_ESCAPE, KEY_P], "prev_piece": [KEY_Z], "next_piece": [KEY_X], "next_film": [KEY_F],
 	}
 	var pads := {
 		"attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B], "interact": [JOY_BUTTON_A],
-		"confirm": [JOY_BUTTON_START], "cancel": [JOY_BUTTON_Y],
+		"confirm": [JOY_BUTTON_START], "cancel": [JOY_BUTTON_Y], "pause": [JOY_BUTTON_BACK],
+		"prev_piece": [JOY_BUTTON_LEFT_SHOULDER], "next_piece": [JOY_BUTTON_RIGHT_SHOULDER],
 		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
 		"move_up": [JOY_BUTTON_DPAD_UP], "move_down": [JOY_BUTTON_DPAD_DOWN],
 	}
@@ -501,11 +503,16 @@ func _setup_input() -> void:
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
 	for action in pads:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.3)
 		for b in pads[action]:
 			var e := InputEventJoypadButton.new()
 			e.button_index = b
 			InputMap.action_add_event(action, e)
+	axes["next_film"] = [JOY_AXIS_TRIGGER_RIGHT, 1.0]
 	for action in axes:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.5)
 		var e := InputEventJoypadMotion.new()
 		e.axis = axes[action][0]
 		e.axis_value = axes[action][1]

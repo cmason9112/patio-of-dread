@@ -40,6 +40,7 @@ static func open(parent: Node, convo: Array, oname: String, odraw: Dictionary, d
 
 
 func _ready() -> void:
+	add_to_group("dialogue")
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	stage = Node2D.new()
@@ -90,7 +91,7 @@ func _input(event: InputEvent) -> void:
 	if go:
 		get_viewport().set_input_as_handled()
 		_advance()
-	elif event.is_action_pressed("cancel"):
+	elif event.is_action_pressed("cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_close()
 
@@ -146,5 +147,5 @@ func _draw_stage() -> void:
 		UI.title(n, nm, plate.position + Vector2(20, 32), 24, name_colors[who])
 	var done_typing: bool = shown >= str(_line().text).length()
 	if done_typing and int(t * 2.5) % 2 == 0:
-		UI.text(n, "E / Enter  ▸" if i < lines.size() - 1 else "E / Enter  ✓", BOX.end - Vector2(150, 18), 16, UI.ACCENT)
+		UI.text(n, "E / Enter  >" if i < lines.size() - 1 else "E / Enter  (done)", BOX.end - Vector2(150, 18), 16, UI.ACCENT)
 	UI.text(n, "Esc: skip", BOX.end - Vector2(BOX.size.x - 24, 18), 14, UI.QUIET)

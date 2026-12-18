@@ -1,0 +1,11 @@
+HALL-OWEEN: PATIO OF DREAD
+
+Created by Chris.  Built with Claude.
+Music by Chris, made with Suno: Title Theme, Day Outings, Dusk Build, Movie Night, the four boss themes and the three endings.
+
+Sound effects: SFX Kit by Wyzowl (CC0). Animal, crowd and footstep sounds: see the credits file that ships with the game.
+Font: Chewy by Kimberly Geswein (Apache License 2.0).
+Engine: Godot Engine (MIT License), godotengine.org.
+
+All art, the parody films and the dialogue were made for this game.
+Any resemblance to real VHS stores, gourd monarchs or neighborhood beagles is purely coincidental.

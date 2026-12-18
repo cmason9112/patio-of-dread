@@ -12,6 +12,7 @@ const PHASES := {
 }
 
 var current: Node = null
+var pause_menu: PauseMenu
 var autotest := false
 var shots := ""          # folder for screenshots when run with --shots=<dir>
 var shot_taken := {}
@@ -22,6 +23,8 @@ var start_day := 1       # --day=N starts the autotest run on day N (e.g. 6 for 
 
 func _ready() -> void:
 	get_tree().root.theme = UI.theme()
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
 	Game.phase_requested.connect(_show)
 	autotest = OS.get_cmdline_user_args().has("--autotest")
 	for a in OS.get_cmdline_user_args():
@@ -53,6 +56,7 @@ func _show(phase: String) -> void:
 	if current is Control:
 		current.theme = UI.theme()  # themes don't pass through the plain Node above the phases
 	add_child(current)
+	pause_menu.phase = phase
 	Audio.phase(phase)
 	if shots != "" and not shot_taken.has(phase):
 		shot_taken[phase] = true

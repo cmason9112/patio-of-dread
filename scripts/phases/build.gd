@@ -15,6 +15,7 @@ var picks: Array = []
 var needed := 1
 var auto := false
 var auto_t := 0.0
+var film_cursor := -1
 
 
 func _ready() -> void:
@@ -151,6 +152,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			Audio.sfx("unbuild", -6.0)
 	elif event.is_action_pressed("confirm"):
 		_start_night()
+	elif event.is_action_pressed("next_piece") or event.is_action_pressed("prev_piece"):
+		var list := Game.unlocked_pieces()
+		var k := list.find(selected)
+		k = (k + (1 if event.is_action_pressed("next_piece") else -1) + list.size()) % list.size() if k >= 0 else 0
+		_select(list[k])
+	elif event.is_action_pressed("next_film"):
+		# moves along the offered films, ticking the next one (and dropping the oldest pick when full)
+		var btns := film_box.get_children()
+		film_cursor = (film_cursor + 1) % btns.size()
+		var b: Button = btns[film_cursor]
+		if not b.button_pressed:
+			if picks.size() >= needed:
+				for o in btns:
+					if o.button_pressed and o != b:
+						o.button_pressed = false
+						break
+			b.button_pressed = true
 	_refresh()
 
 
@@ -167,7 +185,7 @@ func _cell_at(p: Vector2) -> Vector2i:
 
 
 func _refresh() -> void:
-	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build."
+	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build: click it, or %s / %s (LB / RB on a pad)." % [Settings.key_name("prev_piece"), Settings.key_name("next_piece")]
 	res_label.text = ""
 	queue_redraw()
 	info.text = sel

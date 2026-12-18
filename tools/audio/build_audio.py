@@ -264,12 +264,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kit', help='the sounds/ folder of @fastmotion/sfx (SFX Kit by Wyzowl, CC0); leave out to rebuild only music')
     ap.add_argument('--music', help='folder of the music WAVs, named as in MUSIC below')
+    ap.add_argument('--samples', help='folder of recorded samples that replace synthesized sounds by name '
+                                      '(bark.wav, caw.wav, scream.wav, karen.wav, hoot.wav, step_0.wav, step_1.wav, '
+                                      'or loops such as amb_patio.wav); any format ffmpeg reads')
     a = ap.parse_args()
     manifest = json.loads((OUT / 'manifest.json').read_text()) if (OUT / 'manifest.json').exists() else {'music': [], 'sfx': [], 'loops': []}
     if a.kit:
         _effects(pathlib.Path(a.kit), manifest)
     if a.music:
         _music(pathlib.Path(a.music))
+    if a.samples:
+        _samples(pathlib.Path(a.samples))
     manifest['music'] = sorted(p.stem for p in (OUT / 'music').glob('*.ogg'))
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
     print(f"audio: {len(manifest['music'])} music, {len(manifest['sfx'])} sfx, {len(manifest['loops'])} loops")
@@ -292,6 +297,20 @@ def _effects(kit, manifest):
             write_wav(td / f'{name}.wav', x)
             to_ogg(td / f'{name}.wav', OUT / 'loops' / f'{name}.ogg')
             manifest['loops'].append(name)
+
+
+SYNTH_SFX = ['caw', 'bark', 'scream', 'karen', 'hoot', 'step_0', 'step_1']
+LOOPS = ['amb_patio', 'amb_culdesac', 'amb_pumpkin_patch', 'amb_old_town', 'amb_hollow_woods', 'fire', 'chatter']
+
+def _samples(folder):
+    for f in sorted(folder.iterdir()):
+        if f.stem in SYNTH_SFX:
+            to_ogg(f, OUT / 'sfx' / f'{f.stem}.ogg', 4,
+                   ['-ac', '1', '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,alimiter=limit=0.9'])
+            print('sample ->', f.stem)
+        elif f.stem in LOOPS:
+            to_ogg(f, OUT / 'loops' / f'{f.stem}.ogg', 4, ['-ac', '1', '-af', 'loudnorm=I=-22:TP=-3'])
+            print('sample loop ->', f.stem)
 
 
 def _music(folder):

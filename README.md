@@ -43,14 +43,25 @@ Each week's last outing ends at a boss who blocks the way home. Specs are in `da
 
 ## Controls
 
+Every key can be rebound in Settings (title screen or pause menu).
+
 | Action | Keyboard / mouse | Controller |
 | --- | --- | --- |
 | Move | WASD / arrows, or click to walk (night) | Left stick / D-pad |
 | Attack | Space, J or left click | X / Square |
 | Dodge | Shift or K | B / Circle |
-| Interact | E or L | A / Cross |
+| Interact / talk | E or L | A / Cross |
 | Confirm | Enter | Start |
-| Cancel / remove piece | Esc, Q or right click | Y / Triangle |
+| Remove piece (dusk) | Q, Backspace or right click | Y / Triangle |
+| Pick a piece (dusk) | Z / X, or click | LB / RB |
+| Pick a film (dusk) | F, or click | RT |
+| Pause | Esc or P | Back / Select |
+
+## Playing a build
+
+- **Windows:** unzip `PatioOfDread-windows.zip` and double-click `PatioOfDread.exe`. It isn't code-signed, so Windows SmartScreen may ask first ("More info", then "Run anyway").
+- **Browser:** the web build needs to be served over http, not opened from disk. Unzip `PatioOfDread-web.zip`, run `python3 -m http.server` in that folder, and open http://localhost:8000. Any static host (itch.io, GitHub Pages, Netlify) works too.
+- To rebuild: install the Godot 4.8 export templates, then `godot --headless --export-release "Windows" builds/windows/PatioOfDread.exe` and `godot --headless --export-release "Web" builds/web/index.html`.
 
 ## Project layout
 
@@ -59,6 +70,7 @@ data/            all tunable content as JSON (films, guests, buildables, favors,
 scripts/autoload data.gd (loads JSON), game.gd (run state + all rules/math), audio.gd (music, ambience, sound)
 scripts/phases/  one script per screen: title, intro, expedition, build, night, tally, ending
 scripts/dialogue.gd  the conversation pop-up
+scripts/pause_menu.gd, settings_menu.gd  pause and settings (volumes, fullscreen, key rebinding; saved to user://settings.cfg)
 scripts/bosses/  boss.gd (shared rules) plus one script per boss
 scripts/main.gd  swaps phases; handles --autotest and --shots
 scripts/art.gd   sprite and puppet drawing
@@ -93,7 +105,7 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 262 rule checks
+godot --headless -s tests/run_tests.gd        # 270 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 31 days at 10x speed
 ```

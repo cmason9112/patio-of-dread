@@ -141,6 +141,7 @@ func _process(_delta: float) -> bool:
 	_preshow(Data, Game)
 	_audio()
 	_dialogue()
+	_settings()
 	_month(Data, Game)
 	_new_bosses(Data, Game)
 	print("TESTS %d checks, %d failures" % [checks, failures])
@@ -324,3 +325,21 @@ func _dialogue() -> void:
 		if not (l.who in ["d", "o", "n"]) or str(l.text).length() < 3 or str(l.text).length() > 200:
 			bad += 1
 	_check(bad == 0, "every dialogue line has a speaker and fits the box (%d bad of %d)" % [bad, all.size()])
+
+
+func _settings() -> void:
+	# rebinding swaps only the main key; the controller button stays; reset brings the default back
+	var S = root.get_node("Settings")
+	var before: int = S.main_key("attack")
+	S.rebind("attack", KEY_T)
+	_check(S.main_key("attack") == KEY_T, "attack rebinds to T")
+	var pad := false
+	for e in InputMap.action_get_events("attack"):
+		pad = pad or (e is InputEventJoypadButton and e.button_index == JOY_BUTTON_X)
+	_check(pad, "the controller button survives a rebind")
+	S.reset_keys()
+	_check(S.main_key("attack") == before, "reset puts the default key back")
+	_check(InputMap.has_action("pause") and InputMap.has_action("next_piece") and InputMap.has_action("next_film"), "pause and dusk pad actions exist")
+	S.set_volume("Music", 0.5)
+	_check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - linear_to_db(0.5)) < 0.01, "music slider sets the bus")
+	S.set_volume("Music", 0.8)
