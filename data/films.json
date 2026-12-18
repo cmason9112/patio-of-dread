@@ -10,327 +10,363 @@
  "films": [
   {
    "id": "late_night_with_the_devil",
-   "title": "Late Night With the Devil",
+   "title": "Way Too Late Night With the Devil",
    "year": 2023,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Late Night With the Devil"
   },
   {
    "id": "oddity",
-   "title": "Oddity",
+   "title": "Oddly Specific",
    "year": 2024,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Oddity"
   },
   {
    "id": "the_first_omen",
-   "title": "The First Omen",
+   "title": "The First-ish Omen",
    "year": 2024,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The First Omen"
   },
   {
    "id": "maxxxine",
-   "title": "MaXXXine",
+   "title": "MaXXXLine",
    "year": 2024,
    "genre": "Slasher",
    "dread": 2,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "MaXXXine"
   },
   {
    "id": "companion",
-   "title": "Companion",
+   "title": "Plus-One",
    "year": 2025,
    "genre": "Comedy",
    "dread": 2,
    "echo": "killer_doll",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Companion"
   },
   {
    "id": "weapons",
-   "title": "Weapons",
+   "title": "Utensils",
    "year": 2025,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "long_fingered_stalker",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Weapons"
   },
   {
    "id": "sinners",
-   "title": "Sinners",
+   "title": "Snackers",
    "year": 2025,
    "genre": "Creature",
    "dread": 3,
    "echo": "the_count",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Sinners"
   },
   {
    "id": "nosferatu",
-   "title": "Nosferatu",
+   "title": "Nosfera-Two",
    "year": 2024,
    "genre": "Classic",
    "dread": 3,
    "echo": "the_count",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Nosferatu"
   },
   {
    "id": "heretic",
-   "title": "Heretic",
+   "title": "Hair-etic",
    "year": 2024,
    "genre": "Slasher",
    "dread": 3,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Heretic"
   },
   {
    "id": "bring_her_back",
-   "title": "Bring Her Back",
+   "title": "Bring Her Snack",
    "year": 2025,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Bring Her Back"
   },
   {
    "id": "a_quiet_place_day_one",
-   "title": "A Quiet Place: Day One",
+   "title": "A Kinda Quiet Place",
    "year": 2024,
    "genre": "Creature",
    "dread": 2,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "A Quiet Place: Day One"
   },
   {
    "id": "m3gan_2_0",
-   "title": "M3GAN 2.0",
+   "title": "D0LLY 2.0",
    "year": 2025,
    "genre": "Family",
    "dread": 2,
    "echo": "killer_doll",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "M3GAN 2.0"
   },
   {
    "id": "the_substance",
-   "title": "The Substance",
+   "title": "The Supplement",
    "year": 2024,
    "genre": "Creature",
    "dread": 3,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The Substance"
   },
   {
    "id": "longlegs",
-   "title": "Longlegs",
+   "title": "Shortlegs",
    "year": 2024,
    "genre": "Slasher",
    "dread": 3,
    "echo": "long_fingered_stalker",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Longlegs"
   },
   {
    "id": "the_fly",
-   "title": "The Fly",
+   "title": "The Gnat",
    "year": 1986,
    "genre": "Classic",
    "dread": 3,
    "echo": "the_beast",
-   "rarity": "rare"
+   "rarity": "rare",
+   "parody_of": "The Fly"
   },
   {
    "id": "alien",
-   "title": "Alien",
+   "title": "Ailin'",
    "year": 1979,
    "genre": "Classic",
    "dread": 3,
    "echo": "the_beast",
-   "rarity": "rare"
+   "rarity": "rare",
+   "parody_of": "Alien"
   },
   {
    "id": "beetlejuice",
-   "title": "Beetlejuice",
+   "title": "Cricketsoda",
    "year": 1988,
    "genre": "Family",
    "dread": 1,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Beetlejuice"
   },
   {
    "id": "ghostbusters",
-   "title": "Ghostbusters",
+   "title": "Ghost Dusters",
    "year": 1984,
    "genre": "Family",
    "dread": 1,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Ghostbusters"
   },
   {
    "id": "shaun_of_the_dead",
-   "title": "Shaun of the Dead",
+   "title": "Sean of the Bread",
    "year": 2004,
    "genre": "Comedy",
    "dread": 2,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Shaun of the Dead"
   },
   {
    "id": "freaky",
-   "title": "Freaky",
+   "title": "Freaky Fridge Day",
    "year": 2020,
    "genre": "Comedy",
    "dread": 2,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Freaky"
   },
   {
    "id": "cocaine_bear",
-   "title": "Cocaine Bear",
+   "title": "Caffeine Bear",
    "year": 2023,
    "genre": "Comedy",
    "dread": 2,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Cocaine Bear"
   },
   {
    "id": "werewolves_within",
-   "title": "Werewolves Within",
+   "title": "Werewolves Without",
    "year": 2021,
    "genre": "Comedy",
    "dread": 1,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Werewolves Within"
   },
   {
    "id": "the_lost_boys",
-   "title": "The Lost Boys",
+   "title": "The Lost Keys",
    "year": 1987,
    "genre": "Classic",
    "dread": 2,
    "echo": "the_count",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The Lost Boys"
   },
   {
    "id": "poltergeist",
-   "title": "Poltergeist",
+   "title": "Pollen-geist",
    "year": 1982,
    "genre": "Classic",
    "dread": 2,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Poltergeist"
   },
   {
    "id": "the_others",
-   "title": "The Others",
+   "title": "The Otters",
    "year": 2001,
    "genre": "Classic",
    "dread": 2,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The Others"
   },
   {
    "id": "misery",
-   "title": "Misery",
+   "title": "Mild Misery",
    "year": 1990,
    "genre": "Classic",
    "dread": 2,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Misery"
   },
   {
    "id": "re_animator",
-   "title": "Re-Animator",
+   "title": "Re-Animal-ator",
    "year": 1985,
    "genre": "Creature",
    "dread": 3,
    "echo": "the_beast",
-   "rarity": "rare"
+   "rarity": "rare",
+   "parody_of": "Re-Animator"
   },
   {
    "id": "train_to_busan",
-   "title": "Train to Busan",
+   "title": "Tram to Busan",
    "year": 2016,
    "genre": "Creature",
    "dread": 3,
    "echo": "the_beast",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Train to Busan"
   },
   {
    "id": "talk_to_me",
-   "title": "Talk to Me",
+   "title": "Text Me Back",
    "year": 2022,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "long_fingered_stalker",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Talk to Me"
   },
   {
    "id": "the_black_phone",
-   "title": "The Black Phone",
+   "title": "The Beige Phone",
    "year": 2021,
    "genre": "Slasher",
    "dread": 3,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The Black Phone"
   },
   {
    "id": "x",
-   "title": "X",
+   "title": "Y",
    "year": 2022,
    "genre": "Slasher",
    "dread": 3,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "X"
   },
   {
    "id": "pearl",
-   "title": "Pearl",
+   "title": "Earl",
    "year": 2022,
    "genre": "Slasher",
    "dread": 2,
    "echo": "killer_doll",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Pearl"
   },
   {
    "id": "m3gan",
-   "title": "M3GAN",
+   "title": "D0LLY",
    "year": 2022,
    "genre": "Family",
    "dread": 2,
    "echo": "killer_doll",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "M3GAN"
   },
   {
    "id": "the_witches_2020",
-   "title": "The Witches (2020)",
+   "title": "The Snitches",
    "year": 2020,
    "genre": "Family",
    "dread": 1,
    "echo": "static",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "The Witches (2020)"
   },
   {
    "id": "fear_street_part_one_1994",
-   "title": "Fear Street Part One: 1994",
+   "title": "Fear Cul-de-sac Part One: 1995",
    "year": 2021,
    "genre": "Slasher",
    "dread": 2,
    "echo": "masked_slasher",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Fear Street Part One: 1994"
   },
   {
    "id": "evil_dead_rise",
-   "title": "Evil Dead Rise",
+   "title": "Evil Bread Rise",
    "year": 2023,
    "genre": "Supernatural",
    "dread": 3,
    "echo": "long_fingered_stalker",
-   "rarity": "common"
+   "rarity": "common",
+   "parody_of": "Evil Dead Rise"
   }
  ],
  "starting_library": [
