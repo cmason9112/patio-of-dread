@@ -33,6 +33,11 @@ var auto_t := 0.0
 var anim_t := 0.0
 var moving := false
 var hud: Node2D
+var boss: BossBlackMatt = null
+var boss_paid := false
+var boss_film := ""
+var candy_cd := 0.0
+var lock_note_t := 0.0
 var dusk: CanvasModulate
 
 
@@ -50,6 +55,8 @@ func _ready() -> void:
 	dusk = CanvasModulate.new()
 	add_child(dusk)
 	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
+	if boss:
+		_say(boss.spec.intro)
 
 
 func _build_room() -> void:
@@ -64,6 +71,10 @@ func _build_room() -> void:
 		var kind: String = bag[rng.randi_range(0, bag.size() - 1)]
 		piles.append({"pos": _free_spot(rng), "kind": kind, "amount": rng.randi_range(1, 2)})
 	var n := 3 + Game.day
+	var bid := Game.boss_today()
+	if bid != "":
+		boss = BossBlackMatt.new(bid, Data.season.bosses[bid], Game.rng)
+		n = 2  # the boss is the main threat today
 	for i in n:
 		var pid: String = zone.pests[rng.randi_range(0, zone.pests.size() - 1)]
 		var p: Dictionary = Data.season.pests[pid]
@@ -105,6 +116,7 @@ func _process(delta: float) -> void:
 	swing_t -= delta
 	_move(delta)
 	_combat(delta)
+	_boss(delta)
 	_pickups()
 	if time_left <= 0.0:
 		_finish("late")
@@ -131,6 +143,8 @@ func _auto_dir() -> Vector2:
 			if p.pos.distance_to(player) < best.pos.distance_to(player):
 				best = p
 		target = best.pos
+	elif _boss_live():
+		target = _auto_boss()
 	elif not guest.is_empty() and not guest.joined:
 		target = guest.pos
 		if player.distance_to(guest.pos) < 50:
@@ -157,6 +171,81 @@ func _move(delta: float) -> void:
 	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined:
 		if player.distance_to(guest.pos) < 70:
 			_invite()
+			return
+	if Input.is_action_just_pressed("interact") and _boss_live():
+		_throw_candy()
+
+
+func _boss_live() -> bool:
+	return boss != null and not boss.defeated
+
+
+func _candy_left() -> int:
+	return int(haul.get("candy", 0)) + int(Game.resources.get("candy", 0))
+
+
+func _throw_candy() -> void:
+	if candy_cd > 0.0:
+		return
+	if int(haul.get("candy", 0)) > 0:
+		haul.candy = int(haul.candy) - 1
+	elif int(Game.resources.get("candy", 0)) > 0:
+		Game.resources.candy = int(Game.resources.candy) - 1
+	else:
+		_say("No candy left to toss!")
+		return
+	candy_cd = 1.0
+	boss.throw_candy(player + facing * 50.0)
+
+
+func _auto_boss() -> Vector2:
+	## Autotest pilot for the boss: bait Calvin with candy, then go after Matt.
+	if boss.flustered():
+		return boss.matt
+	if boss.calvin_state in ["tell", "charge"] and _candy_left() > 0 and boss.candy_drop.is_empty():
+		_throw_candy()
+	if boss.calvin_state == "charge" and boss.calvin.distance_to(player) < 220.0:
+		return player + boss.calvin_dir.orthogonal() * 100.0
+	return boss.matt + Vector2(-240, 0)
+
+
+func _boss(delta: float) -> void:
+	if boss == null:
+		return
+	candy_cd -= delta
+	lock_note_t -= delta
+	boss.update(delta, player, Rect2(0, TOP, EXIT_X, H - TOP))
+	for e in boss.pop_events():
+		if e == "@spawn_flamingos":
+			for i in 2:
+				var p: Dictionary = Data.season.pests["lawn_flamingo"]
+				pests.append({"pos": boss.calvin + Vector2(40, -60 + i * 120), "kind": "lawn_flamingo", "hp": int(p.hp),
+					"speed": float(p.speed), "color": Color(p.color), "drop": p.drop, "hit_t": 0.0})
+		else:
+			_say(e)
+	if boss.calvin_bites(player) and iframes <= 0.0:
+		hp -= 1
+		iframes = 1.0
+		_say("Calvin tackles you! %d health left" % hp)
+		if hp <= 0:
+			_finish("knocked_out")
+			return
+	if boss.defeated and not boss_paid:
+		boss_paid = true
+		Game.bosses_beaten.append(boss.id)
+		if not Game.pets.has(boss.spec.pet):
+			Game.pets.append(boss.spec.pet)
+		for k in boss.spec.reward:
+			haul[k] = int(haul.get(k, 0)) + int(boss.spec.reward[k])
+		var extra := Game.random_unowned_film()
+		if extra != "" and extra != found_film:
+			Game.library.append(extra)
+			boss_film = extra
+	if _boss_live() and player.x > EXIT_X - 40.0:
+		player.x = EXIT_X - 40.0
+		if lock_note_t <= 0.0:
+			lock_note_t = 3.0
+			_say("Black Matt won't let you past! Toss candy (E) to distract Calvin.")
 
 
 func _pest_near(r: float) -> bool:
@@ -167,15 +256,19 @@ func _pest_near(r: float) -> bool:
 
 
 func _combat(delta: float) -> void:
-	var attack := Input.is_action_just_pressed("attack") or (auto and _pest_near(80.0))
+	var attack: bool = Input.is_action_just_pressed("attack") or (auto and (_pest_near(80.0) or (_boss_live() and boss.flustered() and boss.matt.distance_to(player) < 80.0)))
 	if attack and swing_t <= -0.25:
 		swing_t = 0.15
 		var hit_center := player + facing * 40.0
-		if auto:
+		if auto and _boss_live() and boss.matt.distance_to(player) < 80.0:
+			hit_center = player + (boss.matt - player).normalized() * 40.0
+		elif auto:
 			for p in pests:
 				if p.pos.distance_to(player) < 80:
 					hit_center = player + (p.pos - player).normalized() * 40.0
 					break
+		if _boss_live() and boss.hit(hit_center, 62.0):
+			_say("Got him! (%d/%d)" % [boss.hp, boss.max_hp])
 		for p in pests:
 			if p.pos.distance_to(hit_center) < 55:
 				p.hp -= 1
@@ -239,6 +332,10 @@ func _finish(how: String) -> void:
 			joined.append(g.pair)
 	if found_film != "" and not Game.library.has(found_film):
 		Game.library.append(found_film)
+	if boss != null and boss.defeated:
+		note += " Beat Black Matt! Calvin the beagle is now a patio pet (he guards the snacks)."
+		if boss_film != "":
+			note += " Matt also handed over %s." % Data.films[boss_film].title
 	Game.last_outing = {"how": how, "note": note, "got": got, "joined": joined, "film": found_film}
 	Game.goto("build")
 
@@ -256,6 +353,11 @@ func _draw() -> void:
 	for p in pests:
 		items.append([p.pos.y, "pest", p])
 	items.append([player.y, "david", null])
+	if boss != null:
+		items.append([boss.matt.y, "matt", null])
+		items.append([boss.calvin.y, "calvin", null])
+		if not boss.candy_drop.is_empty():
+			items.append([boss.candy_drop.pos.y - 1, "candy", null])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		match it[1]:
@@ -272,10 +374,26 @@ func _draw() -> void:
 				var fr := int(anim_t * 6.0 + p.pos.x) % 2
 				var tint := Color(1, 0.45, 0.45) if p.hit_t > 0.0 else Color.WHITE
 				Art.sprite(self, "pests/%s_%d" % [p.kind, fr], p.pos + Vector2(0, 22), 0.75, tint, player.x < p.pos.x and p.kind != "feral_inflatable")
+			"matt":
+				var tint := Color(1, 0.5, 0.5) if boss.matt_hit_t > 0.0 else Color.WHITE
+				Art.puppet(self, "matt", boss.matt + Vector2(0, 26), 0.85, {"t": anim_t, "walk": 0.0 if boss.flustered() else 0.6,
+					"facing": -1.0, "cheer": 0.7 if boss.whistling > 0.0 or boss.defeated else 0.0, "tint": tint})
+			"calvin":
+				var moving_c: bool = boss.calvin_state in ["heel", "charge", "eat"]
+				var fr := int(anim_t * (14.0 if boss.calvin_state == "charge" else 7.0)) % 2 if moving_c else 0
+				var flip: bool = boss.calvin_dir.x < 0.0 if boss.calvin_state in ["tell", "charge", "sniff"] else boss.calvin.x > player.x
+				var sy := 0.82 if boss.calvin_state == "tell" else 1.0
+				Art.sprite_xy(self, "pests/beagle_%d" % fr, boss.calvin + Vector2(0, 16), Vector2(-0.8 if flip else 0.8, 0.8 * sy))
+			"candy":
+				Art.sprite(self, "pickups/candy", boss.candy_drop.pos + Vector2(0, 10), 0.55)
 			"david":
 				var alpha := 1.0 if iframes <= 0.0 or int(iframes * 10) % 2 == 0 else 0.35
 				Art.puppet(self, "david", player + Vector2(0, 26), 0.8, {"t": anim_t, "walk": 1.0 if moving else 0.0,
 					"facing": -1.0 if facing.x < -0.1 else 1.0, "tint": Color(1, 1, 1, alpha), "head": "head_scared" if hp <= 1 else ""})
+	if boss != null:
+		for b in boss.balls:
+			draw_circle(b.pos + Vector2(0, -10), 9, Color("#d8f04a"))
+			draw_arc(b.pos + Vector2(0, -10), 9, 0, TAU, 14, UI.INK, 3)
 	if swing_t > 0.0:
 		var a := facing.angle()
 		draw_arc(player + Vector2(0, -20), 58, a - 1.0, a + 1.0, 16, Color(1, 0.95, 0.75, 0.9), 9)
@@ -296,5 +414,15 @@ func _draw_hud(n: Node2D) -> void:
 	if not guest.is_empty():
 		var g: Dictionary = Data.guests[guest.id]
 		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), guest.pos + Vector2(0, -78), 15, UI.TEXT, true, true)
+	if boss != null and not boss.defeated:
+		var bx := W / 2.0 - 200.0
+		UI.title(n, "BLACK MATT", Vector2(W / 2.0, 98), 24, Color("#96b8ff"), true)
+		n.draw_rect(Rect2(bx, 104, 400, 14), UI.INK)
+		n.draw_rect(Rect2(bx + 2, 106, 396.0 * boss.hp / boss.max_hp, 10), Color("#2f5fb8"))
+		if boss.whistling > 0.0:
+			UI.title(n, "!", boss.matt + Vector2(0, -150), 40, UI.ACCENT, true)
+		if boss.calvin_state == "tell":
+			UI.title(n, "!", boss.calvin + Vector2(0, -60), 36, Color("#ff5a5a"), true)
+		UI.text(n, "Candy %d · E: toss candy" % _candy_left(), Vector2(W / 2.0, 136), 15, UI.TEXT, true, true)
 	if message_t > 0.0:
 		UI.text(n, message, Vector2(W / 2, H - 24), 22, UI.ACCENT, true, true)

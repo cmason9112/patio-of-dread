@@ -21,6 +21,8 @@ var last_genre := ""
 var last_night: Dictionary = {}     # summary of the last screening
 var last_outing: Dictionary = {}    # summary of the last expedition
 var ending := ""                    # "", "survived", "lights_out"
+var pets: Array = []                # adopted patio pets (Calvin, after the Black Matt fight)
+var bosses_beaten: Array = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -52,6 +54,8 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	last_night = {}
 	last_outing = {}
 	ending = ""
+	pets = []
+	bosses_beaten = []
 
 
 func goto(phase: String) -> void:
@@ -350,7 +354,8 @@ func save_run() -> void:
 		p["%d,%d" % [cell.x, cell.y]] = patio[cell]
 	var d := {"day": day, "difficulty": difficulty, "resources": resources, "library": library,
 		"roster": roster, "loyalty": loyalty, "patio": p, "entity_power": entity_power,
-		"favors": favors_taken, "last_genre": last_genre, "ending": ending}
+		"favors": favors_taken, "last_genre": last_genre, "ending": ending,
+		"pets": pets, "bosses_beaten": bosses_beaten}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
@@ -382,7 +387,15 @@ func load_run() -> bool:
 	favors_taken = d.favors
 	last_genre = d.last_genre
 	ending = d.ending
+	pets = d.get("pets", [])
+	bosses_beaten = d.get("bosses_beaten", [])
 	return true
+
+
+## The boss waiting on today's outing, if any (and not beaten yet).
+func boss_today() -> String:
+	var b: String = Data.day_info(day).get("boss", "")
+	return "" if b == "" or bosses_beaten.has(b) else b
 
 
 # ---------------------------------------------------------------- input

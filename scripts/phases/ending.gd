@@ -22,7 +22,7 @@ func _ready() -> void:
 	var b := UI.button(self, "Back to title", Vector2(80, 420), Vector2(300, 50), func(): Game.goto("title"))
 	b.grab_focus()
 	if get_meta("autotest", false):
-		print("AUTOTEST OK ending=%s power=%.1f day=%d roster=%d library=%d" % [Game.ending, Game.entity_power, Game.day, Game.roster.size(), Game.library.size()])
+		print("AUTOTEST OK ending=%s power=%.1f day=%d roster=%d library=%d pets=%s" % [Game.ending, Game.entity_power, Game.day, Game.roster.size(), Game.library.size(), Game.pets])
 		get_tree().quit()
 
 

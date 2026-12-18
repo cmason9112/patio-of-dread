@@ -67,7 +67,8 @@
   {
    "day": 6,
    "type": "regular",
-   "films": 1
+   "films": 1,
+   "boss": "black_matt"
   },
   {
    "day": 7,
@@ -125,5 +126,22 @@
   "karen": 0.012,
   "dogs": 0.01,
   "glitch_base": 0.004
+ },
+ "bosses": {
+  "black_matt": {
+   "name": "Black Matt",
+   "zone": "cul_de_sac",
+   "hp": 8,
+   "pet": "calvin",
+   "reward": {
+    "parts": 3,
+    "candy": 3,
+    "ecto": 1
+   },
+   "intro": "Black Matt blocks the way home. He whistles for Calvin...",
+   "phase2": "Calvin bays! The yard decorations wake up.",
+   "phase3": "Matt pulls out tennis balls. Calvin goes wild!",
+   "win": "Black Matt gives up! Calvin trots over to you. He's coming home."
+  }
  }
 }

@@ -19,6 +19,10 @@ This is the **vertical slice**: the first week of October at 123 North Street, w
 | **Night** (screening) | Keep the fire fed from the woodpile, restock tables, answer guest wants, and shoo off Karen and the neighbor dogs. Matching films to guests' favorite genres builds vibes. |
 | **Tally** | Vibes become Entity Power. Pick one of three Favors from The Static. Day 7 is a Toll Night: reach the target or the lights go out. |
 
+## Boss: Black Matt (day 6)
+
+The outing before the Toll Night ends at Black Matt, who blocks the way home. He whistles (watch for the **!** over him), and his beagle Calvin crouches and charges. Press **interact** to toss a candy: Calvin stops to eat it, Matt is flustered, and your hits land. At half health Calvin's baying wakes two lawn flamingos; near the end Matt throws tennis balls that Calvin chases right through you. Win, and Calvin comes home as a patio pet who chases the neighbor dogs off the snacks at night. Boss data lives in `data/season_october.json` under `bosses`; the fight is `scripts/boss_black_matt.gd`.
+
 ## Controls
 
 | Action | Keyboard / mouse | Controller |
@@ -60,9 +64,9 @@ Fonts: Chewy by Kimberly Geswein, Apache License 2.0 (`assets/fonts/LICENSE-Chew
 ## Tests
 
 ```
-godot --headless -s tests/run_tests.gd        # 95 rule checks
+godot --headless -s tests/run_tests.gd        # 107 rule checks
 godot --headless -s tests/load_scripts.gd     # every script compiles
 godot --headless --fixed-fps 60 -- --autotest # bot plays all 7 days at 10x speed
 ```
 
-Screenshots of each phase: `godot --rendering-driver opengl3 -- --autotest --shots=/tmp/shots` (add a run without `--autotest` to capture the title screen). Run `godot --headless --import` once first on a fresh checkout so the images are imported.
+Screenshots of each phase: `godot --rendering-driver opengl3 -- --autotest --shots=/tmp/shots` (add a run without `--autotest` to capture the title screen; `--day=6 --shot-delay=3.5` captures the boss fight). Run `godot --headless --import` once first on a fresh checkout so the images are imported.

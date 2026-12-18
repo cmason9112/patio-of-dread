@@ -39,6 +39,7 @@ var layer_world: Node2D
 var hud: Node2D
 var fire_light: PointLight2D
 var screen_light: PointLight2D
+var calvin_pos := Vector2.ZERO      # Calvin's guard spot, when he's a patio pet
 
 
 func _ready() -> void:
@@ -70,6 +71,9 @@ func _ready() -> void:
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort(),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0})
+	if Game.pets.has("calvin"):
+		var snacks := Game.stock_cells("snack")
+		calvin_pos = (_cell_center(snacks[0]) if not snacks.is_empty() else _cell_center(Game.fire_cell())) + Vector2(46, 30)
 	_setup_scene()
 	_say("Now showing: %s" % _film().title)
 
@@ -250,6 +254,9 @@ func _events(delta: float) -> void:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
 		_say("The dogs got out!")
 	for d in dogs.duplicate():
+		if d.state == "loose" and calvin_pos != Vector2.ZERO and d.pos.distance_to(calvin_pos) < 170.0:
+			d.state = "fleeing"
+			_say("Calvin bays and chases the dogs off the snacks!")
 		if d.state == "fleeing":
 			d.pos += Vector2(-320, 0) * delta
 			if d.pos.x < -30:
@@ -436,6 +443,8 @@ func _draw_world(n: Node2D) -> void:
 	for d in dogs:
 		items.append([d.pos.y + 12, "dog", d])
 	items.append([david.y + 26, "david", null])
+	if calvin_pos != Vector2.ZERO:
+		items.append([calvin_pos.y, "calvin", null])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		match it[1]:
@@ -459,6 +468,12 @@ func _draw_world(n: Node2D) -> void:
 			"dog":
 				var d: Dictionary = it[2]
 				Art.sprite(n, "pests/dog_%d" % (int(anim_t * 8.0) % 2), d.pos + Vector2(0, 12), 0.62, Color.WHITE, d.state == "fleeing")
+			"calvin":
+				var alert := false
+				for d in dogs:
+					alert = alert or d.state == "loose"
+				Art.sprite_xy(n, "pests/beagle_%d" % (int(anim_t * 8.0) % 2 if alert else 0), calvin_pos,
+					Vector2(-0.55, 0.55 * (1.0 + 0.02 * sin(anim_t * 2.0))))
 			"david":
 				Art.puppet(n, "david", david + Vector2(0, 26), 0.7, {"t": anim_t, "walk": 1.0 if david_moving else 0.0,
 					"facing": david_facing, "head": "head_scared" if (glitch or not karen.is_empty()) else ""})

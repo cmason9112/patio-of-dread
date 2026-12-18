@@ -83,6 +83,46 @@ func _process(_delta: float) -> bool:
 	Game.new_run(1)
 	_check(Game.load_run(), "load save")
 	_check(Game.entity_power == power and Game.patio.has(Vector2i(0, 0)), "save round trip")
+	# boss: Black Matt on day 6
+	Game.new_run(5)
+	Game.day = 6
+	_check(Game.boss_today() == "black_matt", "Black Matt waits on day 6")
+	Game.day = 5
+	_check(Game.boss_today() == "", "no boss on day 5")
+	var b := BossBlackMatt.new("black_matt", Data.season.bosses.black_matt, Game.rng)
+	_check(b.hp == 8 and not b.flustered(), "boss starts at full health, alert")
+	b.throw_candy(Vector2(500, 400))
+	b.update(0.1, Vector2(400, 400), Rect2(0, 70, 1210, 650))
+	_check(b.flustered(), "candy makes Calvin stop to eat, Matt is flustered")
+	b.matt = Vector2(600, 400)
+	b.matt_hit_t = 0.0
+	_check(b.hit(Vector2(600, 400), 60.0) and b.hp == 7, "a flustered Matt takes the hit")
+	for i in 3:
+		b.matt_hit_t = 0.0
+		b.hit(b.matt, 60.0)
+	_check(b.phase == 2 and b.pop_events().has("@spawn_flamingos"), "phase 2 at 5 hp wakes the flamingos")
+	for i in 3:
+		b.matt_hit_t = 0.0
+		b.hit(b.matt, 60.0)
+	_check(b.phase == 3, "phase 3 at 2 hp")
+	for i in 2:
+		b.matt_hit_t = 0.0
+		b.hit(b.matt, 60.0)
+	_check(b.defeated, "Matt gives up at 0 hp")
+	b = BossBlackMatt.new("black_matt", Data.season.bosses.black_matt, Game.rng)
+	b.calvin_state = "charge"
+	b.calvin = Vector2(300, 300)
+	_check(b.calvin_bites(Vector2(310, 300)), "a charging Calvin tackles David")
+	b.calvin_state = "eat"
+	_check(not b.calvin_bites(Vector2(310, 300)), "an eating Calvin is harmless")
+	Game.day = 6
+	Game.pets = ["calvin"]
+	Game.bosses_beaten = ["black_matt"]
+	_check(Game.boss_today() == "", "a beaten boss doesn't come back")
+	Game.save_run()
+	Game.new_run(2)
+	Game.load_run()
+	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
 	print("TESTS %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 	return true
