@@ -284,7 +284,7 @@ func _move(delta: float) -> void:
 	if moving and step_t <= 0.0:
 		step_t = 0.3
 		step_i = 1 - step_i
-		Audio.sfx("step_%d" % step_i, -22.0, 0.1)
+		Audio.sfx("step_%d" % step_i, -16.0, 0.1)
 	player.x = clamp(player.x, 20, WORLD)
 	player.y = clamp(player.y, TOP + 20, H - 20)
 	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined:
@@ -341,6 +341,8 @@ func _boss(delta: float) -> void:
 	boss.update(delta, _local(player), Rect2(0, TOP, W - 70.0, H - TOP))
 	for e in boss.pop_events():
 		_say(e)
+		if boss.id == "black_matt" and (e == "*whistle*" or e.begins_with("Calvin")):
+			Audio.sfx("beagle_bark", -8.0, 0.05)
 	for sp in boss.pop_spawns():
 		_add_pest(sp.kind, _world(sp.pos))
 	if boss.rewind_to != null:

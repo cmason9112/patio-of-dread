@@ -19,9 +19,15 @@ swing, swing_big, hit, hurt, pest_pop, pickup, pickup_big, favor, chat, gift, re
 yum, click, build, unbuild, glitch, tv_fixed, static_surge, wisp_catch, doorbell, tp, scare_hit,
 boss_appear, boss_phase, boss_down, toll_pass, toll_fail, power_rise, dodge (sting_* are spares)
 
+## Recorded samples (assets/audio/sfx)
+CC0 recordings that Chris picked and uploaded: bark (the neighbor dogs), beagle_bark (Calvin), caw (crows),
+scream (the jump scare), karen, step_0 and step_1 (footsteps), and hoot (the owl in the Hollow Woods).
+They were trimmed to one call each and level-matched. The bark, caw and hoot recordings are also mixed
+into the Cul-de-sac, Pumpkin Patch and Hollow Woods ambience loops. Rebuild with
+`--samples <folder>`, naming each file as above.
+
 ## Made for this game (synthesized in tools/audio/build_audio.py)
 Original sounds generated from code for this project, with no outside samples:
-- sfx: caw, bark, scream, karen, hoot, step_0, step_1
-- loops: amb_patio, amb_culdesac, amb_pumpkin_patch, amb_old_town, amb_hollow_woods, fire, chatter
+- loops (wind, crickets, fire, chatter and the town hum): amb_patio, amb_culdesac, amb_pumpkin_patch, amb_old_town, amb_hollow_woods, fire, chatter
 
 To rebuild everything, see the header of `tools/audio/build_audio.py`.

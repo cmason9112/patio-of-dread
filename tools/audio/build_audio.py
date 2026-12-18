@@ -232,15 +232,15 @@ def ambiences():
     out = {}
     out['amb_patio'] = norm(amb_wind(12, 300, 0.3) * 0.35 + amb_crickets(12)[:len(amb_wind(12, 300, 0.3))], 0.6)
     w = amb_wind(12, 420, 0.5)
-    out['amb_culdesac'] = norm(w * 0.5 + amb_crickets(12, 0.6)[:len(w)] + with_events(np.zeros(len(w)), bark, 6.0, 1.0, 0.12), 0.6)
+    out['amb_culdesac'] = norm(w * 0.5 + amb_crickets(12, 0.6)[:len(w)] + with_events(np.zeros(len(w)), (lambda: OV['bark']) if 'bark' in OV else bark, 6.0, 1.0, 0.12), 0.6)
     w = amb_wind(12, 520, 0.8)
-    out['amb_pumpkin_patch'] = norm(w * 0.8 + with_events(np.zeros(len(w)), caw, 3.8, 1.0, 0.22), 0.6)
+    out['amb_pumpkin_patch'] = norm(w * 0.8 + with_events(np.zeros(len(w)), (lambda: OV['caw']) if 'caw' in OV else caw, 3.8, 1.0, 0.22), 0.6)
     w = amb_wind(12, 300, 0.3)
     t = np.arange(len(w)) / SR
     hum = (np.sin(2 * np.pi * 60 * t) + 0.4 * np.sin(2 * np.pi * 120 * t)) * 0.05
     out['amb_old_town'] = norm(w * 0.6 + hum + with_events(np.zeros(len(w)), lambda: footstep(0.8), 0.55, 0.05, 0.05), 0.6)
     w = amb_wind(12, 650, 0.9)
-    out['amb_hollow_woods'] = norm(w + with_events(np.zeros(len(w)), hoot, 4.0, 0.8, 0.3) + amb_crickets(12, 0.3)[:len(w)] * 0.6, 0.6)
+    out['amb_hollow_woods'] = norm(w + with_events(np.zeros(len(w)), (lambda: OV['hoot']) if 'hoot' in OV else hoot, 4.0, 0.8, 0.3) + amb_crickets(12, 0.3)[:len(w)] * 0.6, 0.6)
     out['fire'] = amb_fire(8)
     out['chatter'] = amb_chatter(8)
     return out
@@ -269,6 +269,8 @@ def main():
                                       'or loops such as amb_patio.wav); any format ffmpeg reads')
     a = ap.parse_args()
     manifest = json.loads((OUT / 'manifest.json').read_text()) if (OUT / 'manifest.json').exists() else {'music': [], 'sfx': [], 'loops': []}
+    if a.samples:
+        _load_overrides(pathlib.Path(a.samples))
     if a.kit:
         _effects(pathlib.Path(a.kit), manifest)
     if a.music:
@@ -299,7 +301,14 @@ def _effects(kit, manifest):
             manifest['loops'].append(name)
 
 
-SYNTH_SFX = ['caw', 'bark', 'scream', 'karen', 'hoot', 'step_0', 'step_1']
+SYNTH_SFX = ['caw', 'bark', 'scream', 'karen', 'hoot', 'step_0', 'step_1', 'beagle_bark']
+OV = {}   # recorded samples (mono, SR) that also stand in for the synth voices inside the ambience loops
+
+def _load_overrides(folder):
+    for f in sorted(folder.iterdir()):
+        if f.stem in ('caw', 'bark', 'hoot'):
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout
+            OV[f.stem] = norm(np.frombuffer(raw, '<i2').astype(float) / 32768)
 LOOPS = ['amb_patio', 'amb_culdesac', 'amb_pumpkin_patch', 'amb_old_town', 'amb_hollow_woods', 'fire', 'chatter']
 
 def _samples(folder):

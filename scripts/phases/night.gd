@@ -255,7 +255,7 @@ func _interact() -> void:
 		return
 	if not crows.is_empty() and not crows.leaving and not staged and david.distance_to(_cell_center(crows.cell)) < REACH + 10:
 		crows.leaving = true
-		Audio.sfx("caw", -6.0, 0.15)
+		Audio.sfx("caw", -10.0, 0.1)
 		_pop(_cell_center(crows.cell) + Vector2(0, -60), "Shoo!", UI.ACCENT)
 		return
 	if david.distance_to(WOODPILE) < REACH and not carrying:
@@ -397,7 +397,7 @@ func _karen_here() -> bool:
 func _events(delta: float) -> void:
 	if karen.is_empty() and _event_due("karen", delta, 1.0 + Game.mod("karen_rate")):
 		karen = {"pos": Vector2(10, 300), "leaving": false}
-		Audio.sfx("karen", -6.0, 0.05)
+		Audio.sfx("karen", -9.0, 0.05)
 		_say("Karen incoming!")
 		if auto:
 			print("AUTOTEST event=karen day=%d" % Game.day)
@@ -411,14 +411,14 @@ func _events(delta: float) -> void:
 	if dogs.is_empty() and _event_due("dogs", delta, 1.0 + Game.mod("dog_rate")):
 		for i in 2:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
-		Audio.sfx("bark", -6.0)
+		Audio.sfx("bark", -9.0)
 		_say("The dogs got out!")
 		if auto:
 			print("AUTOTEST event=dogs day=%d" % Game.day)
 	for d in dogs.duplicate():
 		if d.state == "loose" and calvin_pos != Vector2.ZERO and d.pos.distance_to(calvin_pos) < 170.0:
 			d.state = "fleeing"
-			Audio.sfx("bark", -4.0, 0.2)
+			Audio.sfx("beagle_bark", -8.0, 0.05)
 			_say("Calvin bays and chases the dogs off the snacks!")
 		if d.state == "fleeing":
 			d.pos += Vector2(-320, 0) * delta
@@ -453,7 +453,7 @@ func _later_events(delta: float) -> void:
 		var cells: Array = tables.keys()
 		var cell: Vector2i = cells[Game.rng.randi_range(0, cells.size() - 1)]
 		crows = {"cell": cell, "t": 3.0, "leaving": false, "pos": _cell_center(cell) + Vector2(-400, -260)}
-		Audio.sfx("caw", -6.0, 0.15)
+		Audio.sfx("caw", -10.0, 0.1)
 		_say("Crows! They're after the %s. Shoo them (E at the table)." % ("snacks" if tables[cell].kind == "snack" else "cider"))
 		if auto:
 			print("AUTOTEST event=crows day=%d" % Game.day)
@@ -473,7 +473,7 @@ func _later_events(delta: float) -> void:
 					if t.count > 0:
 						t.count -= 1
 						_pop(perch + Vector2(0, -30), "CAW", Color("#d6d0e0"))
-						Audio.sfx("caw", -10.0, 0.2)
+						Audio.sfx("caw", -13.0, 0.1)
 	if tots.is_empty() and _event_due("tots", delta, 1.0):
 		tots = {"pos": GATE + Vector2(-60, 0), "t": TOT_PATIENCE, "leaving": false, "paid": false}
 		Audio.sfx("doorbell", -6.0, 0.0)
@@ -739,7 +739,7 @@ func _scare_moment() -> void:
 		return
 	screamed = film_i
 	Audio.sfx("scare_hit", -3.0, 0.0)
-	Audio.sfx("scream", -6.0, 0.15)
+	Audio.sfx("scream", -9.0, 0.1)
 	var gain := 0.0
 	for g in guests:
 		if g.trip != "":
