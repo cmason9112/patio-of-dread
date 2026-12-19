@@ -2190,12 +2190,12 @@
   },
   "pickups/pumpkins": {
    "offset": [
-    -23.5,
-    -46.0
+    -26.8,
+    -33.6
    ],
    "size": [
-    47,
-    50
+    54,
+    42
    ]
   },
   "pickups/fabric": {
@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -102.0
+    -67.0
    ],
    "size": [
     100,
-    114
+    79
    ]
   },
   "patio/static_antenna": {
@@ -3149,6 +3149,16 @@
    ]
   },
   "bg/level_culdesac": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    3840,
+    720
+   ]
+  },
+  "bg/level_pumpkin_patch": {
    "offset": [
     0.0,
     0.0

@@ -89,6 +89,16 @@ LEVELS = {
         ['r', 0, 578, 705, 44], ['r', 908, 578, 965, 44], ['r', 2078, 578, 917, 44], ['r', 2995, 540, 60, 82],
         ['r', 3700, 545, 140, 77],
     ]},
+    'bg/level_pumpkin_patch': {'top': 300, 'floor': 392, 'sx': 1.0, 'solids': [
+        ['r', 0, 290, 290, 60], ['r', 500, 290, 300, 65],      # the farm arch's stone posts, hay and pumpkins
+        ['e', 960, 345, 155, 28],                                # the red tractor
+        ['r', 1360, 290, 190, 65], ['r', 1570, 290, 140, 55],   # hay stack and fence by the barn
+        ['e', 1770, 325, 90, 25], ['r', 2150, 290, 110, 32],    # hay by the barn door, the crate
+        ['r', 2480, 290, 210, 65], ['r', 2690, 290, 290, 55],   # hay stacks along the corn
+        ['r', 3040, 290, 460, 80],                               # the farm stand
+        # the split-rail fence along the bottom, with gaps
+        ['r', 0, 615, 500, 105], ['r', 1010, 620, 630, 100], ['r', 2140, 615, 640, 105], ['r', 3300, 600, 540, 120],
+    ]},
 }
 
 PANELS = {
