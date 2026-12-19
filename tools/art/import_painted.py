@@ -83,6 +83,8 @@ ART = {
     'Gemini_Generated_Image_185707080ea5a827.jpeg': ('pests/vhs_bat_1', 104),     # wings down, tape streaming
     'Gemini_Generated_Image_e1f07ca140d36739.jpeg': ('pests/mannequin_0', 140),   # reaching
     'Gemini_Generated_Image_07ea0c6627fe516b.jpeg': ('pests/mannequin_1', 138),   # lurching step
+    'Gemini_Generated_Image_78bc0d1b65760d7f.jpeg': ('pests/wisp_0', 90),         # upright flame
+    'Gemini_Generated_Image_c6066bb3566f6b62.jpeg': ('pests/wisp_1', 79),         # swishing tail
 }
 # pieces cut from a sheet: (source, box in source pixels, name, size)
 CROPS = [
@@ -104,7 +106,7 @@ def night(im):
     return Image.blend(im, Image.new('RGB', im.size, (40, 30, 70)), 0.28)
 
 
-def cut_white(im, tol=232):
+def cut_white(im, tol=232, holes_out=True):
     """Make the white background transparent: only near-white pixels connected to the border go."""
     im = im.convert('RGBA')
     px = im.convert('RGB')
@@ -126,7 +128,7 @@ def cut_white(im, tol=232):
     min_area = int(w * h * 0.0008)
     arr = np.asarray(holes)
     tries = 0
-    while tries < 400:
+    while holes_out and tries < 400:
         ys, xs = np.nonzero(arr == 255)
         if len(xs) == 0:
             break
@@ -144,9 +146,13 @@ def cut_white(im, tol=232):
     return im
 
 
-def sprite(im, size):
+# pale creatures whose bright insides would be mistaken for enclosed background
+KEEP_HOLES = {'pests/wisp_0', 'pests/wisp_1'}
+
+
+def sprite(im, size, name=''):
     if im.mode != 'RGBA' or im.getchannel('A').getextrema()[0] == 255:
-        im = cut_white(im)
+        im = cut_white(im, holes_out=name not in KEEP_HOLES)
     a = im.getchannel('A').point(lambda v: 255 if v > 24 else 0)
     im = im.crop(a.getbbox())
     if size:
@@ -184,7 +190,7 @@ def main(src):
             print('missing', f)
             continue
         im = Image.open(p)
-        im = im.convert('RGB').resize((1280, 720), Image.LANCZOS) if size == BG else sprite(im, size)
+        im = im.convert('RGB').resize((1280, 720), Image.LANCZOS) if size == BG else sprite(im, size, name)
         out = OUT / f'{name}.png'
         out.parent.mkdir(parents=True, exist_ok=True)
         im.save(out)
