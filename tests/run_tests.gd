@@ -151,6 +151,7 @@ func _process(_delta: float) -> bool:
 	Game.load_run()
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
 	_preshow(Data, Game)
+	_friends(Data, Game)
 	_audio()
 	_dialogue()
 	_settings()
@@ -259,6 +260,24 @@ func _new_bosses(Data, Game) -> void:
 	_check(not g.contact_damage(g.pos), "a dazzled Groundskeeper can't swing")
 	g.stun_t = 0.0
 	_check(g.contact_damage(g.pos), "his shovel hurts up close")
+
+
+func _friends(Data, Game) -> void:
+	# every guest has a night ability; it switches on once they're a friend
+	Game.new_run(3)
+	var areas := {}
+	for gid in Data.guest_order:
+		var ab: Dictionary = Data.guests[gid].get("ability", {})
+		_check(not ab.is_empty() and str(ab.get("text", "")) != "", "guest has an ability: %s" % gid)
+		areas[ab.get("area", "")] = true
+	for a in ["fire", "snacks", "drinks", "crows", "karen", "dogs", "tots", "tv", "wisps", "candles"]:
+		_check(areas.has(a), "some friend covers %s" % a)
+	_check(str(Data.guests.asa.ability.area) == "fire" and str(Data.guests.jackson.ability.area) == "crows", "Asa hauls wood, Jackson bats crows")
+	_check(Game.helper_for("fire", ["asa"]) == "", "not a friend yet: no help")
+	for i in Game.FRIEND_AT:
+		Game.chat_with("asa")
+	_check(Game.helper_for("fire", ["asa"]) == "asa", "friends help with their area")
+	_check(Game.helper_for("fire", ["jackson"]) == "", "only the right friend helps")
 
 
 func _preshow(Data, Game) -> void:

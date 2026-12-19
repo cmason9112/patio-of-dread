@@ -67,6 +67,16 @@ var toll_night := false
 var halloween := false
 var talking := false               # a pre-show conversation is open
 var talk_lock := 0.0               # a moment after it closes, so the closing key press doesn't interact
+var watching := false             # David has sat back to enjoy the show (time runs faster)
+var help_t: Dictionary = {}        # area -> seconds until the friend who covers it steps in
+const HELP_DELAY := 4.0            # friends take a moment, so David is quicker when he's on it
+const WATCH_SPEED := 3.0
+## The parts of the patio a friend can look after, and what they're called on the HUD.
+const AREAS := [["fire", "Fire"], ["snacks", "Snacks"], ["drinks", "Cider"], ["crows", "Crows"], ["karen", "Karen"],
+	["dogs", "Dogs"], ["tots", "Trick-or-treat"], ["tv", "TV"], ["wisps", "Wisps"], ["candles", "Candles"]]
+const HELP_SAYS := {"fire": "added a log", "snacks": "refilled the snacks", "drinks": "topped up the cider",
+	"crows": "swung the bat. Crows gone!", "karen": "walked Karen home", "dogs": "rounded up the dogs",
+	"tots": "handed out candy", "tv": "fixed the TV", "wisps": "swatted a wisp", "candles": "relit a candle"}
 var staged := false                # --force-events screenshot run: the bot leaves the new pests alone
 
 
@@ -103,7 +113,7 @@ func _ready() -> void:
 			pos = _cell_center(seat) + Vector2((used[seat] - 1) * 22 - 10, 0)
 		else:
 			# no seat: they stand on the lawn past the house-wall slots
-			pos = Vector2(ORIGIN.x + (Data.grid.cols + 1) * CELL + 34 + (stand_x % 4) * 44, ORIGIN.y + 60 + (stand_x / 4) * 70)
+			pos = Vector2(ORIGIN.x + (Data.grid.cols + 1) * CELL + 34 + (stand_x % 4) * 44, ORIGIN.y + 150 + (stand_x / 4) * 70)
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort() + (10.0 if halloween else 0.0),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
@@ -205,8 +215,11 @@ func _process(delta: float) -> void:
 	if preshow > 0.0:
 		_preshow(delta)
 		return
+	if not auto and talk_lock <= 0.0 and Input.is_action_just_pressed("confirm"):
+		_set_watching(not watching)
 	_fire(delta)
 	_events(delta)
+	_helpers(delta)
 	_arrivals(delta)
 	_candles(delta)
 	_guests(delta)
@@ -236,6 +249,13 @@ func _redraw() -> void:
 # ---------------------------------------------------------------- David
 
 func _move(delta: float) -> void:
+	if watching:
+		# sitting back: moving gets David up again
+		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.3:
+			_set_watching(false)
+		else:
+			david_moving = false
+			return
 	var dir := Vector2.ZERO
 	if auto:
 		var goal = _auto_goal()
@@ -342,6 +362,129 @@ func _interact() -> void:
 		if david.distance_to(_cell_center(cell)) < REACH:
 			_restock(cell)
 			return
+
+
+# ---------------------------------------------------------------- friends and sitting back
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+## David sits back and watches: time runs faster, and only the parts of the
+## patio a friend looks after get handled. The rest is left to run its course.
+func _set_watching(on: bool) -> void:
+	if on == watching:
+		return
+	watching = on
+	target = null
+	Engine.time_scale = WATCH_SPEED if on else 1.0
+	if on:
+		var gaps := _unmanaged()
+		_say("David sits back to enjoy the show. %s (Enter or move to get up.)" % (
+			"Your friends have everything covered!" if gaps.is_empty() else "Nobody's on: %s." % ", ".join(gaps)))
+	else:
+		_say("Back on your feet.")
+
+
+func _present() -> Array:
+	return guests.map(func(g): return g.id)
+
+
+## Whether an area can need looking after tonight (no crows before week 2, no candles without jack-o'-lanterns...).
+func _area_live(area: String) -> bool:
+	var ev := {"karen": "karen", "dogs": "dogs", "tv": "glitch", "crows": "crows", "tots": "tots", "wisps": "surge"}
+	if ev.has(area):
+		return Game.day >= int(Data.season.night_events[ev[area]].get("from_day", 1))
+	match area:
+		"snacks":
+			return not Game.stock_cells("snack").is_empty()
+		"drinks":
+			return not Game.stock_cells("drink").is_empty()
+		"candles":
+			return not candles.is_empty()
+	return true
+
+
+func _live_areas() -> Array:
+	return AREAS.filter(func(a): return _area_live(a[0]))
+
+
+func _unmanaged() -> Array:
+	var out: Array = []
+	var here := _present()
+	for a in _live_areas():
+		if Game.helper_for(a[0], here) == "":
+			out.append(a[1])
+	return out
+
+
+## Watching is its own reward: a happier David, and friends who make it more fun.
+func _watch_bonus() -> float:
+	if not watching:
+		return 1.0
+	var k := 1.1
+	for area in ["laughs", "hype"]:
+		if Game.helper_for(area, _present()) != "":
+			k += 0.15
+	return k
+
+
+func _helpers(delta: float) -> void:
+	var here := _present()
+	_help("fire", fuel < 45.0 and int(Game.resources.wood) > 0, here, delta, func():
+		Game.resources.wood = int(Game.resources.wood) - 1
+		fuel = minf(100.0, fuel + 28.0)
+		Audio.sfx("log", -6.0, 0.15))
+	for kind in ["snack", "drink"]:
+		var key := "candy" if kind == "snack" else "pumpkins"
+		var low = null
+		for cell in tables:
+			if tables[cell].kind == kind and tables[cell].count <= 1:
+				low = cell
+		_help(kind + "s", low != null and int(Game.resources[key]) > 0, here, delta, func(): _restock(low))
+	var perched: bool = not crows.is_empty() and not crows.leaving and crows.pos.distance_to(_cell_center(crows.cell) + Vector2(0, -34)) < 2.0
+	_help("crows", perched, here, delta, func():
+		crows.leaving = true
+		Audio.sfx("swing", -8.0)
+		Audio.sfx("caw", -10.0, 0.1))
+	_help("karen", _karen_here(), here, delta, func(): karen.leaving = true)
+	var loose := dogs.filter(func(d): return d.state == "loose")
+	_help("dogs", not loose.is_empty(), here, delta, func():
+		for d in dogs:
+			d.state = "fleeing")
+	_help("tots", not tots.is_empty() and not tots.leaving and int(Game.resources.candy) > 0, here, delta, func(): _treat())
+	_help("tv", glitch, here, delta, func():
+		glitch = false
+		Audio.sfx("tv_fixed", -6.0))
+	_help("wisps", not wisps.is_empty(), here, delta, func():
+		wisps.pop_front()
+		vibes += 5.0
+		Audio.sfx("wisp_catch", -6.0, 0.15), 1.2)
+	var out = null
+	for cell in candles:
+		if candles[cell] <= 0.0:
+			out = cell
+	_help("candles", out != null, here, delta, func():
+		candles[out] = CANDLE_TIME
+		Audio.sfx("candle", -8.0))
+
+
+## One friend's job: once the problem has waited HELP_DELAY seconds, they fix it.
+func _help(area: String, needed: bool, here: Array, delta: float, fix: Callable, wait: float = HELP_DELAY) -> void:
+	if not needed:
+		help_t.erase(area)
+		return
+	var gid := Game.helper_for(area, here)
+	if gid == "":
+		return
+	help_t[area] = float(help_t.get(area, wait)) - delta
+	if help_t[area] > 0.0:
+		return
+	help_t.erase(area)
+	fix.call()
+	for g in guests:
+		if g.id == gid:
+			_pop(g.pos + Vector2(0, -80), "%s %s" % [Data.guests[gid].name, HELP_SAYS[area]], Color("#9ee34a"))
 
 
 func _restock(cell: Vector2i) -> void:
@@ -621,6 +764,7 @@ func _guests(delta: float) -> void:
 			continue
 		moods[g.id] = g.mood
 	vibe_rate = Game.vibes_rate(moods, film) if not glitch else 0.0
+	vibe_rate *= _watch_bonus()
 	vibes += vibe_rate * delta
 
 
@@ -780,6 +924,8 @@ func _chat(g: Dictionary) -> void:
 	if r.film != "":
 		gift += " And a tape: %s!" % Data.films[r.film].title
 	lines.append({"who": "n", "text": gift + "  (+1 heart)"})
+	if int(Game.affinity.get(g.id, 0)) == Game.FRIEND_AT and not Game.ability(g.id).is_empty():
+		lines.append({"who": "n", "text": "%s is now a friend! From now on: %s." % [gd.name, str(Game.ability(g.id).text).to_lower()]})
 	talking = true
 	Audio.sfx("chat", -8.0)
 	Dialogue.open(self, lines, gd.name, {"puppet": g.id}, func():
@@ -820,7 +966,7 @@ func _scare_moment() -> void:
 		if g.trip != "":
 			continue
 		var gd: Dictionary = Data.guests[g.id]
-		var k: float = g.mood / 100.0 * (1.6 if gd.quirk == "scaredy_cat" else 1.0)
+		var k: float = g.mood / 100.0 * (1.6 if gd.quirk == "jumpy" else 1.0)
 		gain += 6.0 * k
 		g.jump = 0.5
 		_pop(g.pos + Vector2(Game.rng.randf_range(-10, 10), -80), ["AAH!", "EEK!", "NOPE!", "WHOA!"][Game.rng.randi_range(0, 3)], Color("#ff7fbf"))
@@ -884,6 +1030,7 @@ func _next_to_pair(g: Dictionary) -> bool:
 
 func _finish() -> void:
 	done = true
+	Engine.time_scale = 1.0
 	var moods := []
 	for g in guests:
 		moods.append(g.mood)
@@ -1083,6 +1230,31 @@ func _draw_film_clock(n: Node2D) -> void:
 	var col := Color("#7cf2a0") if left > 10.0 else Color("#ffb347")
 	UI.title(n, "%d:%02d LEFT" % [int(left) / 60, int(left) % 60], r.position + Vector2(r.size.x / 2.0, 50), 24, col, true)
 	n.draw_rect(Rect2(r.position + Vector2(8, r.size.y - 7), Vector2((r.size.x - 16) * film_t / film_len, 3)), col)
+	_draw_watch_card(n)
+
+
+## Under the film clock: the sit-back button, and while watching, who covers what.
+func _draw_watch_card(n: Node2D) -> void:
+	if auto:
+		return
+	var x := 1096.0
+	if not watching:
+		var r := Rect2(x, 122, 168, 28)
+		UI.card(n, r, Color("#101018"))
+		UI.text(n, "ENTER: SIT BACK & WATCH", r.position + Vector2(84, 19), 12, UI.QUIET, true)
+		return
+	var here := _present()
+	var areas := _live_areas()
+	var r := Rect2(x, 122, 168, 40 + areas.size() * 15)
+	UI.card(n, r, Color("#101018"))
+	UI.text(n, "WATCHING  x%d" % int(WATCH_SPEED), r.position + Vector2(84, 18), 14, Color(UI.ACCENT, 0.7 + 0.3 * absf(sin(anim_t))), true)
+	UI.text(n, "Enter or move to get up", r.position + Vector2(84, 32), 10, UI.QUIET, true)
+	for i in areas.size():
+		var gid := Game.helper_for(areas[i][0], here)
+		var y := r.position.y + 50 + i * 15
+		UI.text(n, areas[i][1], Vector2(x + 8, y), 11, UI.TEXT)
+		UI.text(n, Data.guests[gid].name if gid != "" else "unmanaged", Vector2(x + 96, y), 11,
+			Color("#9ee34a") if gid != "" else Color("#ff8a6a"), false)
 
 
 func _draw_hud(n: Node2D) -> void:

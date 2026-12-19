@@ -185,6 +185,27 @@ func chat_with(gid: String) -> Dictionary:
 	return {"gift": gift, "film": film}
 
 
+## Friends (FRIEND_AT pre-show chats over the month) use their ability at night:
+## each one looks after one part of the patio, so David can sit back and watch.
+const FRIEND_AT := 3
+
+
+func is_friend(gid: String) -> bool:
+	return int(affinity.get(gid, 0)) >= FRIEND_AT
+
+
+func ability(gid: String) -> Dictionary:
+	return Data.guests[gid].get("ability", {})
+
+
+## The friend among `present` who looks after `area` tonight, or "".
+func helper_for(area: String, present: Array) -> String:
+	for gid in present:
+		if is_friend(gid) and str(ability(gid).get("area", "")) == area:
+			return gid
+	return ""
+
+
 func hurt_loyalty(gid: String) -> void:
 	loyalty[gid] = int(loyalty.get(gid, 3)) - 1
 	if loyalty[gid] <= 0:
@@ -439,8 +460,8 @@ func mood_rate(gid: String, film: Dictionary, ctx: Dictionary) -> float:
 		r -= 0.4
 	if g.quirk == "critic" and film.genre == last_genre:
 		r -= 1.0
-	if g.quirk == "scaredy_cat" and dread() >= 8.0:
-		r -= 0.15 * (dread() - 7.0)
+	if g.quirk == "jumpy" and dread() >= 14.0:
+		r -= 0.08 * (dread() - 13.0)   # only a really dreadful patio rattles him
 	if not ctx.get("seated", true):
 		r -= 1.2 if g.need == "seat" else 0.6
 	if float(ctx.get("fire", 60.0)) < 20.0:
@@ -473,7 +494,7 @@ func vibes_rate(moods: Dictionary, film: Dictionary) -> float:
 	for gid in moods:
 		var m := float(moods[gid]) / 100.0
 		total += m * 1.0
-		if Data.guests[gid].quirk == "scaredy_cat" and film.dread >= 3:
+		if Data.guests[gid].quirk == "jumpy" and film.dread >= 3:
 			total += 0.3 * m
 	return total * (1.0 + mod("vibes"))
 

@@ -8,7 +8,11 @@
    "quirk": "pair",
    "pair": "gary",
    "color": "#e8552a",
-   "tall": false
+   "tall": false,
+   "ability": {
+    "area": "tots",
+    "text": "Hands out candy to the trick-or-treaters"
+   }
   },
   {
    "id": "gary",
@@ -18,7 +22,11 @@
    "quirk": "pair",
    "pair": "terry",
    "color": "#8fbfd6",
-   "tall": true
+   "tall": true,
+   "ability": {
+    "area": "dogs",
+    "text": "Rounds up the loose dogs"
+   }
   },
   {
    "id": "jesse",
@@ -26,7 +34,11 @@
    "genre": "Comedy",
    "need": "snacks",
    "quirk": "talker",
-   "color": "#8d8d92"
+   "color": "#8d8d92",
+   "ability": {
+    "area": "laughs",
+    "text": "Keeps the crowd laughing: more vibes while David watches"
+   }
   },
   {
    "id": "chris",
@@ -34,7 +46,11 @@
    "genre": "Classic",
    "need": "seat",
    "quirk": "critic",
-   "color": "#26262c"
+   "color": "#26262c",
+   "ability": {
+    "area": "tv",
+    "text": "Fixes the TV when it glitches"
+   }
   },
   {
    "id": "james",
@@ -42,7 +58,11 @@
    "genre": "Family",
    "need": "snacks",
    "quirk": "snack_goblin",
-   "color": "#7fd13a"
+   "color": "#7fd13a",
+   "ability": {
+    "area": "wisps",
+    "text": "Swats static wisps out of the air"
+   }
   },
   {
    "id": "asa",
@@ -51,7 +71,11 @@
    "need": "drinks",
    "quirk": "runner",
    "color": "#2f6b3a",
-   "tall": true
+   "tall": true,
+   "ability": {
+    "area": "fire",
+    "text": "Hauls firewood and keeps the fire going"
+   }
   },
   {
    "id": "katie",
@@ -60,15 +84,23 @@
    "need": "warmth",
    "quirk": "superfan",
    "color": "#f7d9d6",
-   "tall": true
+   "tall": true,
+   "ability": {
+    "area": "hype",
+    "text": "Hypes up every scene: more vibes while David watches"
+   }
   },
   {
    "id": "jackson",
    "name": "Jackson",
    "genre": "Classic",
    "need": "quiet",
-   "quirk": "scaredy_cat",
-   "color": "#23305a"
+   "quirk": "jumpy",
+   "color": "#23305a",
+   "ability": {
+    "area": "crows",
+    "text": "Chases crows off the tables with his bat"
+   }
   },
   {
    "id": "ellen",
@@ -76,7 +108,11 @@
    "genre": "Family",
    "need": "warmth",
    "quirk": "firebug",
-   "color": "#f28a1e"
+   "color": "#f28a1e",
+   "ability": {
+    "area": "candles",
+    "text": "Relights the jack-o'-lanterns"
+   }
   },
   {
    "id": "jill",
@@ -84,7 +120,11 @@
    "genre": "Slasher",
    "need": "drinks",
    "quirk": "superfan",
-   "color": "#7fd13a"
+   "color": "#7fd13a",
+   "ability": {
+    "area": "drinks",
+    "text": "Keeps the cider topped up"
+   }
   },
   {
    "id": "phillip",
@@ -92,7 +132,11 @@
    "genre": "Comedy",
    "need": "snacks",
    "quirk": "talker",
-   "color": "#9a1424"
+   "color": "#9a1424",
+   "ability": {
+    "area": "snacks",
+    "text": "Refills the snack tables"
+   }
   },
   {
    "id": "peter",
@@ -100,7 +144,11 @@
    "genre": "Classic",
    "need": "seat",
    "quirk": "critic",
-   "color": "#9aae6a"
+   "color": "#9aae6a",
+   "ability": {
+    "area": "karen",
+    "text": "Walks Karen back home, politely"
+   }
   }
  ],
  "quirks": {
@@ -110,7 +158,7 @@
   "snack_goblin": "Eats twice as many snacks.",
   "runner": "Restocks the snack table on their own when it empties.",
   "superfan": "Big mood boost when the film matches their genre.",
-  "scaredy_cat": "Loses mood when the patio's Dread is high, but adds extra vibes when they jump.",
-  "firebug": "Feeds the fire on their own, sometimes with things that should not burn."
+  "firebug": "Feeds the fire on their own, sometimes with things that should not burn.",
+  "jumpy": "Jumps at the scary parts for extra vibes. Only gets rattled when the patio's Dread is very high."
  }
 }

@@ -64,7 +64,7 @@ ART = {
     'Gemini_Generated_Image_e9bf93bca36fc619.jpeg': ('characters/ellen_full', 160),
     # ---- the Static, growing through October (stage 1 is day 1, stage 5 is Halloween)
     'Gemini_Generated_Image_9a9689007031e1ba.jpeg': ('static/static_day1', 225),
-    'Gemini_Generated_Image_9a9689007031e1ba_1.jpeg': ('static/static_stage2', 240),
+    'Gemini_Generated_Image_7f8fd6940544599d.jpeg': ('static/static_stage2', 240),   # redo with arms and legs
     'Gemini_Generated_Image_fb7e8359022463a4.jpeg': ('static/static_stage3', 258),
     'Gemini_Generated_Image_24891a753d8b3aea.jpeg': ('static/static_stage4', 274),
     'Gemini_Generated_Image_45428489cb006ba7.jpeg': ('static/static_day31', 290),
@@ -85,6 +85,10 @@ ART = {
     'Gemini_Generated_Image_07ea0c6627fe516b.jpeg': ('pests/mannequin_1', 138),   # lurching step
     'Gemini_Generated_Image_78bc0d1b65760d7f.jpeg': ('pests/wisp_0', 90),         # upright flame
     'Gemini_Generated_Image_c6066bb3566f6b62.jpeg': ('pests/wisp_1', 79),         # swishing tail
+    'Gemini_Generated_Image_cda4d91b5688105a.jpeg': ('pests/dog_0', 110),         # leaping
+    'Gemini_Generated_Image_1e76b76526a77b81.jpeg': ('pests/dog_1', 105),         # trotting
+    'Gemini_Generated_Image_9003dd54ec6dbcce.jpeg': ('pests/grabbing_hand_0', 100),  # open claw
+    'Gemini_Generated_Image_5ccd1a824458dbd3.jpeg': ('pests/grabbing_hand_1', 89),   # fist
 }
 # pieces cut from a sheet: (source, box in source pixels, name, size)
 CROPS = [

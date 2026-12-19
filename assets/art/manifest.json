@@ -2270,12 +2270,12 @@
   },
   "pests/dog_0": {
    "offset": [
-    -39.8,
-    -47.2
+    -55.0,
+    -84.6
    ],
    "size": [
-    92,
-    56
+    110,
+    92
    ]
   },
   "pests/beagle_0": {
@@ -2310,12 +2310,12 @@
   },
   "pests/dog_1": {
    "offset": [
-    -39.8,
-    -47.2
+    -52.5,
+    -96.6
    ],
    "size": [
-    92,
-    56
+    105,
+    105
    ]
   },
   "pests/beagle_1": {
@@ -2430,22 +2430,22 @@
   },
   "pests/grabbing_hand_0": {
    "offset": [
-    -21.6,
-    -41.6
+    -44.5,
+    -92.0
    ],
    "size": [
-    43,
-    49
+    89,
+    100
    ]
   },
   "pests/grabbing_hand_1": {
    "offset": [
-    -21.6,
-    -33.6
+    -44.5,
+    -81.0
    ],
    "size": [
-    43,
-    41
+    89,
+    88
    ]
   },
   "bosses/scarecrow": {
@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -102.0
+    -67.0
    ],
    "size": [
     100,
-    114
+    79
    ]
   },
   "patio/static_antenna": {
@@ -3561,11 +3561,11 @@
   "static/static_stage2": {
    "offset": [
     -120.0,
-    -213.4
+    -196.0
    ],
    "size": [
     240,
-    232
+    213
    ]
   },
   "static/static_stage3": {
