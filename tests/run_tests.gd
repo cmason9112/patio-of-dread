@@ -59,14 +59,23 @@ func _process(_delta: float) -> bool:
 	Game.day = 1
 	for ev in ["crows", "tots", "surge"]:
 		_check(Data.season.night_events.has(ev) and int(Data.season.night_events[ev].from_day) >= 8, "later-week night event: %s" % ev)
-	_check(Game.place(Vector2i(0, 0), "tombstone"), "place tombstone")
+	# edge slots: decor and gear go along the house wall and fence, seats and snacks on the deck
+	var e0 := Vector2i(int(Data.grid.cols), 0)
+	var e1 := Vector2i(int(Data.grid.cols), 1)
+	_check(Game.edge_cells().size() == int(Data.grid.cols) + int(Data.grid.rows) + 1, "edge slots along the wall and fence")
+	_check(not Game.place(Vector2i(0, 0), "tombstone"), "decor can't go on the deck")
+	_check(not Game.place(e0, "lawn_chair"), "seats can't go in an edge slot")
+	_check(Game.place(e0, "tombstone"), "place tombstone in an edge slot")
 	_check(Game.resources.wood == before - 2, "tombstone costs 2 wood")
-	_check(not Game.place(Vector2i(0, 0), "tombstone"), "cell blocked")
+	_check(not Game.place(e0, "tombstone"), "cell blocked")
 	_check(not Game.place(Game.fire_cell(), "lawn_chair"), "fire cell blocked")
 	Game.resources.parts = 10
-	_check(Game.place(Vector2i(1, 0), "fog_machine"), "place fog")
+	_check(Game.place(e1, "fog_machine"), "place fog")
 	_check(Game.dread() == 2 + 3 + 1, "fog next to tombstone adds 1 dread (got %s)" % Game.dread())
-	_check(Game.remove(Vector2i(1, 0)), "remove fog")
+	_check(Game.remove(e1), "remove fog")
+	Game.patio[Vector2i(0, 0)] = "jack_o_lantern"
+	Game.tidy_patio()
+	_check(not Game.patio.has(Vector2i(0, 0)) and Game.patio.values().count("jack_o_lantern") == 1, "old saves: decor on the deck moves to an edge slot")
 	_check(Game.resources.parts == 10 - 2 + 1, "half refund")
 	# favors
 	Game.take_favor("cheap_lumber")
@@ -100,7 +109,7 @@ func _process(_delta: float) -> bool:
 	var power: float = Game.entity_power
 	Game.new_run(1)
 	_check(Game.load_run(), "load save")
-	_check(Game.entity_power == power and Game.patio.has(Vector2i(0, 0)), "save round trip")
+	_check(Game.entity_power == power and Game.patio.get(Vector2i(int(Data.grid.cols), 0), "") == "tombstone", "save round trip")
 	# boss: Black Matt on day 6
 	Game.new_run(5)
 	Game.day = 6
@@ -365,7 +374,7 @@ func _upgrades(Data, Game) -> void:
 	# patio upgrades: two levels up, +50% stats each, cost scales, saved with the run
 	Game.new_run(5)
 	Game.resources = {"wood": 40, "pumpkins": 20, "fabric": 20, "parts": 20, "candy": 20, "ecto": 5}
-	var cell := Vector2i(0, 0)
+	var cell := Vector2i(int(Data.grid.cols), 0)
 	_check(Game.place(cell, "tombstone"), "place a tombstone to upgrade")
 	var d0: float = Game.dread()
 	_check(Game.upgrade_cost(cell) == {"wood": 2}, "level 2 costs one more build (got %s)" % Game.upgrade_cost(cell))

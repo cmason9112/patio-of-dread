@@ -1,8 +1,9 @@
 extends Node2D
 ## Dusk phase: spend resources on the patio grid, then pick tonight's film(s).
 
-const CELL := 84
-const ORIGIN := Vector2(60, 170)
+const CELL := 72                     # a touch smaller than at night, so the edge slots fit beside the panel
+const ORIGIN := Vector2(60, 150)
+const S := CELL / 84.0               # sprite scale
 
 var selected := ""
 var cursor := Vector2i(0, 0)
@@ -42,8 +43,8 @@ func _ready() -> void:
 	r.size = Vector2(1160, 40)
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	res_label = UI.label(ui_root, "", Vector2(760, 22), 17, UI.TEXT)
-	info = UI.label(ui_root, "", Vector2(60, 598), 17, UI.ACCENT)
-	stats = UI.label(ui_root, "", Vector2(60, 628), 16, UI.TEXT)
+	info = UI.label(ui_root, "", Vector2(60, 606), 16, UI.ACCENT)
+	stats = UI.label(ui_root, "", Vector2(60, 634), 15, UI.TEXT)
 	_palette()
 	_films()
 	UI.button(ui_root, "Start the screening (Enter)", Vector2(880, 650), Vector2(360, 50), _start_night)
@@ -51,7 +52,7 @@ func _ready() -> void:
 
 
 func _palette() -> void:
-	UI.label(ui_root, "BUILD: pick, then click a cell · click a placed piece to upgrade", Vector2(760, 100), 16, UI.QUIET)
+	UI.label(ui_root, "BUILD: seats and snacks on the deck, gear and decor in the edge slots", Vector2(760, 100), 15, UI.QUIET)
 	# two compact columns: name on top, cost under it; pieces unlock as October goes on
 	var i := 0
 	for bid in Game.unlocked_pieces():
@@ -125,7 +126,7 @@ func _start_night() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var cell := _cell_at(event.position)
-		if Game.in_grid(cell):
+		if Game.in_patio(cell):
 			cursor = cell
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				_place(cell)
@@ -135,17 +136,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh()
 	elif event is InputEventMouseMotion:
 		var cell := _cell_at(event.position)
-		if Game.in_grid(cell):
+		if Game.in_patio(cell):
 			cursor = cell
 			queue_redraw()
 	if event.is_action_pressed("move_left"):
 		cursor.x = max(0, cursor.x - 1)
 	elif event.is_action_pressed("move_right"):
-		cursor.x = min(int(Data.grid.cols) - 1, cursor.x + 1)
+		cursor.x = min(int(Data.grid.cols), cursor.x + 1)
 	elif event.is_action_pressed("move_up"):
 		cursor.y = max(0, cursor.y - 1)
 	elif event.is_action_pressed("move_down"):
-		cursor.y = min(int(Data.grid.rows) - 1, cursor.y + 1)
+		cursor.y = min(int(Data.grid.rows), cursor.y + 1)
 	elif event.is_action_pressed("interact"):
 		_place(cursor)
 	elif event.is_action_pressed("cancel"):
@@ -186,6 +187,9 @@ func _place(cell: Vector2i) -> void:
 			notice = "Not enough to upgrade %s: needs %s." % [name, UI.cost_text(Game.upgrade_cost(cell))]
 	elif selected != "" and Game.place(cell, selected):
 		Audio.sfx("build", -6.0)
+	elif selected != "" and not Game.slot_fits(cell, selected):
+		notice = ("%s goes in an edge slot along the house wall or fence." if Game.goes_on_edge(selected)
+			else "%s goes on the deck.") % Data.buildables[selected].name
 	elif selected != "":
 		notice = "Can't build %s there (taken by another piece, or not enough resources)." % Data.buildables[selected].name
 
@@ -242,13 +246,8 @@ func _process(delta: float) -> void:
 		auto_t = -999.0
 		# Autotest: build what we can afford, then start.
 		for bid in ["lawn_chair", "jack_o_lantern", "tombstone", "cider_cauldron", "lawn_chair", "scarecrow", "popcorn_machine", "coffin_couch"]:
-			for y in int(Data.grid.rows):
-				var done := false
-				for x in int(Data.grid.cols):
-					if Game.place(Vector2i(x, y), bid):
-						done = true
-						break
-				if done:
+			for cell in Game.all_slots():
+				if Game.place(cell, bid):
 					break
 		# from week 2 the bot upgrades its decor when it can spare the materials
 		if Game.day >= 8:
@@ -267,28 +266,34 @@ func _draw() -> void:
 	var rows := int(Data.grid.rows)
 	var w := cols * CELL
 	# the bedsheet screen, squashed so it fits above the deck
-	Art.sprite_xy(self, "patio/screen", ORIGIN + Vector2(w / 2.0, -4), Vector2(1.0, 0.42))
-	UI.title(self, "SCREEN", ORIGIN + Vector2(w / 2.0, -26), 18, UI.INK, true)
+	Art.sprite_xy(self, "patio/screen", ORIGIN + Vector2(w / 2.0, -4), Vector2(S, 0.42 * S))
+	UI.title(self, "SCREEN", ORIGIN + Vector2(w / 2.0, -24), 17, UI.INK, true)
 	for y in rows:
 		for x in cols:
 			var r := Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL, CELL))
 			Art.frame(self, "patio/deck_%d" % ((x + y) % 2), r)
 	draw_rect(Rect2(ORIGIN, Vector2(w, rows * CELL)), UI.INK, false, 4)
-	for y in rows:
-		for x in cols:
-			var cell := Vector2i(x, y)
-			var base := ORIGIN + Vector2(x + 0.5, y + 1.0) * CELL - Vector2(0, 8)
-			if cell == Game.fire_cell():
-				Art.sprite(self, "patio/fire_pit", base + Vector2(0, -4))
-				Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -36), 0.8)
-			elif Game.patio.has(cell):
-				Art.sprite(self, "patio/" + Game.patio[cell], base)
-				UI.level_pips(self, base + Vector2(CELL * 0.32, -8), Game.level_of(cell))
+	# edge slots: lit up when the selected piece belongs there
+	var edge_hint := selected != "" and Game.goes_on_edge(selected)
+	for cell in Game.edge_cells():
+		var r := Rect2(ORIGIN + Vector2(cell) * CELL, Vector2(CELL, CELL)).grow(-4)
+		draw_rect(r, Color(0.1, 0.08, 0.12, 0.55))
+		draw_rect(r, Color(UI.ACCENT, 0.7) if edge_hint else Color(1, 1, 1, 0.25), false, 2)
+	UI.text(self, "HOUSE WALL", ORIGIN + Vector2(w + CELL / 2.0, -8), 11, UI.QUIET, true)
+	UI.text(self, "FENCE LINE · gear and decor", ORIGIN + Vector2(w / 2.0, (rows + 1) * CELL + 10), 11, UI.QUIET, true)
+	for cell in Game.all_slots():
+		var base := ORIGIN + Vector2(cell.x + 0.5, cell.y + 1.0) * CELL - Vector2(0, 7)
+		if cell == Game.fire_cell():
+			Art.sprite(self, "patio/fire_pit", base + Vector2(0, -4), S)
+			Art.sprite(self, "patio/flames_%d" % (int(Time.get_ticks_msec() / 120.0) % 3), base + Vector2(0, -31), 0.8 * S)
+		elif Game.patio.has(cell):
+			Art.sprite(self, "patio/" + Game.patio[cell], base, S)
+			UI.level_pips(self, base + Vector2(CELL * 0.32, -8), Game.level_of(cell))
 	# cursor and a ghost of the selected piece
 	var cr := Rect2(ORIGIN + Vector2(cursor) * CELL, Vector2(CELL, CELL)).grow(-2)
 	draw_rect(cr, Color(UI.ACCENT, 0.18))
 	draw_rect(cr, UI.ACCENT, false, 4)
 	if selected != "" and not Game.patio.has(cursor) and cursor != Game.fire_cell():
 		var ok := Game.can_place(cursor, selected)
-		Art.sprite(self, "patio/" + selected, ORIGIN + Vector2(cursor.x + 0.5, cursor.y + 1.0) * CELL - Vector2(0, 8), 1.0,
+		Art.sprite(self, "patio/" + selected, ORIGIN + Vector2(cursor.x + 0.5, cursor.y + 1.0) * CELL - Vector2(0, 7), S,
 			Color(1, 1, 1, 0.55) if ok else Color(1, 0.4, 0.4, 0.55))

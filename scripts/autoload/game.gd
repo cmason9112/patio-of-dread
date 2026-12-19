@@ -243,8 +243,64 @@ func unlocked_pieces() -> Array:
 	return Data.buildable_order.filter(func(bid): return unlocked(bid))
 
 
+## Gear and decor sit in the edge slots (a column along the house wall on the
+## right and a row along the fence at the front), so the deck grid stays free
+## for seats and snacks.
+const GRID_CATS := ["Seating", "Food and Drink"]
+
+
+func is_edge(cell: Vector2i) -> bool:
+	var cols := int(Data.grid.cols)
+	var rows := int(Data.grid.rows)
+	return (cell.x == cols and cell.y >= 0 and cell.y <= rows) or (cell.y == rows and cell.x >= 0 and cell.x < cols)
+
+
+func edge_cells() -> Array:
+	var out: Array = []
+	for y in int(Data.grid.rows) + 1:
+		out.append(Vector2i(int(Data.grid.cols), y))
+	for x in int(Data.grid.cols):
+		out.append(Vector2i(x, int(Data.grid.rows)))
+	return out
+
+
+func in_patio(cell: Vector2i) -> bool:
+	return in_grid(cell) or is_edge(cell)
+
+
+func goes_on_edge(bid: String) -> bool:
+	return str(Data.buildables[bid].cat) not in GRID_CATS
+
+
+func slot_fits(cell: Vector2i, bid: String) -> bool:
+	return is_edge(cell) if goes_on_edge(bid) else in_grid(cell)
+
+
+## Every cell a piece could go, deck first, then the edge slots.
+func all_slots() -> Array:
+	var out: Array = []
+	for y in int(Data.grid.rows):
+		for x in int(Data.grid.cols):
+			out.append(Vector2i(x, y))
+	return out + edge_cells()
+
+
+## Older saves put decor on the deck: move it out to a free edge slot.
+func tidy_patio() -> void:
+	for cell in patio.keys():
+		if in_grid(cell) and goes_on_edge(patio[cell]):
+			for e in edge_cells():
+				if not patio.has(e):
+					patio[e] = patio[cell]
+					patio.erase(cell)
+					if levels.has(cell):
+						levels[e] = levels[cell]
+						levels.erase(cell)
+					break
+
+
 func can_place(cell: Vector2i, bid: String) -> bool:
-	return unlocked(bid) and in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
+	return unlocked(bid) and slot_fits(cell, bid) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
 
 
 func place(cell: Vector2i, bid: String) -> bool:
@@ -511,6 +567,7 @@ func load_run() -> bool:
 	for key in lv:
 		var parts: PackedStringArray = key.split(",")
 		levels[Vector2i(int(parts[0]), int(parts[1]))] = int(lv[key])
+	tidy_patio()
 	entity_power = float(d.entity_power)
 	favors_taken = d.favors
 	last_genre = d.last_genre

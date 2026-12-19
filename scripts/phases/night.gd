@@ -102,7 +102,8 @@ func _ready() -> void:
 		if seat != null:
 			pos = _cell_center(seat) + Vector2((used[seat] - 1) * 22 - 10, 0)
 		else:
-			pos = Vector2(ORIGIN.x + 40 + stand_x * 46, ORIGIN.y + Data.grid.rows * CELL + 30)
+			# no seat: they stand on the lawn past the house-wall slots
+			pos = Vector2(ORIGIN.x + (Data.grid.cols + 1) * CELL + 34 + (stand_x % 4) * 44, ORIGIN.y + 60 + (stand_x / 4) * 70)
 			stand_x += 1
 		guests.append({"id": gid, "seat": seat, "pos": pos, "mood": 60.0 + Game.mod("start_mood") + Game.comfort() + (10.0 if halloween else 0.0),
 			"want": "", "want_t": Game.rng.randf_range(6, 16), "wait": 0.0, "home": pos, "trip": "", "dest": pos, "tcell": Vector2i.ZERO})
@@ -935,6 +936,11 @@ func _draw_bg(n: Node2D) -> void:
 		for x in cols:
 			Art.frame(n, "patio/deck_%d" % ((x + y) % 2), Rect2(ORIGIN + Vector2(x, y) * CELL, Vector2(CELL, CELL)))
 	n.draw_rect(Rect2(ORIGIN, Vector2(cols * CELL, rows * CELL)), UI.INK, false, 4)
+	# edge slots for gear and decor: flagstones along the house wall and the fence
+	for cell in Game.edge_cells():
+		var r := Rect2(ORIGIN + Vector2(cell) * CELL, Vector2(CELL, CELL)).grow(-6)
+		n.draw_rect(r, Color(0.08, 0.07, 0.1, 0.35))
+		n.draw_rect(r, Color(1, 1, 1, 0.12), false, 2)
 	Art.sprite(n, "patio/woodpile", WOODPILE + Vector2(0, 26), 0.9)
 	if halloween:
 		for i in 6:
