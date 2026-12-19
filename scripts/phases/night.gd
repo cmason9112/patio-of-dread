@@ -1144,11 +1144,18 @@ func _draw_later_events(n: Node2D) -> void:
 			n.draw_polyline(pts, Color(1, 1, 1, 0.75), 5.0)
 	if not crows.is_empty():
 		for k in 3:
-			var p: Vector2 = crows.pos + Vector2((k - 1) * 22, (k % 2) * 6)
+			var p: Vector2 = crows.pos + Vector2((k - 1) * 30, (k % 2) * 6)
 			var flying: bool = crows.leaving or crows.pos.distance_to(_cell_center(crows.cell) + Vector2(0, -34)) > 2.0
 			var flap := sin(anim_t * 20.0 + k) * 7.0 if flying else 0.0
 			var hop := 0.0 if flying else absf(sin(anim_t * 6.0 + k * 1.7)) * -4.0
 			p.y += hop
+			if Art.has("pests/crow_perch"):
+				# painted crows: flapping on the way in and out (to the right), perched while they peck
+				if flying:
+					Art.sprite(n, "pests/crow_%d" % (int(anim_t * 10.0 + k) % 2), p + Vector2(0, 14), 0.42)
+				else:
+					Art.sprite(n, "pests/crow_perch", p + Vector2(0, 12), 0.38, Color.WHITE, k == 1)
+				continue
 			n.draw_circle(p, 8.0, Color("#15101c"))
 			n.draw_circle(p + Vector2(7, -6), 5.0, Color("#15101c"))
 			n.draw_colored_polygon(PackedVector2Array([p + Vector2(11, -7), p + Vector2(18, -5), p + Vector2(11, -4)]), Color("#f2c14e"))

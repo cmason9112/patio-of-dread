@@ -114,6 +114,9 @@ static func critter(ci: CanvasItem, kind: String, pos: Vector2, scale: float, t:
 		sy *= 1.0 - hurt * 1.0
 		tint = Color(1, 1, 1).lerp(Color(1, 0.4, 0.4), 0.5)
 	shadow(ci, pos + Vector2(0, 20), 26.0 * scale / 0.75 * (1.0 - lift / 80.0), 0.25)
+	# a kind with a third frame (the gourdling lashing its vines) works it into the cycle: 0, 1, 2, 1
+	if style != "flap" and has("pests/%s_2" % kind):
+		fr = [0, 1, 2, 1][int(t * 6.0) % 4]
 	var name := "pests/%s_%d" % [kind, fr]
 	var tx := tex(name)
 	if tx == null:

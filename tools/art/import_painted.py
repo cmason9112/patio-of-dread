@@ -70,6 +70,19 @@ ART = {
     'Gemini_Generated_Image_45428489cb006ba7.jpeg': ('static/static_day31', 290),
     'Gemini_Generated_Image_948ced91d0c63057.jpeg': ('characters/chris_full', 160),
     'Gemini_Generated_Image_fe8e60daab672b9f.jpeg': ('characters/jesse_full', 162),
+    # ---- pests (two poses each; same size so the body stays the same scale)
+    'Gemini_Generated_Image_4922fa06ab28e55c.jpeg': ('pests/lawn_flamingo_0', 124),
+    'Gemini_Generated_Image_ab010a68cbaab95f.jpeg': ('pests/lawn_flamingo_1', 124),
+    'Gemini_Generated_Image_1f18e75803980a98.jpeg': ('pests/crow_0', 120),       # wings half up
+    'Gemini_Generated_Image_52632b4d22857ba5.jpeg': ('pests/crow_1', 112),        # wings up, swooping
+    'Gemini_Generated_Image_6fec5fea0a6f28b8.jpeg': ('pests/crow_perch', 101),    # perched on the patio at night
+    'Gemini_Generated_Image_1c5e8845e09b5ed2.jpeg': ('pests/gourdling_0', 110),   # walking
+    'Gemini_Generated_Image_9472323c1f6c04d4.jpeg': ('pests/gourdling_1', 123),   # arms out
+    'Gemini_Generated_Image_104ea24586fa2549.jpeg': ('pests/gourdling_2', 126),   # lashing vines
+    'Gemini_Generated_Image_279cb4efa8f1ebde.jpeg': ('pests/vhs_bat_0', 110),     # wings out
+    'Gemini_Generated_Image_185707080ea5a827.jpeg': ('pests/vhs_bat_1', 104),     # wings down, tape streaming
+    'Gemini_Generated_Image_e1f07ca140d36739.jpeg': ('pests/mannequin_0', 140),   # reaching
+    'Gemini_Generated_Image_07ea0c6627fe516b.jpeg': ('pests/mannequin_1', 138),   # lurching step
 }
 # pieces cut from a sheet: (source, box in source pixels, name, size)
 CROPS = [
