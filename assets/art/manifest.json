@@ -3218,6 +3218,16 @@
     720
    ]
   },
+  "characters/chris_full": {
+   "offset": [
+    -35.5,
+    -155.2
+   ],
+   "size": [
+    71,
+    160
+   ]
+  },
   "characters/david_full": {
    "offset": [
     -44.5,
@@ -3238,13 +3248,23 @@
     152
    ]
   },
+  "characters/jesse_full": {
+   "offset": [
+    -35.5,
+    -157.1
+   ],
+   "size": [
+    71,
+    162
+   ]
+  },
   "characters/matt_full": {
    "offset": [
-    -41.5,
+    -50.5,
     -163.0
    ],
    "size": [
-    83,
+    101,
     168
    ]
   },

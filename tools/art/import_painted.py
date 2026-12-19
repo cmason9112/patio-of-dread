@@ -45,8 +45,12 @@ ART = {
     'input_file_8.png': ('pests/feral_inflatable_0', 90), 'input_file_9.png': ('bosses/gourd_king', 125), 'input_file_21.png': ('bosses/rewinder', 110),
     'Gemini_Generated_Image_0afd063e0710660c.jpeg': ('bosses/flaming_pumpkin', 48),
     # ---- characters, whole body (drawn whole instead of as puppet parts)
-    'input_file_10.png': ('characters/david_full', 160), 'input_file_11.png': ('characters/matt_full', 168),
+    'input_file_10.png': ('characters/david_full', 160), 'input_file_11.png': ('characters/matt_old', 168),
     'Gemini_Generated_Image_04b6d1a5be325db4.jpeg': ('characters/groundskeeper_full', 152),
+    # ---- round 2 characters (adult and teen proportions)
+    'Gemini_Generated_Image_6fe861a2f3f3c011.jpeg': ('characters/matt_full', 168),
+    'Gemini_Generated_Image_948ced91d0c63057.jpeg': ('characters/chris_full', 160),
+    'Gemini_Generated_Image_fe8e60daab672b9f.jpeg': ('characters/jesse_full', 162),
 }
 # pieces cut from a sheet: (source, box in source pixels, name, size)
 CROPS = [
@@ -82,6 +86,26 @@ def cut_white(im, tol=232):
     for s in seeds:
         if mask.getpixel(s) == 255:
             ImageDraw.floodfill(mask, s, 128)
+    # big pure-white pockets closed in by the outline (inside a leash loop, between an arm and the body)
+    # are background too; small ones (eye whites, highlights) stay
+    import numpy as np
+    holes = Image.eval(Image.eval(px.convert('L'), lambda v: 255 if v >= 246 else 0), lambda v: v)
+    holes = ImageChops.multiply(holes, Image.eval(mask, lambda v: 255 if v == 255 else 0))
+    min_area = int(w * h * 0.0008)
+    arr = np.asarray(holes)
+    tries = 0
+    while tries < 400:
+        ys, xs = np.nonzero(arr == 255)
+        if len(xs) == 0:
+            break
+        tries += 1
+        ImageDraw.floodfill(holes, (int(xs[0]), int(ys[0])), 64)
+        arr = np.asarray(holes)
+        area = int((arr == 64).sum())
+        if area >= min_area:
+            mask.paste(128, mask=Image.eval(holes, lambda v: 255 if v == 64 else 0))
+        holes = Image.eval(holes, lambda v: 32 if v == 64 else v)
+        arr = np.asarray(holes)
     bgm = Image.eval(mask, lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     alpha = Image.eval(bgm, lambda v: 255 - v)
     im.putalpha(ImageChops.multiply(alpha, im.getchannel('A')))
@@ -134,6 +158,8 @@ def main(src):
         im.save(out)
         n += 1
     for f, box, name, size in CROPS:
+        if not (src / f).exists():
+            continue
         im = Image.open(src / f).crop(box)
         im = sprite(im, size) if size else im.convert('RGB').resize((84, 84), Image.LANCZOS)
         out = OUT / f'{name}.png'
