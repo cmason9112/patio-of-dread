@@ -3158,6 +3158,16 @@
     720
    ]
   },
+  "bg/level_old_town": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    3840,
+    720
+   ]
+  },
   "bg/level_pumpkin_patch": {
    "offset": [
     0.0,

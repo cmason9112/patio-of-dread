@@ -39,24 +39,76 @@ def find_overlap(strip, sec):
 
 
 def join(strip, sec, x):
+    """Cut along the seam through the overlap where the two images agree best
+    (a lowest-difference path from top to bottom), then feather it, so the
+    model's small redraws don't leave ghosted double buildings."""
+    from PIL import ImageFilter
     ov = strip.width - x
     out = Image.new('RGB', (x + sec.width, H))
-    out.paste(strip, (0, 0))
     out.paste(sec, (x, 0))
-    if ov > 0:
-        ramp = np.linspace(0, 1, ov, dtype=np.float32)[None, :, None]
-        a = np.asarray(strip.crop((x, 0, strip.width, H)), dtype=np.float32)
-        b = np.asarray(sec.crop((0, 0, ov, H)), dtype=np.float32)
-        out.paste(Image.fromarray((a * (1 - ramp) + b * ramp).astype(np.uint8)), (x, 0))
-    return out
+    if ov <= 0:
+        out.paste(strip, (0, 0))
+        return out
+    a = np.asarray(strip.crop((x, 0, strip.width, H)), dtype=np.float32)
+    b = np.asarray(sec.crop((0, 0, ov, H)), dtype=np.float32)
+    diff = np.abs(a - b).sum(axis=2)
+    # keep the seam away from the very edges of the overlap
+    m = max(4, ov // 8)
+    diff[:, :m] += 1e6
+    diff[:, -m:] += 1e6
+    cost = diff.copy()
+    for y in range(1, H):
+        prev = cost[y - 1]
+        left = np.concatenate(([np.inf], prev[:-1]))
+        right = np.concatenate((prev[1:], [np.inf]))
+        cost[y] += np.minimum(np.minimum(left, prev), right)
+    path = np.zeros(H, dtype=int)
+    path[-1] = int(np.argmin(cost[-1]))
+    for y in range(H - 2, -1, -1):
+        c = path[y + 1]
+        lo, hi = max(0, c - 1), min(ov, c + 2)
+        path[y] = lo + int(np.argmin(cost[y, lo:hi]))
+    mask = np.zeros((H, ov), dtype=np.uint8)
+    for y in range(H):
+        mask[y, :path[y]] = 255      # left of the seam: keep the strip so far
+    soft = Image.fromarray(mask).filter(ImageFilter.GaussianBlur(10))
+    full = Image.new('L', (x + sec.width, H), 0)
+    full.paste(255, (0, 0, x, H))
+    full.paste(soft, (x, 0))
+    base = Image.new('RGB', (x + sec.width, H))
+    base.paste(strip, (0, 0))
+    return Image.composite(base, out, full)
+
+
+def best_fit(strip, sec):
+    """The model sometimes redraws the repeated part a little bigger or smaller:
+    try a few scales and keep the one that lines up best."""
+    best = None
+    for k in [0.88, 0.91, 0.94, 0.97, 1.0, 1.03, 1.06, 1.09, 1.12]:
+        s2 = sec.resize((round(sec.width * k), round(H * k)), Image.LANCZOS)
+        if k > 1.0:
+            top = (s2.height - H) // 2
+            s2 = s2.crop((0, top, s2.width, top + H))
+        elif k < 1.0:
+            pad = Image.new('RGB', (s2.width, H))
+            pad.paste(s2, (0, (H - s2.height) // 2))
+            # a shrunken section leaves empty bands top and bottom: refill them from the unscaled image
+            filler = sec.resize((s2.width, H), Image.LANCZOS)
+            band = (H - s2.height) // 2
+            pad.paste(filler.crop((0, 0, s2.width, band)), (0, 0))
+            pad.paste(filler.crop((0, H - band, s2.width, H)), (0, H - band))
+            s2 = pad
+        x, err = find_overlap(strip, s2)
+        if best is None or err < best[2] - 0.3:
+            best = (s2, x, err, k)
+    return best
 
 
 def main(name, files):
     strip = load(files[0])
     for f in files[1:]:
-        sec = load(f)
-        x, err = find_overlap(strip, sec)
-        print(f'{pathlib.Path(f).name}: overlaps from x={x} ({strip.width - x}px, match error {err:.1f})')
+        sec, x, err, k = best_fit(strip, load(f))
+        print(f'{pathlib.Path(f).name}: scale {k:.2f}, overlaps from x={x} ({strip.width - x}px, match error {err:.1f})')
         strip = join(strip, sec, x)
     print(f'stitched width {strip.width}px at {H}px tall -> fitted to {LEVEL_W}x{H}')
     strip = strip.resize((LEVEL_W, H), Image.LANCZOS)

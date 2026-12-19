@@ -99,6 +99,11 @@ LEVELS = {
         # the split-rail fence along the bottom, with gaps
         ['r', 0, 615, 500, 105], ['r', 1010, 620, 630, 100], ['r', 2140, 615, 640, 105], ['r', 3300, 600, 540, 120],
     ]},
+    'bg/level_old_town': {'top': 384, 'floor': 412, 'sx': 1.0, 'solids': [
+        ['e', 2075, 386, 10, 6], ['e', 2530, 386, 10, 6], ['e', 2632, 390, 10, 6],   # lamp posts at the church square
+        ['r', 0, 598, 3125, 122],             # the iron railing above the river
+        ['r', 3125, 648, 715, 72],            # the river wall past the railing's end
+    ]},
 }
 
 PANELS = {
