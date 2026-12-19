@@ -1,0 +1,1633 @@
+{
+ "_note": "All the game's written dialogue. who: d = David, o = the other character, n = narrator. Guest chats run in order, one per pre-show chat; once they run out, a random earlier chat is picked (never the same one twice in a row).",
+ "intro": [
+  {
+   "who": "n",
+   "text": "September 30th. 123 North Street. The last cookout of summer is over, and David is stacking lawn chairs in the dark."
+  },
+  {
+   "who": "n",
+   "text": "Behind him, the old projector clicks on. Nothing is plugged in."
+  },
+  {
+   "who": "o",
+   "text": "...hhhhhello... david."
+  },
+  {
+   "who": "d",
+   "text": "Nope. Okay. The projector is talking. That's fine. That's a normal thing that's happening."
+  },
+  {
+   "who": "o",
+   "text": "i am what lives between the channels. the snow after the late movie. i have watched you watch, for years."
+  },
+  {
+   "who": "o",
+   "text": "and now i am... hungry."
+  },
+  {
+   "who": "d",
+   "text": "I've got half a bag of chips?"
+  },
+  {
+   "who": "o",
+   "text": "not chips. VIBES. laughter. screams. a patio full of people having the night of their lives."
+  },
+  {
+   "who": "o",
+   "text": "feed me through october. a movie every night. a toll every week."
+  },
+  {
+   "who": "d",
+   "text": "And if I don't?"
+  },
+  {
+   "who": "o",
+   "text": "then the lights go out. ...all of them."
+  },
+  {
+   "who": "o",
+   "text": "but feed me well, and on halloween... we will see what i become."
+  },
+  {
+   "who": "n",
+   "text": "The picture settles into soft gray snow. Somewhere down North Street, a dog barks once and stops."
+  },
+  {
+   "who": "d",
+   "text": "Right. Movie nights. I can do movie nights. Everybody loves movie nights."
+  }
+ ],
+ "guests": {
+  "terry": [
+   [
+    {
+     "who": "o",
+     "text": "David! Gary made me promise we'd sit together, so if a chair goes missing, that was me."
+    },
+    {
+     "who": "d",
+     "text": "Take two. Take the good ones."
+    },
+    {
+     "who": "o",
+     "text": "Is it a family one tonight? Tell me it's a family one. Gary says those are 'for babies' and then cries at every single one."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought cookies shaped like ghosts. Well, they were ghosts. Now they're more like... blobs."
+    },
+    {
+     "who": "d",
+     "text": "Spooky blobs. Very on theme."
+    },
+    {
+     "who": "o",
+     "text": "That's what I told Gary! He said they look like the thing on your screen. Funny, right?"
+    },
+    {
+     "who": "d",
+     "text": "...Hilarious."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Can I tell you something weird? Last night I dreamt your screen was watching us instead of the other way around."
+    },
+    {
+     "who": "d",
+     "text": "Ha. Ha ha. Weird. Popcorn?"
+    },
+    {
+     "who": "o",
+     "text": "Ooh, yes please. Anyway, best October ever. Same time tomorrow?"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Gary wanted to bring his lawn chair. I said David has chairs. He said 'not like MY chair.'"
+    },
+    {
+     "who": "d",
+     "text": "What's so special about it?"
+    },
+    {
+     "who": "o",
+     "text": "It reclines. Badly. With a noise. He loves the noise."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I knitted little sweaters for your jack-o'-lanterns. They looked cold."
+    },
+    {
+     "who": "d",
+     "text": "They're pumpkins, Terry."
+    },
+    {
+     "who": "o",
+     "text": "And now they're cozy pumpkins. You're welcome."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "My sister asked what we do over here every night. I said 'movies.' She said 'every night?' I said 'it's October.'"
+    },
+    {
+     "who": "d",
+     "text": "Fair answer."
+    },
+    {
+     "who": "o",
+     "text": "She's coming Saturday. She doesn't know it yet."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Do you ever think the screen gets lonely in the daytime?"
+    },
+    {
+     "who": "d",
+     "text": "I... haven't thought about it."
+    },
+    {
+     "who": "o",
+     "text": "I left it a cookie. Just in case. It was gone by noon."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Gary cried at the dog movie. Don't tell him I told you."
+    },
+    {
+     "who": "d",
+     "text": "My lips are sealed."
+    },
+    {
+     "who": "o",
+     "text": "He'll tell you himself. He tells everyone. He's proud of it."
+    }
+   ]
+  ],
+  "gary": [
+   [
+    {
+     "who": "o",
+     "text": "Tell me tonight's got a masked guy. A machete. A summer camp. Anything."
+    },
+    {
+     "who": "d",
+     "text": "I'll see what I can do."
+    },
+    {
+     "who": "o",
+     "text": "Terry likes the cartoon ones. I'm here for the screaming. Hers, mostly."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your fog machine's good. Real good. My neighbor says it's 'a lot.'"
+    },
+    {
+     "who": "d",
+     "text": "Is it too much?"
+    },
+    {
+     "who": "o",
+     "text": "Too much fog? David. There is no such thing as too much fog."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Hey. Real talk. Does your screen ever... hum? Like, when the movie's off?"
+    },
+    {
+     "who": "d",
+     "text": "Nah. Must be the generator."
+    },
+    {
+     "who": "o",
+     "text": "Huh. It hummed the theme from the slasher we watched last week. Pretty good pitch, too."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I sharpened my pumpkin carving knife. For pumpkins. Mostly."
+    },
+    {
+     "who": "d",
+     "text": "Please only pumpkins."
+    },
+    {
+     "who": "o",
+     "text": "Ha. Yeah. Pumpkins."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Rate my scream. Ready? AAAH!"
+    },
+    {
+     "who": "d",
+     "text": "Solid seven."
+    },
+    {
+     "who": "o",
+     "text": "Seven?! I've been practicing in the car."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The killer in last night's movie used the same mask as my brother-in-law. Same exact one."
+    },
+    {
+     "who": "d",
+     "text": "Is your brother-in-law okay?"
+    },
+    {
+     "who": "o",
+     "text": "Nobody knows where he goes in October, David. Nobody."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Terry says I get too into it. I say there's no such thing."
+    },
+    {
+     "who": "d",
+     "text": "You did stand on your chair."
+    },
+    {
+     "who": "o",
+     "text": "For the climax! You stand for the climax. Everybody knows that."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your fire pit. Is it supposed to spell things in the sparks?"
+    },
+    {
+     "who": "d",
+     "text": "No?"
+    },
+    {
+     "who": "o",
+     "text": "Huh. Could've sworn it spelled 'MORE.' Cool effect though."
+    }
+   ]
+  ],
+  "jesse": [
+   [
+    {
+     "who": "o",
+     "text": "Okay, I'm going to talk during the movie. I'm telling you now, so it's not a surprise."
+    },
+    {
+     "who": "d",
+     "text": "Appreciate the heads up."
+    },
+    {
+     "who": "o",
+     "text": "It's a gift. Comedy nights, I'm basically the director's commentary."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "You know what this patio needs? A laugh track. Just a guy in a bush going 'ha ha ha.'"
+    },
+    {
+     "who": "d",
+     "text": "I'm not hiring a bush guy."
+    },
+    {
+     "who": "o",
+     "text": "You say that now. October's long, David."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I swear the screen laughed at my joke last night. Like, before anybody else did."
+    },
+    {
+     "who": "d",
+     "text": "Good joke, probably."
+    },
+    {
+     "who": "o",
+     "text": "It was a terrible joke. That's what worries me."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I wrote a top ten list of the worst ways to die in a horror movie. Want to hear it?"
+    },
+    {
+     "who": "d",
+     "text": "Is it long?"
+    },
+    {
+     "who": "o",
+     "text": "It's ten. That's how lists work, David."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Knock knock."
+    },
+    {
+     "who": "d",
+     "text": "Who's there?"
+    },
+    {
+     "who": "o",
+     "text": "The thing in your screen. ...Okay, nobody laughed at that one at work either."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I'm doing voices tonight. Every character. Even the dog."
+    },
+    {
+     "who": "d",
+     "text": "There's no dog in tonight's movie."
+    },
+    {
+     "who": "o",
+     "text": "There is now."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "You ever notice nobody in horror movies just turns on the lights?"
+    },
+    {
+     "who": "d",
+     "text": "Then the movie would be over."
+    },
+    {
+     "who": "o",
+     "text": "And we'd all go home happy. Terrible business model."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "My cap's lucky, you know. Wore it to every movie night this year."
+    },
+    {
+     "who": "d",
+     "text": "Has it worked?"
+    },
+    {
+     "who": "o",
+     "text": "I'm still alive, aren't I? That's a pretty good review."
+    }
+   ]
+  ],
+  "chris": [
+   [
+    {
+     "who": "o",
+     "text": "Before we start: what's the double feature logic tonight? Genre? Era? Vibes?"
+    },
+    {
+     "who": "d",
+     "text": "Mostly vibes."
+    },
+    {
+     "who": "o",
+     "text": "Bold. I respect a curator with a thesis, even if the thesis is 'vibes.'"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "If we do two slashers in a row I'm going to have notes. Many notes."
+    },
+    {
+     "who": "d",
+     "text": "I'll mix it up. Promise."
+    },
+    {
+     "who": "o",
+     "text": "Good. Variety is the spice of the patio. Also, cider. Cider is also the spice."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your projector's color grading changes when the crowd gets loud. It goes a little... purple."
+    },
+    {
+     "who": "d",
+     "text": "That's, uh, a feature."
+    },
+    {
+     "who": "o",
+     "text": "Honestly? Best picture on North Street. I'm not even mad."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I made a ranking of every film we've watched so far. Color coded."
+    },
+    {
+     "who": "d",
+     "text": "Where's tonight going to land?"
+    },
+    {
+     "who": "o",
+     "text": "Depends entirely on the popcorn-to-runtime ratio."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Practical effects, David. That's what's missing from movies today. Real goo."
+    },
+    {
+     "who": "d",
+     "text": "I've got cider. It's kind of gooey."
+    },
+    {
+     "who": "o",
+     "text": "Close enough. I'll grade on a curve."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Someone asked me if these movie nights are a cult. I said no. Then I thought about it."
+    },
+    {
+     "who": "d",
+     "text": "And?"
+    },
+    {
+     "who": "o",
+     "text": "It's a club. With a fire pit. And a screen that might be alive. Totally different."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I appreciate a good slow burn. Build the dread. Let it simmer."
+    },
+    {
+     "who": "d",
+     "text": "Like the fire."
+    },
+    {
+     "who": "o",
+     "text": "Exactly like the fire. You get it. That's why I keep coming back."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Did you edit last night's ending? Because I remember it differently."
+    },
+    {
+     "who": "d",
+     "text": "I just hit play."
+    },
+    {
+     "who": "o",
+     "text": "Hm. Then the movie edited itself. I've seen worse director's cuts."
+    }
+   ]
+  ],
+  "james": [
+   [
+    {
+     "who": "o",
+     "text": "Hi David! Where's the snack table? Asking for me."
+    },
+    {
+     "who": "d",
+     "text": "Right by the fire. Go easy, it has to last two movies."
+    },
+    {
+     "who": "o",
+     "text": "I make no promises I can't keep."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Is that candy corn? Do you have more candy corn? Where do you keep the candy corn?"
+    },
+    {
+     "who": "d",
+     "text": "Is this a raid?"
+    },
+    {
+     "who": "o",
+     "text": "It's a friendly raid. I brought something to trade, see?"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Weird thing. I left a full plate by the screen last night and in the morning it was empty."
+    },
+    {
+     "who": "d",
+     "text": "Raccoons?"
+    },
+    {
+     "who": "o",
+     "text": "Raccoons don't leave the plate stacked neatly with a thank-you note in static."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I can fit eleven mini candy bars in my hoodie pocket. I tested it."
+    },
+    {
+     "who": "d",
+     "text": "Why do you know that?"
+    },
+    {
+     "who": "o",
+     "text": "Science. And snacks. Mostly snacks."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I did a bicycle kick in practice today! Almost."
+    },
+    {
+     "who": "d",
+     "text": "Almost?"
+    },
+    {
+     "who": "o",
+     "text": "I kicked. The ball moved. I fell. It counts."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Can we watch the one with the giant pumpkin again?"
+    },
+    {
+     "who": "d",
+     "text": "We'll see."
+    },
+    {
+     "who": "o",
+     "text": "'We'll see' means yes. My mom says that and it always means yes."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The popcorn tastes different tonight. Better. Kind of... fizzy?"
+    },
+    {
+     "who": "d",
+     "text": "Fizzy popcorn?"
+    },
+    {
+     "who": "o",
+     "text": "Like TV snow. It's great. Can I have the bowl?"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I want to be a horror movie director when I grow up. Or a goalie."
+    },
+    {
+     "who": "d",
+     "text": "Why not both?"
+    },
+    {
+     "who": "o",
+     "text": "A goalie who directs horror movies. David, you're a genius."
+    }
+   ]
+  ],
+  "asa": [
+   [
+    {
+     "who": "o",
+     "text": "Snack table's low. I'll handle it. Don't even worry about it."
+    },
+    {
+     "who": "d",
+     "text": "You don't have to do that."
+    },
+    {
+     "who": "o",
+     "text": "I like to stay busy. Sitting still during the jump scare is how they get you."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "You ever notice the killer always walks and somehow still catches up?"
+    },
+    {
+     "who": "d",
+     "text": "Movie physics."
+    },
+    {
+     "who": "o",
+     "text": "I run five miles a day because of that. Just in case."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I saw something in the woods behind North Park on my run. Big. Gray. Fuzzy, like a bad channel."
+    },
+    {
+     "who": "d",
+     "text": "Probably fog."
+    },
+    {
+     "who": "o",
+     "text": "Fog doesn't wave, David."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Got a new personal best today. Thirty-one minutes. Same as my bib number."
+    },
+    {
+     "who": "d",
+     "text": "Lucky number."
+    },
+    {
+     "who": "o",
+     "text": "Everything's lucky when you're fast."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I could outrun every monster we've watched so far. I keep a list."
+    },
+    {
+     "who": "d",
+     "text": "Even the zombies?"
+    },
+    {
+     "who": "o",
+     "text": "Especially the zombies. Have you seen their form? Terrible."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I'll grab more firewood at the break. I'm faster than the intermission."
+    },
+    {
+     "who": "d",
+     "text": "You're a hero."
+    },
+    {
+     "who": "o",
+     "text": "I'm a runner. Same thing in October."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "On my run this morning every streetlight on North Street flickered as I passed. One after another."
+    },
+    {
+     "who": "d",
+     "text": "Power company."
+    },
+    {
+     "who": "o",
+     "text": "At six in the morning? In order? I just ran faster."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Coach says I need to rest more. I said I'd rest at movie night."
+    },
+    {
+     "who": "d",
+     "text": "You've refilled the snacks three times."
+    },
+    {
+     "who": "o",
+     "text": "That IS resting. For me."
+    }
+   ]
+  ],
+  "katie": [
+   [
+    {
+     "who": "o",
+     "text": "IS IT A COMEDY. Please tell me it's a comedy. I've been quoting them all week."
+    },
+    {
+     "who": "d",
+     "text": "Might be. Might not be."
+    },
+    {
+     "who": "o",
+     "text": "You're torturing me and I love it."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I made a shirt for your movie nights! It says 'PATIO OF DREAD' in glitter."
+    },
+    {
+     "who": "d",
+     "text": "That's... the actual name I'd use."
+    },
+    {
+     "who": "o",
+     "text": "I know! It just came to me. Like somebody whispered it."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Last night I laughed so hard the screen flickered. Is that normal?"
+    },
+    {
+     "who": "d",
+     "text": "Means it liked it."
+    },
+    {
+     "who": "o",
+     "text": "Aww. I like it too. Good screen. Best screen."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought a scorecard so we can rate the jokes. Out of ten. In glitter pen."
+    },
+    {
+     "who": "d",
+     "text": "Of course you did."
+    },
+    {
+     "who": "o",
+     "text": "Tonight's opener already has a nine. I'm generous."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Can we do a double comedy night sometime? Just once? Please?"
+    },
+    {
+     "who": "d",
+     "text": "The Static... uh, the crowd likes variety."
+    },
+    {
+     "who": "o",
+     "text": "The what? Never mind, I heard 'yes.'"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "My glasses fogged up from laughing last night. Is that a thing?"
+    },
+    {
+     "who": "d",
+     "text": "Must be a good laugh."
+    },
+    {
+     "who": "o",
+     "text": "The best. I'm going to laugh twice as hard tonight to compete."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I taught my coworkers the line from Tuesday's movie. Now the whole office says it."
+    },
+    {
+     "who": "d",
+     "text": "Which line?"
+    },
+    {
+     "who": "o",
+     "text": "I can't say it out loud yet. It's too good. Wait for the scene."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Do you think the screen has a favorite movie?"
+    },
+    {
+     "who": "d",
+     "text": "Probably whichever one we're watching."
+    },
+    {
+     "who": "o",
+     "text": "Aww. Same. We have so much in common."
+    }
+   ]
+  ],
+  "jackson": [
+   [
+    {
+     "who": "o",
+     "text": "Is tonight scary? On a scale of one to 'I sleep with the light on,' where are we?"
+    },
+    {
+     "who": "d",
+     "text": "Maybe a four."
+    },
+    {
+     "who": "o",
+     "text": "Okay. Okay. I can do a four. I brought a blanket to hide behind, just in case."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Could we maybe have fewer tombstones? They feel like they're... looking at me."
+    },
+    {
+     "who": "d",
+     "text": "They're plywood."
+    },
+    {
+     "who": "o",
+     "text": "That's what plywood WANTS you to think."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I screamed so loud last night the whole patio screamed with me. Then the screen screamed."
+    },
+    {
+     "who": "d",
+     "text": "The screen screamed?"
+    },
+    {
+     "who": "o",
+     "text": "You didn't hear it? Cool. Cool cool cool. I'm going to sit right by the fire."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I'm sitting near the fire tonight. Fire means light. Light means safe."
+    },
+    {
+     "who": "d",
+     "text": "Good plan."
+    },
+    {
+     "who": "o",
+     "text": "I've had a lot of time to plan. Mostly at night. With the lights on."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought my bat. Not for anything. Just... it's nice to hold."
+    },
+    {
+     "who": "d",
+     "text": "It's a movie night, Jackson."
+    },
+    {
+     "who": "o",
+     "text": "That's what they say right before the movie becomes real."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Can you warn me before the jump scare?"
+    },
+    {
+     "who": "d",
+     "text": "Then it wouldn't be a jump scare."
+    },
+    {
+     "who": "o",
+     "text": "It would be a jump... notice. I'd love a jump notice."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I watched the whole movie last night without hiding once."
+    },
+    {
+     "who": "d",
+     "text": "Proud of you."
+    },
+    {
+     "who": "o",
+     "text": "I mean, I closed my eyes a lot. But I didn't HIDE. Big difference."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The scarecrow by your fence turned its head. I saw it."
+    },
+    {
+     "who": "d",
+     "text": "That's just the wind."
+    },
+    {
+     "who": "o",
+     "text": "Then why didn't the wind turn it back?"
+    }
+   ]
+  ],
+  "ellen": [
+   [
+    {
+     "who": "o",
+     "text": "That fire's looking a little sad. Mind if I help it out?"
+    },
+    {
+     "who": "d",
+     "text": "Just wood, please."
+    },
+    {
+     "who": "o",
+     "text": "Mostly wood. Wood-adjacent. It'll be fine."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I tossed a pinecone in last night and it burned green. Isn't that great?"
+    },
+    {
+     "who": "d",
+     "text": "Is that safe?"
+    },
+    {
+     "who": "o",
+     "text": "Define safe. It was beautiful."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The fire talks to me sometimes. Little pops. Morse code, maybe."
+    },
+    {
+     "who": "d",
+     "text": "What's it say?"
+    },
+    {
+     "who": "o",
+     "text": "Mostly 'more.' The screen says the same thing, you know. You just have to listen."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought marshmallows! Forty of them. For sharing. Probably."
+    },
+    {
+     "who": "d",
+     "text": "Probably?"
+    },
+    {
+     "who": "o",
+     "text": "Some of them are for the fire. It deserves a treat too."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Have you tried roasting a marshmallow until it's fully on fire? It's the best part."
+    },
+    {
+     "who": "d",
+     "text": "Isn't that just burning it?"
+    },
+    {
+     "who": "o",
+     "text": "Burning, roasting. It's all a journey."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your fire pit is the nicest one on North Street. I've checked them all."
+    },
+    {
+     "who": "d",
+     "text": "You checked them all?"
+    },
+    {
+     "who": "o",
+     "text": "For research. Fire research. Very legitimate."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Can I tend the fire tonight? I'll be careful. Medium careful."
+    },
+    {
+     "who": "d",
+     "text": "Low flames, please."
+    },
+    {
+     "who": "o",
+     "text": "Low-ish. Lowish flames. You've got it."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The sparks floated toward the screen last night. Like they were going home."
+    },
+    {
+     "who": "d",
+     "text": "Wind."
+    },
+    {
+     "who": "o",
+     "text": "There wasn't any wind, David. I'd know. I watch the fire very closely."
+    }
+   ]
+  ],
+  "jill": [
+   [
+    {
+     "who": "o",
+     "text": "I've seen every slasher ever made. Twice. Test me."
+    },
+    {
+     "who": "d",
+     "text": "Who's the killer in the one with the lake?"
+    },
+    {
+     "who": "o",
+     "text": "Trick question, there are nine with a lake. I love it here."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your jump scares hit different. The whole patio goes up at once. It's like a choir."
+    },
+    {
+     "who": "d",
+     "text": "Thanks, I think?"
+    },
+    {
+     "who": "o",
+     "text": "Feels like feeding something. In a good way!"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Real question. If your patio were a horror movie, who dies first?"
+    },
+    {
+     "who": "d",
+     "text": "Not me, I'm the host."
+    },
+    {
+     "who": "o",
+     "text": "Oh, David. The host never dies first. The host is the one who knows."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Final girl rules. One: never split up. Two: never say 'I'll be right back.'"
+    },
+    {
+     "who": "d",
+     "text": "What's three?"
+    },
+    {
+     "who": "o",
+     "text": "Three: always sit near the host. You're a survivor type."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I counted the jump scares last night. Fourteen. The record's sixteen."
+    },
+    {
+     "who": "d",
+     "text": "Whose record?"
+    },
+    {
+     "who": "o",
+     "text": "Mine. I keep track. Every movie, every year."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The masked guy in tonight's movie? I already know he's the dad. I can just tell."
+    },
+    {
+     "who": "d",
+     "text": "No spoilers!"
+    },
+    {
+     "who": "o",
+     "text": "I'm not spoiling. I'm predicting. It's a skill."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "You should put up a sign: 'Patio of Dread. Survivors welcome.'"
+    },
+    {
+     "who": "d",
+     "text": "Not 'everyone welcome'?"
+    },
+    {
+     "who": "o",
+     "text": "Let's be realistic about horror movies, David."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Something's different about your patio this week. It feels... hungrier."
+    },
+    {
+     "who": "d",
+     "text": "Hungrier?"
+    },
+    {
+     "who": "o",
+     "text": "Like the crowd's the main course. I'm into it. Pass the popcorn."
+    }
+   ]
+  ],
+  "phillip": [
+   [
+    {
+     "who": "o",
+     "text": "Quick question, and I'll ask again during the movie: who's that guy?"
+    },
+    {
+     "who": "d",
+     "text": "Which guy?"
+    },
+    {
+     "who": "o",
+     "text": "Exactly. That's what I'll be asking."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought a bit tonight. A whole bit. You're going to love the bit."
+    },
+    {
+     "who": "d",
+     "text": "Save it for the intermission?"
+    },
+    {
+     "who": "o",
+     "text": "The bit waits for no one, David."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Last night during the quiet part I made a joke, and the screen went 'heh.' Out loud."
+    },
+    {
+     "who": "d",
+     "text": "Speaker static."
+    },
+    {
+     "who": "o",
+     "text": "Speaker static with comic timing. I've got competition."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Okay, new bit. What do you call a ghost who watches movies?"
+    },
+    {
+     "who": "d",
+     "text": "What?"
+    },
+    {
+     "who": "o",
+     "text": "A bootleg. ...I'll workshop it."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I'm going to heckle the villain tonight. Respectfully."
+    },
+    {
+     "who": "d",
+     "text": "How do you respectfully heckle?"
+    },
+    {
+     "who": "o",
+     "text": "Constructive notes. Loudly. During the quiet parts."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "My popcorn trick: toss it in the air, catch it in my mouth. Zero misses this week."
+    },
+    {
+     "who": "d",
+     "text": "Impressive."
+    },
+    {
+     "who": "o",
+     "text": "Well. Zero misses I've admitted to. Watch your step by my chair."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought a whoopee cushion for the scary part. Is that allowed?"
+    },
+    {
+     "who": "d",
+     "text": "Who's sitting on it?"
+    },
+    {
+     "who": "o",
+     "text": "Nobody knows. That's the scary part."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I told a joke to your screen before everyone got here and it changed channels on me."
+    },
+    {
+     "who": "d",
+     "text": "It doesn't have channels."
+    },
+    {
+     "who": "o",
+     "text": "Then it's a tough room. I respect that."
+    }
+   ]
+  ],
+  "peter": [
+   [
+    {
+     "who": "o",
+     "text": "Is that a parody of a classic? You know the original had better lighting."
+    },
+    {
+     "who": "d",
+     "text": "This one has a fire pit."
+    },
+    {
+     "who": "o",
+     "text": "Fair. Practical lighting. I'll allow it."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I'll stay for the whole double feature, but I reserve the right to sigh."
+    },
+    {
+     "who": "d",
+     "text": "Sigh away."
+    },
+    {
+     "who": "o",
+     "text": "Thank you. A good sigh is a form of criticism."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your film library has titles I've never heard of. And I've heard of everything."
+    },
+    {
+     "who": "d",
+     "text": "Found them around town."
+    },
+    {
+     "who": "o",
+     "text": "Around town. Hm. Some of these were never released, David. Where did they come from?"
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought my own folding chair. Not because yours are bad. Because mine has lumbar support."
+    },
+    {
+     "who": "d",
+     "text": "Fair enough."
+    },
+    {
+     "who": "o",
+     "text": "Comfort is the foundation of good criticism."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "The pacing in last night's second feature was criminal. Criminal, David."
+    },
+    {
+     "who": "d",
+     "text": "You laughed the whole time."
+    },
+    {
+     "who": "o",
+     "text": "Criticism and enjoyment are not mutually exclusive."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Black-and-white films. Have you considered a black-and-white night?"
+    },
+    {
+     "who": "d",
+     "text": "The screen kind of does that on its own sometimes."
+    },
+    {
+     "who": "o",
+     "text": "Wait, really? Huh. The screen has taste."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "My shirt? Green check. It's my lucky movie shirt. I have four of them."
+    },
+    {
+     "who": "d",
+     "text": "All the same?"
+    },
+    {
+     "who": "o",
+     "text": "Consistency, David. Every great director has a uniform."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I wrote a review of your patio. Three and a half stars."
+    },
+    {
+     "who": "d",
+     "text": "Only three and a half?"
+    },
+    {
+     "who": "o",
+     "text": "The fog machine is excellent. The snack table needs a sommelier."
+    }
+   ]
+  ]
+ },
+ "bosses": {
+  "black_matt": {
+   "name": "Black Matt",
+   "lines": [
+    {
+     "who": "n",
+     "text": "Calvin flops onto the grass, belly up, and refuses to do anything else."
+    },
+    {
+     "who": "o",
+     "text": "Calvin. Calvin. Buddy. We talked about this. We are a team."
+    },
+    {
+     "who": "d",
+     "text": "He's welcome on the patio, you know. We have snacks."
+    },
+    {
+     "who": "o",
+     "text": "...He's been staring at your house all month. I figured it was squirrels."
+    },
+    {
+     "who": "o",
+     "text": "It's the screen, isn't it. He can hear it humming."
+    },
+    {
+     "who": "d",
+     "text": "You hear it too?"
+    },
+    {
+     "who": "o",
+     "text": "I don't hear anything. I'm wearing a hood. Take the dog. He likes the crunchy treats."
+    },
+    {
+     "who": "n",
+     "text": "Calvin trots after David, tail going like a metronome."
+    }
+   ]
+  },
+  "gourd_king": {
+   "name": "The Gourd King",
+   "lines": [
+    {
+     "who": "n",
+     "text": "The last scarecrow slumps. Its pumpkin crown rolls off into the corn."
+    },
+    {
+     "who": "o",
+     "text": "Thou hast bested the Gourd King. Few mortals find the smoking straw."
+    },
+    {
+     "who": "d",
+     "text": "You were the only one on fire."
+    },
+    {
+     "who": "o",
+     "text": "A king must smolder. Hear me, patio-keeper. The voice in thy screen came to me once, too. One harvest moon."
+    },
+    {
+     "who": "o",
+     "text": "I fed it hayrides. Pie contests. A corn maze with no exit."
+    },
+    {
+     "who": "d",
+     "text": "What happened?"
+    },
+    {
+     "who": "o",
+     "text": "I became a pumpkin. Think on it."
+    },
+    {
+     "who": "n",
+     "text": "The patch goes quiet except for the crows, who seem to be laughing."
+    }
+   ]
+  },
+  "be_kind_rewind": {
+   "name": "Be Kind, Rewind",
+   "lines": [
+    {
+     "who": "n",
+     "text": "The VCR on stilts sparks, clunks, and spits out a tape with a sad little whir."
+    },
+    {
+     "who": "o",
+     "text": "PLEASE. BE KIND. REWIND."
+    },
+    {
+     "who": "d",
+     "text": "I... will? Is that what this was about?"
+    },
+    {
+     "who": "o",
+     "text": "1997. A TAPE CAME BACK UNREWOUND. I HAVE NOT FORGOTTEN. I WILL NEVER FORGET."
+    },
+    {
+     "who": "o",
+     "text": "THE THING ON YOUR SCREEN LIVES IN THE TRACKING LINES. IT LIKES YOU. THAT IS NOT A COMPLIMENT."
+    },
+    {
+     "who": "n",
+     "text": "Its tray slides shut. Up and down the old main street, the marquee bulbs blink out one by one, pointing toward North Street."
+    }
+   ]
+  },
+  "groundskeeper": {
+   "name": "The Groundskeeper",
+   "lines": [
+    {
+     "who": "n",
+     "text": "The Groundskeeper leans on his shovel, squinting into the flashlight."
+    },
+    {
+     "who": "o",
+     "text": "Put that down, son. You've made your point."
+    },
+    {
+     "who": "o",
+     "text": "Forty years I've kept these woods. Kept things buried that ought to stay buried."
+    },
+    {
+     "who": "d",
+     "text": "Like the hands?"
+    },
+    {
+     "who": "o",
+     "text": "Like whatever's on your screen. It's been here before. Every few Octobers somebody starts throwing it parties."
+    },
+    {
+     "who": "d",
+     "text": "What happened to them?"
+    },
+    {
+     "who": "o",
+     "text": "Depends how good the parties were. Go on home. Halloween's in four days."
+    }
+   ]
+  }
+ },
+ "endings": {
+  "rising": [
+   {
+    "who": "o",
+    "text": "...yes. YES. the laughter. the screams. the popcorn."
+   },
+   {
+    "who": "o",
+    "text": "you did it, david. i am so... full."
+   },
+   {
+    "who": "d",
+    "text": "So what happens now?"
+   },
+   {
+    "who": "o",
+    "text": "now? now i go meet the rest of the street."
+   },
+   {
+    "who": "n",
+    "text": "Every television on North Street flickers on at once."
+   }
+  ],
+  "stirring": [
+   {
+    "who": "o",
+    "text": "...almost. so close i can taste the butter."
+   },
+   {
+    "who": "o",
+    "text": "i will sleep now. i will dream of your patio."
+   },
+   {
+    "who": "d",
+    "text": "See you next October?"
+   },
+   {
+    "who": "o",
+    "text": "count on it."
+   }
+  ],
+  "lights_out": [
+   {
+    "who": "o",
+    "text": "...not enough."
+   },
+   {
+    "who": "d",
+    "text": "Wait, wait. I've got one more movie. It's a good one."
+   },
+   {
+    "who": "o",
+    "text": "the credits have rolled, david."
+   },
+   {
+    "who": "n",
+    "text": "The screen goes dark. Then the porch light. Then the streetlights, one by one, all the way down North Street."
+   }
+  ]
+ }
+}

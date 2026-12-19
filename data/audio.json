@@ -1,0 +1,30 @@
+{
+ "_note": "Which music and ambience each phase plays. Tracks live in assets/audio/music (Chris's Suno picks), loops in assets/audio/loops. A phase whose track is missing or empty keeps the current music. Ending tracks play once; everything else loops. db is the music level for that phase.",
+ "phases": {
+  "title": {"music": "title", "db": -8, "ambience": "amb_patio"},
+  "intro": {"music": "movie_night", "db": -16, "ambience": "amb_patio"},
+  "expedition": {"music": "outing", "db": -6},
+  "boss": {"music": "outing", "db": -7},
+  "build": {"music": "dusk", "db": -10, "ambience": "amb_patio"},
+  "night": {"music": "movie_night", "db": -7, "ambience": "amb_patio"},
+  "tally": {"music": "movie_night", "db": -14, "ambience": "amb_patio"},
+  "ending": {"music": "", "db": -6, "ambience": ""}
+ },
+ "zone_ambience": {
+  "cul_de_sac": "amb_culdesac",
+  "pumpkin_patch": "amb_pumpkin_patch",
+  "old_town": "amb_old_town",
+  "hollow_woods": "amb_hollow_woods"
+ },
+ "boss_music": {
+  "black_matt": "boss_black_matt",
+  "gourd_king": "boss_gourd_king",
+  "be_kind_rewind": "boss_be_kind_rewind",
+  "groundskeeper": "boss_groundskeeper"
+ },
+ "ending_music": {
+  "rising": "ending_rising",
+  "stirring": "ending_stirring",
+  "lights_out": "ending_lights_out"
+ }
+}

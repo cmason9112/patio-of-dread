@@ -13,14 +13,27 @@ var resources: Dictionary = {}
 var library: Array = []
 var roster: Array = []              # guest ids at the patio
 var loyalty: Dictionary = {}        # guest id -> hearts left
+var affinity: Dictionary = {}       # guest id -> pre-show chats so far
+const MAX_LOYALTY := 5
+const GENRE_GIFTS := {
+	"Family": {"pumpkins": 2}, "Slasher": {"wood": 2}, "Comedy": {"candy": 3},
+	"Classic": {"fabric": 2}, "Creature": {"parts": 2}, "Supernatural": {"ecto": 1},
+}
 var patio: Dictionary = {}          # Vector2i -> buildable id
+var levels: Dictionary = {}         # Vector2i -> upgrade level (1 if missing, up to MAX_LEVEL)
+const MAX_LEVEL := 3
+## Each level adds this much to a piece's stats (level 2 = +50%, level 3 = +100%).
+const LEVEL_STEP := 0.5
 var entity_power := 0.0
 var favors_taken: Array = []
+var last_chat := {}   # guest id -> index of the last chat they had
 var tonight: Array = []             # film ids picked for tonight
 var last_genre := ""
 var last_night: Dictionary = {}     # summary of the last screening
 var last_outing: Dictionary = {}    # summary of the last expedition
-var ending := ""                    # "", "survived", "lights_out"
+var ending := ""                    # "", "rising", "stirring", "lights_out"
+var pets: Array = []                # adopted patio pets (Calvin, after the Black Matt fight)
+var bosses_beaten: Array = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -40,18 +53,32 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	library = Data.starting_library.duplicate()
 	roster = []
 	loyalty = {}
-	for gid in Data.season.start_guests:
+	affinity = {}
+	# the first guests are a random pair each run (a "pair" guest brings their partner)
+	var pool: Array = Data.guest_order.duplicate()
+	while roster.size() < Data.season.start_guests.size() and not pool.is_empty():
+		var gid: String = pool[rng.randi_range(0, pool.size() - 1)]
+		pool.erase(gid)
+		var g: Dictionary = Data.guests[gid]
+		if g.quirk == "pair" and roster.size() + 2 > Data.season.start_guests.size():
+			continue
 		add_guest(gid)
+		if g.quirk == "pair":
+			add_guest(g.pair)
 	patio = {}
+	levels = {}
 	for p in Data.season.start_patio:
 		patio[Vector2i(p.cell[0], p.cell[1])] = p.id
 	entity_power = 0.0
 	favors_taken = []
+	last_chat = {}
 	tonight = []
 	last_genre = ""
 	last_night = {}
 	last_outing = {}
 	ending = ""
+	pets = []
+	bosses_beaten = []
 
 
 func goto(phase: String) -> void:
@@ -78,6 +105,19 @@ func mod(key: String) -> float:
 	return total
 
 
+## How many favors taken carry this modifier (stacked favors count each time).
+func count_mod(key: String) -> int:
+	var n := 0
+	for fid in favors_taken:
+		if Data.favors[fid].mod.has(key):
+			n += 1
+	return n
+
+
+func favor_count(fid: String) -> int:
+	return favors_taken.count(fid)
+
+
 func take_favor(fid: String) -> void:
 	favors_taken.append(fid)
 	var f: Dictionary = Data.favors[fid]
@@ -89,6 +129,15 @@ func take_favor(fid: String) -> void:
 func favor_offer(count: int = 3) -> Array:
 	var pool: Array = Data.favor_order.duplicate()
 	var out: Array = []
+	# favors already held come back more often, so they can be stacked
+	var held: Array = []
+	for fid in favors_taken:
+		if not held.has(fid) and not Data.favors[fid].has("grant"):
+			held.append(fid)
+	if not held.is_empty() and rng.randf() < 0.6:
+		var pick: String = held[rng.randi_range(0, held.size() - 1)]
+		out.append(pick)
+		pool.erase(pick)
 	while out.size() < count and pool.size() > 0:
 		var i := rng.randi_range(0, pool.size() - 1)
 		out.append(pool[i])
@@ -112,6 +161,28 @@ func guest_candidates() -> Array:
 		if not roster.has(gid):
 			out.append(gid)
 	return out
+
+
+## A pre-show chat: +1 loyalty heart (up to MAX_LOYALTY), +1 affinity, and a
+## gift from the guest's favorite genre. Every third chat they also bring a
+## film of that genre you don't own yet. Returns {"gift": {...}, "film": id}.
+func chat_with(gid: String) -> Dictionary:
+	loyalty[gid] = mini(MAX_LOYALTY, int(loyalty.get(gid, 3)) + 1)
+	affinity[gid] = int(affinity.get(gid, 0)) + 1
+	var genre: String = Data.guests[gid].genre
+	var gift: Dictionary = GENRE_GIFTS.get(genre, {"candy": 2}).duplicate()
+	if int(affinity[gid]) >= 6:
+		for k in gift:
+			gift[k] = int(gift[k]) + 1    # old friends bring more
+	gain(gift)
+	var film := ""
+	if int(affinity[gid]) % 3 == 0:
+		for f in Data.film_list:
+			if f.genre == genre and not library.has(f.id):
+				film = f.id
+				library.append(film)
+				break
+	return {"gift": gift, "film": film}
 
 
 func hurt_loyalty(gid: String) -> void:
@@ -164,8 +235,16 @@ func in_grid(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.y >= 0 and cell.x < int(Data.grid.cols) and cell.y < int(Data.grid.rows)
 
 
+func unlocked(bid: String) -> bool:
+	return day >= int(Data.buildables[bid].get("unlock_day", 1))
+
+
+func unlocked_pieces() -> Array:
+	return Data.buildable_order.filter(func(bid): return unlocked(bid))
+
+
 func can_place(cell: Vector2i, bid: String) -> bool:
-	return in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
+	return unlocked(bid) and in_grid(cell) and cell != fire_cell() and not patio.has(cell) and can_afford(cost_of(bid))
 
 
 func place(cell: Vector2i, bid: String) -> bool:
@@ -183,13 +262,51 @@ func remove(cell: Vector2i) -> bool:
 	for k in c:
 		resources[k] = int(resources.get(k, 0)) + int(floor(float(c[k]) * float(Data.refund)))
 	patio.erase(cell)
+	levels.erase(cell)
+	return true
+
+
+func level_of(cell: Vector2i) -> int:
+	return int(levels.get(cell, 1))
+
+
+## The stat multiplier for a piece at its level.
+func level_factor(cell: Vector2i) -> float:
+	return 1.0 + LEVEL_STEP * (level_of(cell) - 1)
+
+
+## Cost to take a placed piece to its next level: its build cost times the
+## new level minus one (so level 2 costs one more build, level 3 two), plus
+## one ecto for the top level. Empty when it can't go higher.
+func upgrade_cost(cell: Vector2i) -> Dictionary:
+	if not patio.has(cell) or level_of(cell) >= MAX_LEVEL:
+		return {}
+	var base := cost_of(patio[cell])
+	var lvl := level_of(cell)
+	var c := {}
+	for k in base:
+		c[k] = int(base[k]) * lvl
+	if lvl + 1 == MAX_LEVEL:
+		c["ecto"] = int(c.get("ecto", 0)) + 1
+	return c
+
+
+func upgrade(cell: Vector2i) -> bool:
+	var c := upgrade_cost(cell)
+	if c.is_empty() or not spend(c):
+		return false
+	levels[cell] = level_of(cell) + 1
 	return true
 
 
 func _stat(key: String) -> float:
 	var total := 0.0
 	for cell in patio:
-		total += float(Data.buildables[patio[cell]].get(key, 0))
+		var v := float(Data.buildables[patio[cell]].get(key, 0))
+		# upgrades raise what a piece gives, not the power it draws or the seats it has
+		if key not in ["power", "seats"]:
+			v *= level_factor(cell)
+		total += v
 	return total
 
 
@@ -279,6 +396,12 @@ func mood_rate(gid: String, film: Dictionary, ctx: Dictionary) -> float:
 		r -= 2.0 if g.need == "snacks" else 1.2
 	if ctx.get("thirsty", false):
 		r -= 2.0 if g.need == "drinks" else 1.2
+	var fuel := float(ctx.get("fire", 60.0))
+	if fuel >= 35.0 and fuel <= 90.0:
+		r += 0.6    # a cozy fire
+	elif fuel > 92.0:
+		r -= 1.0    # too hot to sit near
+	r += 0.25 * int(ctx.get("candles", 0))
 	if ctx.get("karen", false):
 		r -= 1.5
 	if ctx.get("glitch", false):
@@ -348,9 +471,13 @@ func save_run() -> void:
 	var p := {}
 	for cell in patio:
 		p["%d,%d" % [cell.x, cell.y]] = patio[cell]
-	var d := {"day": day, "difficulty": difficulty, "resources": resources, "library": library,
-		"roster": roster, "loyalty": loyalty, "patio": p, "entity_power": entity_power,
-		"favors": favors_taken, "last_genre": last_genre, "ending": ending}
+	var lv := {}
+	for cell in levels:
+		lv["%d,%d" % [cell.x, cell.y]] = levels[cell]
+	var d := {"levels": lv, "day": day, "difficulty": difficulty, "resources": resources, "library": library,
+		"roster": roster, "loyalty": loyalty, "affinity": affinity, "patio": p, "entity_power": entity_power,
+		"favors": favors_taken, "last_genre": last_genre, "ending": ending,
+		"pets": pets, "bosses_beaten": bosses_beaten}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
@@ -374,15 +501,59 @@ func load_run() -> bool:
 	library = d.library
 	roster = d.roster
 	loyalty = d.loyalty
+	affinity = d.get("affinity", {})
 	patio = {}
 	for key in d.patio:
 		var parts: PackedStringArray = key.split(",")
 		patio[Vector2i(int(parts[0]), int(parts[1]))] = d.patio[key]
+	levels = {}
+	var lv: Dictionary = d.get("levels", {})
+	for key in lv:
+		var parts: PackedStringArray = key.split(",")
+		levels[Vector2i(int(parts[0]), int(parts[1]))] = int(lv[key])
 	entity_power = float(d.entity_power)
 	favors_taken = d.favors
 	last_genre = d.last_genre
 	ending = d.ending
+	pets = d.get("pets", [])
+	bosses_beaten = d.get("bosses_beaten", [])
 	return true
+
+
+## Zones David can walk to today, oldest first.
+func zones_open() -> Array:
+	var out: Array = []
+	for z in Data.season.zones:
+		if int(z.get("opens_day", 1)) <= day:
+			out.append(z)
+	return out
+
+
+func zone_by_id(zid: String) -> Dictionary:
+	for z in Data.season.zones:
+		if z.id == zid:
+			return z
+	return Data.season.zones[0]
+
+
+## Day 31's verdict: "rising", "stirring" or "lights_out".
+func final_verdict() -> String:
+	var goal := float(Data.season.final_goal) * float(Data.season.difficulty.get(difficulty, 1.0))
+	if entity_power >= goal:
+		return "rising"
+	if entity_power >= goal * float(Data.season.stirring_fraction):
+		return "stirring"
+	return "lights_out"
+
+
+func is_final_night() -> bool:
+	return day >= int(Data.season.days)
+
+
+## The boss waiting on today's outing, if any (and not beaten yet).
+func boss_today() -> String:
+	var b: String = Data.day_info(day).get("boss", "")
+	return "" if b == "" or bosses_beaten.has(b) else b
 
 
 # ---------------------------------------------------------------- input
@@ -394,11 +565,13 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"attack": [KEY_SPACE, KEY_J], "dodge": [KEY_SHIFT, KEY_K],
-		"interact": [KEY_E, KEY_L], "confirm": [KEY_ENTER], "cancel": [KEY_ESCAPE, KEY_Q],
+		"interact": [KEY_E, KEY_L], "confirm": [KEY_ENTER], "cancel": [KEY_Q, KEY_BACKSPACE],
+		"pause": [KEY_ESCAPE, KEY_P], "prev_piece": [KEY_Z], "next_piece": [KEY_X], "next_film": [KEY_F],
 	}
 	var pads := {
 		"attack": [JOY_BUTTON_X], "dodge": [JOY_BUTTON_B], "interact": [JOY_BUTTON_A],
-		"confirm": [JOY_BUTTON_START], "cancel": [JOY_BUTTON_Y],
+		"confirm": [JOY_BUTTON_START], "cancel": [JOY_BUTTON_Y], "pause": [JOY_BUTTON_BACK],
+		"prev_piece": [JOY_BUTTON_LEFT_SHOULDER], "next_piece": [JOY_BUTTON_RIGHT_SHOULDER],
 		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
 		"move_up": [JOY_BUTTON_DPAD_UP], "move_down": [JOY_BUTTON_DPAD_DOWN],
 	}
@@ -414,15 +587,28 @@ func _setup_input() -> void:
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
 	for action in pads:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.3)
 		for b in pads[action]:
 			var e := InputEventJoypadButton.new()
+			e.device = -1   # any controller, whichever slot the OS gives it
 			e.button_index = b
 			InputMap.action_add_event(action, e)
+	axes["next_film"] = [JOY_AXIS_TRIGGER_RIGHT, 1.0]
 	for action in axes:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.5)
 		var e := InputEventJoypadMotion.new()
+		e.device = -1
 		e.axis = axes[action][0]
 		e.axis_value = axes[action][1]
 		InputMap.action_add_event(action, e)
+	# menus: A presses the focused button, B backs out (Godot's defaults have no pad button for these)
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var e := InputEventJoypadButton.new()
+		e.device = -1
+		e.button_index = pair[1]
+		InputMap.action_add_event(pair[0], e)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", click)

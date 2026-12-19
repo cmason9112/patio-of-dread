@@ -1,8 +1,7 @@
 {
  "id": "october",
  "name": "October",
- "days": 7,
- "prototype_note": "Prototype covers week one of October.",
+ "days": 31,
  "start_resources": {
   "wood": 6,
   "pumpkins": 2,
@@ -67,17 +66,147 @@
   {
    "day": 6,
    "type": "regular",
-   "films": 1
+   "films": 1,
+   "boss": "black_matt"
   },
   {
    "day": 7,
    "type": "double_feature",
    "films": 2,
    "toll": true
+  },
+  {
+   "day": 8,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 9,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 10,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 11,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 12,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 13,
+   "type": "regular",
+   "films": 1,
+   "boss": "gourd_king"
+  },
+  {
+   "day": 14,
+   "type": "double_feature",
+   "films": 2,
+   "toll": true
+  },
+  {
+   "day": 15,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 16,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 17,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 18,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 19,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 20,
+   "type": "regular",
+   "films": 1,
+   "boss": "be_kind_rewind"
+  },
+  {
+   "day": 21,
+   "type": "double_feature",
+   "films": 2,
+   "toll": true
+  },
+  {
+   "day": 22,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 23,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 24,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 25,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 26,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 27,
+   "type": "regular",
+   "films": 1,
+   "boss": "groundskeeper"
+  },
+  {
+   "day": 28,
+   "type": "double_feature",
+   "films": 2,
+   "toll": true
+  },
+  {
+   "day": 29,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 30,
+   "type": "regular",
+   "films": 1
+  },
+  {
+   "day": 31,
+   "type": "marathon",
+   "films": 5
   }
  ],
  "toll_targets": {
-  "7": 1400
+  "7": 6200,
+  "14": 19000,
+  "21": 33000,
+  "28": 50000
  },
  "difficulty": {
   "Chill": 0.7,
@@ -86,11 +215,12 @@
   "Slasher": 1.6
  },
  "film_seconds": 75,
- "daylight_seconds": 70,
+ "daylight_seconds": 150,
  "zones": [
   {
    "id": "cul_de_sac",
    "name": "The Cul-de-sac",
+   "opens_day": 1,
    "color": "#4f7a3a",
    "loot": {
     "wood": 4,
@@ -102,7 +232,134 @@
    "pests": [
     "feral_inflatable",
     "lawn_flamingo"
-   ]
+   ],
+   "bg": "culdesac",
+   "landmarks": [
+    "trash_cans",
+    "parked_car",
+    "leaf_pile",
+    "pumpkin_display",
+    "patio/hay_bale",
+    "patio/scarecrow",
+    "lamp_post",
+    "mum_barrel",
+    "watering_can",
+    "birdhouse",
+    "plant_stand",
+    "bench"
+   ],
+   "weather": {
+    "clear": 3,
+    "windy": 2,
+    "drizzle": 1,
+    "fog": 1
+   }
+  },
+  {
+   "id": "pumpkin_patch",
+   "name": "The Pumpkin Patch",
+   "opens_day": 8,
+   "color": "#b8862e",
+   "loot": {
+    "pumpkins": 5,
+    "wood": 3,
+    "candy": 2,
+    "fabric": 1
+   },
+   "pests": [
+    "crow",
+    "gourdling"
+   ],
+   "landmarks": [
+    "giant_pumpkin",
+    "wheelbarrow",
+    "patio/hay_bale",
+    "patio/scarecrow",
+    "pumpkin_display",
+    "stump",
+    "leaf_pile",
+    "apple_crate",
+    "apple_tub",
+    "corn_shock",
+    "barrel",
+    "crates"
+   ],
+   "weather": {
+    "clear": 2,
+    "windy": 3,
+    "drizzle": 1,
+    "fog": 1
+   }
+  },
+  {
+   "id": "old_town",
+   "name": "Old Town",
+   "opens_day": 15,
+   "color": "#8a3a5a",
+   "loot": {
+    "parts": 4,
+    "fabric": 4,
+    "candy": 2,
+    "ecto": 1
+   },
+   "pests": [
+    "vhs_bat",
+    "mannequin"
+   ],
+   "landmarks": [
+    "bench",
+    "lamp_post",
+    "news_box",
+    "trash_cans",
+    "parked_car",
+    "mailbox",
+    "pumpkin_display",
+    "mum_barrel",
+    "barrel",
+    "crates",
+    "signpost",
+    "bistro_set"
+   ],
+   "weather": {
+    "clear": 2,
+    "windy": 1,
+    "drizzle": 3,
+    "fog": 1
+   }
+  },
+  {
+   "id": "hollow_woods",
+   "name": "The Hollow Woods",
+   "opens_day": 22,
+   "color": "#2f6f6a",
+   "loot": {
+    "wood": 5,
+    "ecto": 2,
+    "candy": 2,
+    "parts": 1
+   },
+   "pests": [
+    "wisp",
+    "grabbing_hand"
+   ],
+   "landmarks": [
+    "dead_tree",
+    "stump",
+    "boulder",
+    "old_well",
+    "patio/tombstone",
+    "bosses/grave_mound",
+    "leaf_pile",
+    "signpost",
+    "birdhouse",
+    "crates"
+   ],
+   "weather": {
+    "clear": 1,
+    "windy": 1,
+    "drizzle": 1,
+    "fog": 4
+   }
   }
  ],
  "pests": {
@@ -119,11 +376,194 @@
    "speed": 115,
    "color": "#ff7fbf",
    "drop": "candy"
+  },
+  "crow": {
+   "name": "Cackling Crow",
+   "hp": 1,
+   "speed": 150,
+   "color": "#2a2026",
+   "drop": "candy"
+  },
+  "gourdling": {
+   "name": "Gourdling",
+   "hp": 3,
+   "speed": 80,
+   "color": "#f28a1e",
+   "drop": "pumpkins"
+  },
+  "vhs_bat": {
+   "name": "VHS Bat",
+   "hp": 1,
+   "speed": 160,
+   "color": "#3a3a44",
+   "drop": "parts"
+  },
+  "mannequin": {
+   "name": "Shop Mannequin",
+   "hp": 5,
+   "speed": 60,
+   "color": "#e8dcc8",
+   "drop": "fabric"
+  },
+  "wisp": {
+   "name": "Will-o-Wisp",
+   "hp": 1,
+   "speed": 140,
+   "color": "#7cf2a0",
+   "drop": "ecto"
+  },
+  "grabbing_hand": {
+   "name": "Grabbing Hand",
+   "hp": 3,
+   "speed": 55,
+   "color": "#6a7a5a",
+   "drop": "wood"
   }
  },
  "night_events": {
-  "karen": 0.012,
-  "dogs": 0.01,
-  "glitch_base": 0.004
- }
+  "_note": "Seconds. 'first' is when the event can first show up, 'gap' the wait after it clears, 'per_film' the expected number per film (0.4 means 40% of one-film nights), 'from_day' the first day it can happen.",
+  "karen": {
+   "first": [
+    30,
+    60
+   ],
+   "gap": [
+    60,
+    110
+   ],
+   "per_film": 0.4,
+   "from_day": 3
+  },
+  "dogs": {
+   "first": [
+    25,
+    55
+   ],
+   "gap": [
+    55,
+    100
+   ],
+   "per_film": 0.4,
+   "from_day": 2
+  },
+  "glitch": {
+   "first": [
+    20,
+    50
+   ],
+   "gap": [
+    45,
+    90
+   ],
+   "per_film": 0.6,
+   "from_day": 1
+  },
+  "crows": {
+   "first": [
+    25,
+    45
+   ],
+   "gap": [
+    45,
+    70
+   ],
+   "per_film": 0.35,
+   "from_day": 8
+  },
+  "tots": {
+   "first": [
+    15,
+    35
+   ],
+   "gap": [
+    50,
+    80
+   ],
+   "per_film": 0.35,
+   "from_day": 15
+  },
+  "surge": {
+   "first": [
+    20,
+    40
+   ],
+   "gap": [
+    45,
+    70
+   ],
+   "per_film": 0.35,
+   "from_day": 22
+  }
+ },
+ "bosses": {
+  "black_matt": {
+   "name": "Black Matt",
+   "zone": "cul_de_sac",
+   "hp": 8,
+   "pet": "calvin",
+   "reward": {
+    "parts": 3,
+    "candy": 3,
+    "ecto": 1
+   },
+   "intro": "Black Matt blocks the way home. He whistles for Calvin...",
+   "phase2": "Calvin bays! The yard decorations wake up.",
+   "phase3": "Matt pulls out tennis balls. Calvin goes wild!",
+   "win": "Black Matt gives up! Calvin trots over to you. He's coming home.",
+   "color": "#96b8ff",
+   "arena": "Black Matt's Driveway"
+  },
+  "gourd_king": {
+   "name": "The Gourd King",
+   "zone": "pumpkin_patch",
+   "hp": 10,
+   "reward": {
+    "pumpkins": 6,
+    "wood": 3,
+    "ecto": 1
+   },
+   "intro": "The corn rustles. The Gourd King rises among his scarecrows...",
+   "phase2": "The King summons more decoys!",
+   "phase3": "The King hurls flaming pumpkins!",
+   "win": "The Gourd King slumps into a pile of straw. The patch is yours.",
+   "color": "#ff9a3a",
+   "arena": "The Heart of the Maze"
+  },
+  "be_kind_rewind": {
+   "name": "Be Kind, Rewind",
+   "zone": "old_town",
+   "hp": 10,
+   "reward": {
+    "parts": 6,
+    "fabric": 3,
+    "ecto": 1
+   },
+   "intro": "In the back of the video store, a rewinder whirs to life...",
+   "phase2": "Tapes fly off the shelves!",
+   "phase3": "The rewind beam spins wildly!",
+   "win": "Click. The rewinder spits out a tape and goes quiet.",
+   "color": "#ff5a7a",
+   "arena": "The Rewind Video Lot"
+  },
+  "groundskeeper": {
+   "name": "The Groundskeeper",
+   "zone": "hollow_woods",
+   "hp": 12,
+   "reward": {
+    "ecto": 4,
+    "wood": 4,
+    "candy": 3
+   },
+   "intro": "A lantern bobs between the headstones. The Groundskeeper is digging...",
+   "phase2": "Hands claw up from every grave!",
+   "phase3": "His lantern flares. Keep your flashlight on him!",
+   "win": "The Groundskeeper tips his hat and sinks into an open grave.",
+   "color": "#a8e0a0",
+   "arena": "The Old Cemetery"
+  }
+ },
+ "final_goal": 66000,
+ "stirring_fraction": 0.6,
+ "marathon_film_seconds": 55,
+ "daylight_drop_per_week": 15
 }

@@ -143,6 +143,88 @@
    "ritual": 0.15,
    "dread": 1,
    "color": "#6b3fa0"
+  },
+  {
+   "id": "scarecrow",
+   "name": "Scarecrow",
+   "cat": "Decor",
+   "cost": {
+    "wood": 2,
+    "fabric": 1
+   },
+   "dread": 2,
+   "comfort": 1,
+   "unlock_day": 8,
+   "color": "#5f6d5c"
+  },
+  {
+   "id": "pumpkin_throne",
+   "name": "Pumpkin Throne",
+   "cat": "Seating",
+   "cost": {
+    "pumpkins": 3,
+    "fabric": 1
+   },
+   "seats": 1,
+   "comfort": 3,
+   "dread": 1,
+   "unlock_day": 8,
+   "color": "#c4621a"
+  },
+  {
+   "id": "popcorn_machine",
+   "name": "Popcorn Cart",
+   "cat": "Food and Drink",
+   "cost": {
+    "parts": 2,
+    "wood": 1
+   },
+   "stock": "snack",
+   "capacity": 10,
+   "power": 1,
+   "unlock_day": 15,
+   "color": "#c0392b"
+  },
+  {
+   "id": "neon_sign",
+   "name": "Neon Sign",
+   "cat": "Comfort",
+   "cost": {
+    "parts": 2
+   },
+   "comfort": 3,
+   "power": 1,
+   "unlock_day": 15,
+   "color": "#ff5aa0"
+  },
+  {
+   "id": "coffin_couch",
+   "name": "Coffin Couch",
+   "cat": "Seating",
+   "cost": {
+    "wood": 3,
+    "fabric": 2,
+    "ecto": 1
+   },
+   "seats": 2,
+   "comfort": 2,
+   "dread": 2,
+   "unlock_day": 22,
+   "color": "#4a2e2a"
+  },
+  {
+   "id": "static_antenna",
+   "name": "Static Antenna",
+   "cat": "Ritual",
+   "cost": {
+    "parts": 2,
+    "ecto": 1
+   },
+   "ritual": 0.25,
+   "dread": 1,
+   "power": 1,
+   "unlock_day": 22,
+   "color": "#6b3fa0"
   }
  ],
  "adjacency": [
