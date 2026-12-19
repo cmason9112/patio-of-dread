@@ -29,7 +29,7 @@ def find_overlap(strip, sec):
     a = np.asarray(strip.convert('L').resize((strip.width // k, H // k)), dtype=np.float32)
     b = np.asarray(sec.convert('L').resize((sec.width // k, H // k)), dtype=np.float32)
     probe = b[:, : max(8, b.shape[1] // 5)]          # the left fifth of the new section
-    lo = max(0, a.shape[1] - int(b.shape[1] * 0.45))   # it can only start in the last ~45%
+    lo = max(0, a.shape[1] - int(b.shape[1] * 0.75))   # it can start anywhere in the last ~75%
     best, best_x = 1e9, a.shape[1] - probe.shape[1]
     for x in range(lo, a.shape[1] - probe.shape[1] + 1):
         d = float(np.mean(np.abs(a[:, x:x + probe.shape[1]] - probe)))

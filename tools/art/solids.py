@@ -104,6 +104,20 @@ LEVELS = {
         ['r', 0, 598, 3125, 122],             # the iron railing above the river
         ['r', 3125, 648, 715, 72],            # the river wall past the railing's end
     ]},
+    'bg/level_hollow_woods': {'top': 300, 'floor': 405, 'sx': 1.0, 'solids': [
+        ['r', 0, 300, 330, 90],               # the trailhead fence and signpost
+        ['e', 700, 380, 90, 18],              # stump with a jack-o'-lantern
+        ['r', 1100, 300, 580, 95],            # the rock ledge, its steps and pumpkins
+        ['e', 1810, 375, 130, 18],            # the big oak's roots
+        ['r', 2090, 300, 330, 95],            # stump and the old well
+        ['r', 2540, 300, 300, 90],            # tree and rocks
+        ['e', 3140, 382, 80, 16],             # stump with a jack-o'-lantern
+        ['r', 3200, 300, 330, 45],            # gravestones and their wall
+        ['r', 3725, 280, 115, 90],            # stone wall right of the lantern gate
+        # the mossy fieldstone wall along the bottom, with gaps
+        ['r', 0, 565, 700, 155], ['r', 1100, 610, 580, 110], ['r', 2270, 605, 350, 115],
+        ['r', 2860, 610, 980, 110], ['r', 3500, 565, 340, 60],
+    ]},
 }
 
 PANELS = {

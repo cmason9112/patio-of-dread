@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -67.0
+    -102.0
    ],
    "size": [
     100,
-    79
+    114
    ]
   },
   "patio/static_antenna": {
@@ -3149,6 +3149,16 @@
    ]
   },
   "bg/level_culdesac": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    3840,
+    720
+   ]
+  },
+  "bg/level_hollow_woods": {
    "offset": [
     0.0,
     0.0
