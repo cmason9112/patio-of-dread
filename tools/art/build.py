@@ -153,7 +153,7 @@ for k, f in scenes.SCENES.items():
 
 # ---------------------------------------------------------------- collision footprints
 # (written after the arenas are drawn: the cemetery's stones are placed at random)
-(ROOT / 'data' / 'solids.json').write_text(json.dumps({**solids.PANELS, **arenas.ARENA_SOLIDS}, indent=1))
+(ROOT / 'data' / 'solids.json').write_text(json.dumps({**solids.PANELS, **arenas.ARENA_SOLIDS, **{k: v for k, v in solids.PAINTED.items() if (HERE / 'painted' / (k + '.png')).exists()}}, indent=1))
 
 
 # ---------------------------------------------------------------- render + crop
@@ -177,8 +177,27 @@ def render():
             ox += bb[0]; oy += bb[1]
         im.save(j['out'])
         manifest['sprites'][j['name']] = {'offset': [round(ox, 1), round(oy, 1)], 'size': [im.width, im.height]}
+    painted = use_painted()
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1))
-    print(f'rendered {len(jobs)} images into {OUT}')
+    print(f'rendered {len(jobs)} images into {OUT}, {painted} painted images swapped in')
+
+
+def use_painted():
+    """Illustrated art in tools/art/painted/ replaces the code-drawn image of the same name
+    (painted/bg/culdesac_a.png -> bg/culdesac_a). Backgrounds are fitted to 1280x720."""
+    from PIL import Image
+    n = 0
+    for f in sorted((HERE / 'painted').rglob('*.png')):
+        name = f.relative_to(HERE / 'painted').with_suffix('').as_posix()
+        im = Image.open(f).convert('RGBA')
+        if name.startswith('bg/'):
+            im = im.resize((1280, 720), Image.LANCZOS)
+        out = OUT / f'{name}.png'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.save(out)
+        manifest['sprites'][name] = {'offset': [0.0, 0.0] if name.startswith('bg/') else [-im.width / 2, -im.height], 'size': [im.width, im.height]}
+        n += 1
+    return n
 
 
 if __name__ == '__main__':

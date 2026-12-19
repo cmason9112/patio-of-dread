@@ -233,7 +233,7 @@ func _painted_solids() -> void:
 		names[2] = "bg/arena_" + bid
 	for i in 3:
 		var spec: Dictionary = Data.solids.get(names[i], {})
-		var sx := 1280.0 / 1200.0 if i < 2 else 1.0   # the lead-in art is stretched to fit
+		var sx := float(spec.get("sx", 1280.0 / 1200.0 if i < 2 else 1.0))   # code-drawn lead-ins are stretched to fit
 		var ox := W * i
 		# the row of houses, hedges or shops along the top: a wall at David's feet
 		solids.append({"r": Rect2(ox, 0, W, float(spec.get("top", 200)))})
