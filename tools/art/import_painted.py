@@ -99,6 +99,26 @@ def sprite(im, size):
     return im
 
 
+def pumpkin_display():
+    """Until Chris paints one: a harvest display built from painted pieces (corn
+    stalks, a big hay bale, jack-o'-lanterns on top), so decor pumpkins never look
+    like the single pumpkin pickup."""
+    def load(n, w):
+        im = Image.open(OUT / f'{n}.png').convert('RGBA')
+        return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    corn, bale, jack = load('landmarks/corn_shock', 70), load('patio/hay_bale', 140), load('patio/jack_o_lantern', 46)
+    W, H = 170, 160
+    c = Image.new('RGBA', (W, H))
+    c.alpha_composite(corn, (8, H - bale.height - corn.height + 40))
+    c.alpha_composite(corn.transpose(Image.FLIP_LEFT_RIGHT), (W - corn.width - 8, H - bale.height - corn.height + 40))
+    c.alpha_composite(bale, ((W - bale.width) // 2, H - bale.height))
+    top = H - bale.height - jack.height + 22
+    for x in (32, 92):
+        c.alpha_composite(jack, (x, top))
+    c.alpha_composite(load('patio/jack_o_lantern', 54), ((W - 54) // 2, top - 26))
+    c.crop(c.getbbox()).save(OUT / 'landmarks/pumpkin_display.png')
+
+
 def main(src):
     src = pathlib.Path(src)
     n = 0
@@ -127,8 +147,13 @@ def main(src):
     if (OUT / 'bg/backyard_dusk.png').exists():
         night(Image.open(OUT / 'bg/backyard_dusk.png')).save(OUT / 'bg/backyard_night.png')
         n += 1
+    if not (src / 'pumpkin_display.png').exists():
+        pumpkin_display()
     print(f'imported {n} images into {OUT}')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[1:] == ['--derived']:
+        pumpkin_display()
+    else:
+        main(sys.argv[1])

@@ -118,8 +118,8 @@ func _ready() -> void:
 		if Game.patio[cell] == "jack_o_lantern":
 			candles[cell] = Game.rng.randf_range(15.0, CANDLE_TIME)
 	if Game.pets.has("calvin"):
-		var snacks := Game.stock_cells("snack")
-		calvin_pos = (_cell_center(snacks[0]) if not snacks.is_empty() else _cell_center(Game.fire_cell())) + Vector2(46, 30)
+		# Calvin keeps watch at the left edge of the patio, where the loose dogs come in
+		calvin_pos = Vector2(ORIGIN.x - 34, ORIGIN.y + Data.grid.rows * CELL - 100)
 	_setup_scene()
 	_pick_lead()
 	_say("Pre-show! Guests are arriving. Chat with them (E), then press Enter to start the movie.")
@@ -403,7 +403,7 @@ func _screen_center() -> Vector2:
 # ---------------------------------------------------------------- the patio
 
 func _fire(delta: float) -> void:
-	fuel -= 1.5 * (1.0 + Game.mod("fire_decay")) * delta
+	fuel -= 1.5 * maxf(0.3, 1.0 + Game.mod("fire_decay")) * delta
 	for g in guests:
 		if Data.guests[g.id].quirk == "firebug" and fuel < 40.0 and Game.rng.randf() < 0.15 * delta:
 			fuel += 15.0
@@ -450,7 +450,7 @@ func _karen_here() -> bool:
 
 
 func _events(delta: float) -> void:
-	if karen.is_empty() and _event_due("karen", delta, 1.0 + Game.mod("karen_rate")):
+	if karen.is_empty() and _event_due("karen", delta, pow(0.5, Game.count_mod("karen_rate"))):
 		karen = {"pos": Vector2(10, 300), "leaving": false}
 		Audio.sfx("karen", -9.0, 0.05)
 		_say("Karen incoming!")
@@ -463,7 +463,7 @@ func _events(delta: float) -> void:
 		karen.pos += Vector2(-260, 30) * delta
 		if karen.pos.x < -60.0:
 			karen = {}
-	if dogs.is_empty() and _event_due("dogs", delta, 1.0 + Game.mod("dog_rate")):
+	if dogs.is_empty() and _event_due("dogs", delta, pow(0.5, Game.count_mod("dog_rate"))):
 		for i in 2:
 			dogs.append({"pos": Vector2(10, 480 + i * 40), "state": "loose", "eat_t": 2.0, "goal": Vector2.ZERO})
 		Audio.sfx("bark", -9.0)
@@ -755,7 +755,15 @@ func _chat(g: Dictionary) -> void:
 	var convos: Array = Data.dialogue.get("guests", {}).get(g.id, [])
 	var lines: Array = []
 	if not convos.is_empty():
-		lines = convos[clampi(int(Game.affinity.get(g.id, 1)) - 1, 0, convos.size() - 1)].duplicate()
+		var n := int(Game.affinity.get(g.id, 1)) - 1
+		if n >= convos.size():
+			# out of new chats: an earlier one, never the same twice in a row
+			var last := int(Game.last_chat.get(g.id, -1))
+			n = Game.rng.randi_range(0, convos.size() - 2)
+			if n >= last:
+				n += 1
+		Game.last_chat[g.id] = n
+		lines = convos[clampi(n, 0, convos.size() - 1)].duplicate()
 	var gift := "%s hands you %s." % [gd.name, UI.cost_text(r.gift)]
 	if r.film != "":
 		gift += " And a tape: %s!" % Data.films[r.film].title

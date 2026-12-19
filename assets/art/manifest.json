@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -102.0
+    -67.0
    ],
    "size": [
     100,
-    114
+    79
    ]
   },
   "patio/static_antenna": {
@@ -3266,6 +3266,16 @@
    "size": [
     79,
     95
+   ]
+  },
+  "landmarks/pumpkin_display": {
+   "offset": [
+    -77.0,
+    -147.2
+   ],
+   "size": [
+    154,
+    160
    ]
   },
   "landmarks/signpost": {

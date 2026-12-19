@@ -26,6 +26,7 @@ const MAX_LEVEL := 3
 const LEVEL_STEP := 0.5
 var entity_power := 0.0
 var favors_taken: Array = []
+var last_chat := {}   # guest id -> index of the last chat they had
 var tonight: Array = []             # film ids picked for tonight
 var last_genre := ""
 var last_night: Dictionary = {}     # summary of the last screening
@@ -53,14 +54,24 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	roster = []
 	loyalty = {}
 	affinity = {}
-	for gid in Data.season.start_guests:
+	# the first guests are a random pair each run (a "pair" guest brings their partner)
+	var pool: Array = Data.guest_order.duplicate()
+	while roster.size() < Data.season.start_guests.size() and not pool.is_empty():
+		var gid: String = pool[rng.randi_range(0, pool.size() - 1)]
+		pool.erase(gid)
+		var g: Dictionary = Data.guests[gid]
+		if g.quirk == "pair" and roster.size() + 2 > Data.season.start_guests.size():
+			continue
 		add_guest(gid)
+		if g.quirk == "pair":
+			add_guest(g.pair)
 	patio = {}
 	levels = {}
 	for p in Data.season.start_patio:
 		patio[Vector2i(p.cell[0], p.cell[1])] = p.id
 	entity_power = 0.0
 	favors_taken = []
+	last_chat = {}
 	tonight = []
 	last_genre = ""
 	last_night = {}
@@ -94,6 +105,19 @@ func mod(key: String) -> float:
 	return total
 
 
+## How many favors taken carry this modifier (stacked favors count each time).
+func count_mod(key: String) -> int:
+	var n := 0
+	for fid in favors_taken:
+		if Data.favors[fid].mod.has(key):
+			n += 1
+	return n
+
+
+func favor_count(fid: String) -> int:
+	return favors_taken.count(fid)
+
+
 func take_favor(fid: String) -> void:
 	favors_taken.append(fid)
 	var f: Dictionary = Data.favors[fid]
@@ -105,6 +129,15 @@ func take_favor(fid: String) -> void:
 func favor_offer(count: int = 3) -> Array:
 	var pool: Array = Data.favor_order.duplicate()
 	var out: Array = []
+	# favors already held come back more often, so they can be stacked
+	var held: Array = []
+	for fid in favors_taken:
+		if not held.has(fid) and not Data.favors[fid].has("grant"):
+			held.append(fid)
+	if not held.is_empty() and rng.randf() < 0.6:
+		var pick: String = held[rng.randi_range(0, held.size() - 1)]
+		out.append(pick)
+		pool.erase(pick)
 	while out.size() < count and pool.size() > 0:
 		var i := rng.randi_range(0, pool.size() - 1)
 		out.append(pool[i])

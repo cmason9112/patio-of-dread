@@ -190,7 +190,9 @@ def use_painted():
     for f in sorted((HERE / 'painted').rglob('*.png')):
         name = f.relative_to(HERE / 'painted').with_suffix('').as_posix()
         im = Image.open(f).convert('RGBA')
-        if name.startswith(('bg/', 'overlay/')):
+        if name.startswith('bg/level_'):
+            im = im.resize((3840, 720), Image.LANCZOS)   # a whole level: three screens wide
+        elif name.startswith(('bg/', 'overlay/')):
             im = im.resize((1280, 720), Image.LANCZOS)
         out = OUT / f'{name}.png'
         out.parent.mkdir(parents=True, exist_ok=True)

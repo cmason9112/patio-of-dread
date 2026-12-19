@@ -42,7 +42,10 @@ func _process(_delta: float) -> bool:
 	# new run
 	Game.new_run(42, "Standard")
 	_check(Game.day == 1, "day 1")
-	_check(Game.roster == ["terry", "gary"], "starting guests")
+	_check(Game.roster.size() == 2, "two starting guests")
+	Game.roster = []
+	Game.add_guest("terry")
+	Game.add_guest("gary")
 	_check(Game.seat_cells().size() == 2, "two starting seats")
 	# building
 	var before: int = Game.resources.wood
@@ -377,6 +380,18 @@ func _upgrades(Data, Game) -> void:
 	_check(Game.level_of(cell) == 3, "upgrade levels survive save and load")
 	Game.remove(cell)
 	_check(Game.level_of(cell) == 1, "removing a piece forgets its level")
+	# favors stack, and the first guests differ from run to run
+	Game.new_run(1)
+	Game.take_favor("pumpkin_shield"); Game.take_favor("pumpkin_shield")
+	_check(int(Game.mod("orbit")) == 2 and Game.favor_count("pumpkin_shield") == 2, "a second Pumpkin Shield adds a second pumpkin")
+	var firsts := {}
+	for sd in 12:
+		Game.new_run(500 + sd)
+		_check(Game.roster.size() == 2, "a run starts with two guests")
+		firsts[",".join(Game.roster)] = true
+	_check(firsts.size() >= 4, "the first guests are random (%d different pairs)" % firsts.size())
+	for gid in Data.guests:
+		_check(Data.dialogue.guests.get(gid, []).size() >= 8, "%s has 8+ chats" % gid)
 	_check(Data.favors.has("static_sprint") and float(Data.favors.static_sprint.mod.speed) > 0.0, "a speed favor from the Static")
 
 
@@ -435,18 +450,30 @@ func _outings(Data, Game) -> void:
 
 func _path_home(e) -> bool:
 	## Flood fill David's feet over a 16 px grid from the start to the HOME gate.
+	## On a boss day: from the start to the arena gate, then across the arena.
+	if Game_boss_day(e):
+		return _reach(e, e.player, e.LEVEL_W - 50.0, 20.0, e.LEVEL_W) \
+			and _reach(e, e._arena_entry(e.player.y), e.exit_x - 20.0, e.arena_x + 30.0, e.world_w)
+	return _reach(e, e.player, e.exit_x - 20.0, 20.0, e.world_w)
+
+
+func Game_boss_day(e) -> bool:
+	return e.world_w > e.LEVEL_W
+
+
+func _reach(e, from: Vector2, goal_x: float, min_x: float, max_x: float) -> bool:
 	var step := 16.0
-	var start := Vector2i(int(e.player.x / step), int((e.player.y + 26.0) / step))
+	var start := Vector2i(int(from.x / step), int((from.y + 26.0) / step))
 	var seen := {start: true}
 	var todo := [start]
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back()
-		if c.x * step >= e.EXIT_X - 20.0:
+		if c.x * step >= goal_x:
 			return true
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var n: Vector2i = c + d
 			var p := Vector2(n.x * step, n.y * step)
-			if seen.has(n) or p.x < 20.0 or p.y < e.TOP + 46.0 or p.y > e.H - 2.0 or p.x > e.WORLD:
+			if seen.has(n) or p.x < min_x or p.y < e.TOP + 46.0 or p.y > e.H - 2.0 or p.x > max_x:
 				continue
 			seen[n] = true
 			if not e._blocked(p, 4.0):

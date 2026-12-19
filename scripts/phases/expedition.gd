@@ -3,11 +3,16 @@ extends Node2D
 ## meet a guest near the exit, and get home before sunset.
 
 const W := 1280.0                 # one screen
-const WORLD := W * 3.0            # the whole outing: three screens, scrolled
-const ARENA_X := WORLD - W        # boss fights happen on the last screen
+const LEVEL_W := W * 3.0          # the gathering level: three screens, scrolled
 const H := 720.0
 const TOP := 70.0
-const EXIT_X := WORLD - 70.0
+# On a boss day a closed-in arena sits past the level's end, its own screen:
+# David walks through the gate at the end of the level and can't go back.
+var arena_x := LEVEL_W
+var world_w := LEVEL_W            # how far right the outing goes
+var exit_x := LEVEL_W - 70.0      # walk past this to head home
+var in_arena := false
+var fade_t := 0.0
 const AGGRO := 430.0              # pests chase David once he's this close
 
 var zone: Dictionary
@@ -81,7 +86,7 @@ const PATTERNS := ["scattered", "clusters", "trail", "edges"]
 const FLOOR_TOP := TOP + 180.0     # the painted scenery along the top edge stays clear of loot
 const FLOOR_BOTTOM := H - 60.0
 const PILE_GAP := 64.0             # piles never sit on top of each other
-const TALL := ["dead_tree", "lamp_post", "patio/scarecrow", "signpost", "birdhouse", "corn_shock"]
+const TALL := ["dead_tree", "lamp_post", "patio/scarecrow", "signpost", "birdhouse", "corn_shock", "pumpkin_display"]
 const WEATHER_NOTE := {
 	"clear": "", "fog": "Fog rolled in. Pests won't spot you until you're close.",
 	"drizzle": "A cold drizzle. Pests are sluggish today.", "windy": "Windy! The gusts blew extra stuff around.",
@@ -90,7 +95,7 @@ const LANDMARK_R := {
 	"parked_car": 95.0, "giant_pumpkin": 70.0, "leaf_pile": 62.0, "trash_cans": 52.0, "bench": 56.0,
 	"boulder": 52.0, "old_well": 46.0, "stump": 36.0, "wheelbarrow": 50.0, "dead_tree": 28.0,
 	"lamp_post": 14.0, "mailbox": 16.0, "news_box": 20.0, "patio/hay_bale": 36.0, "patio/scarecrow": 20.0,
-	"patio/jack_o_lantern": 22.0, "patio/tombstone": 28.0, "bosses/grave_mound": 32.0,
+	"patio/jack_o_lantern": 22.0, "pumpkin_display": 62.0, "patio/tombstone": 28.0, "bosses/grave_mound": 32.0,
 	"apple_crate": 46.0, "apple_tub": 56.0, "mum_barrel": 34.0, "barrel": 30.0, "crates": 50.0, "corn_shock": 28.0,
 	"signpost": 14.0, "birdhouse": 12.0, "plant_stand": 38.0, "watering_can": 26.0, "bistro_set": 54.0,
 }
@@ -112,7 +117,7 @@ func _ready() -> void:
 	hud = Art.hud(self, _draw_hud)
 	cam = Camera2D.new()
 	cam.limit_left = 0
-	cam.limit_right = int(WORLD)
+	cam.limit_right = int(world_w)
 	cam.limit_top = 0
 	cam.limit_bottom = int(H)
 	cam.position_smoothing_enabled = true
@@ -173,6 +178,7 @@ func _pick_zone(z: Dictionary) -> void:
 func _start(z: Dictionary) -> void:
 	zone = z
 	_build_room()
+	cam.limit_right = int(world_w)
 	started = true
 	Audio.zone(str(zone.id))
 	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
@@ -186,8 +192,20 @@ func _bg_name(z: Dictionary) -> String:
 	return "bg/" + str(z.get("bg", z.id))
 
 
+func _set_bounds() -> void:
+	var boss_day := Game.boss_today() != ""
+	world_w = LEVEL_W + (W if boss_day else 0.0)
+	exit_x = world_w - 70.0
+
+
+func _level_name() -> String:
+	## One continuous painted strip for the whole level, when it exists.
+	return "bg/level_" + str(zone.get("bg", zone.id))
+
+
 func _plan_day(rng: RandomNumberGenerator) -> void:
 	## Shuffle the lead-in screens, pick a pile pattern and the weather, and stand the landmarks up.
+	_set_bounds()
 	if rng.randf() < 0.5:
 		panels = ["_b", "_a"]
 	_painted_solids()
@@ -228,17 +246,25 @@ func _plan_day(rng: RandomNumberGenerator) -> void:
 
 
 func _painted_solids() -> void:
-	## The buildings and props painted into today's three screens are solid too.
+	## The buildings and props painted into today's screens are solid too.
 	var names: Array = [_bg_name(zone) + panels[0], _bg_name(zone) + panels[1], _bg_name(zone)]
 	var bid := Game.boss_today()
-	if bid != "" and Data.solids.has("bg/arena_" + bid):
-		names[2] = "bg/arena_" + bid
-	for i in 3:
+	if Data.solids.has(_level_name()):
+		names = [_level_name()]
+	if bid != "":
+		names.append("bg/arena_" + bid)
+		# the arena is walled in: nobody crosses its left wall, its bottom edge is a wall too
+		solids.append({"r": Rect2(arena_x - 40.0, 0, 70.0, H)})
+		solids.append({"r": Rect2(arena_x, H - 34.0, W, 34.0)})
+	for i in names.size():
 		var spec: Dictionary = Data.solids.get(names[i], {})
-		var sx := float(spec.get("sx", 1280.0 / 1200.0 if i < 2 else 1.0))   # code-drawn lead-ins are stretched to fit
-		var ox := W * i
+		var strip: bool = names[i] == _level_name()
+		var sx := float(spec.get("sx", 1280.0 / 1200.0 if i < 2 and not strip else 1.0))   # code-drawn lead-ins are stretched to fit
+		var ox := arena_x if names[i].begins_with("bg/arena_") else W * i
+		if strip:
+			ox = 0.0
 		# the row of houses, hedges or shops along the top: a wall at David's feet
-		solids.append({"r": Rect2(ox, 0, W, float(spec.get("top", 200)))})
+		solids.append({"r": Rect2(ox, 0, LEVEL_W if strip else W, float(spec.get("top", 200)))})
 		for s in spec.get("solids", []):
 			var r := Rect2(ox + float(s[1]) * sx, float(s[2]), float(s[3]) * sx, float(s[4]))
 			if s[0] == "e":
@@ -284,14 +310,14 @@ func _add_overlay() -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	o.material = mat
 	o.draw.connect(func():
-		for i in (2 if boss != null else 3):
+		for i in 3:
 			Art.frame(o, name, Rect2(W * i, 0, W, H), Color(1, 1, 1, 0.55)))
 	add_child(o)
 
 
 func _floor_end() -> float:
 	## Where the gathering ground stops: before the arena on a boss day.
-	return ARENA_X - 80.0 if Game.boss_today() != "" else EXIT_X - 160.0
+	return LEVEL_W - 160.0
 
 
 func _build_room() -> void:
@@ -314,13 +340,13 @@ func _build_room() -> void:
 		boss = boss_types.get(bid, BossBlackMatt).new(bid, Data.season.bosses[bid], Game.rng)
 		n = 6  # the boss is the main threat today
 		arena = Node2D.new()
-		arena.position = Vector2(ARENA_X, 0)
+		arena.position = Vector2(arena_x, 0)
 		arena.draw.connect(_draw_arena)
 		add_child(arena)
 	for i in n:
 		var pid: String = zone.pests[rng.randi_range(0, zone.pests.size() - 1)]
 		var pos := _free_spot(rng, true)
-		while pos.distance_to(player) < 500 or (boss != null and pos.x > ARENA_X):
+		while pos.distance_to(player) < 500:
 			pos = _free_spot(rng, true)
 		_add_pest(pid, pos)
 	var fid := Game.random_unowned_film()
@@ -329,12 +355,13 @@ func _build_room() -> void:
 	var cands := Game.guest_candidates()
 	if not cands.is_empty():
 		var gid: String = cands[rng.randi_range(0, cands.size() - 1)]
-		var gp := Vector2(EXIT_X - 90, rng.randf_range(300, 600))
+		# on a boss day the guest waits outside the arena's far gate, seen once the boss is down
+		var gp := Vector2(exit_x - 90, rng.randf_range(300, 600))
 		for t in 20:
 			if not _blocked(gp + Vector2(0, 26), 30.0):
 				break
 			gp.y = rng.randf_range(300, 600)
-		guest = {"pos": gp, "id": gid, "joined": false}
+		guest = {"pos": gp, "id": gid, "joined": false, "waiting": bid != ""}
 
 
 func _add_pest(pid: String, pos: Vector2) -> void:
@@ -395,6 +422,7 @@ func _process(delta: float) -> void:
 	if message_t <= 0.0 and not later.is_empty():
 		_say(later.pop_front())
 	arena_card_t -= delta
+	fade_t -= delta
 	iframes -= delta
 	dodge_t -= delta
 	dodge_cd -= delta
@@ -408,7 +436,7 @@ func _process(delta: float) -> void:
 	_pickups()
 	if time_left <= 0.0:
 		_finish("late")
-	elif player.x >= EXIT_X:
+	elif player.x >= exit_x:
 		_finish("home")
 	queue_redraw()
 	hud.queue_redraw()
@@ -422,10 +450,10 @@ func _input_dir() -> Vector2:
 
 func _auto_dir() -> Vector2:
 	## Autotest pilot: grab the nearest pile, talk to the guest, then head home.
-	var target := Vector2(EXIT_X + 20, player.y)
-	if not film_drop.is_empty() and time_left > daylight * 0.3:
+	var target := Vector2(exit_x + 20, player.y)
+	if not film_drop.is_empty() and not in_arena and time_left > daylight * 0.3:
 		target = film_drop.pos
-	elif not piles.is_empty() and time_left > daylight * (0.6 if boss != null else 0.45) and hp > 1:
+	elif not piles.is_empty() and not in_arena and time_left > daylight * (0.6 if boss != null else 0.45) and hp > 1:
 		var best: Dictionary = piles[0]
 		for p in piles:
 			if p.pos.distance_to(player) < best.pos.distance_to(player):
@@ -437,7 +465,7 @@ func _auto_dir() -> Vector2:
 			if not boss.uses_candy():
 				facing = (_world(boss.pos) - player).normalized()
 			_boss_interact()
-	elif not guest.is_empty() and not guest.joined:
+	elif not guest.is_empty() and not guest.joined and not guest.get("waiting", false):
 		target = guest.pos
 		if player.distance_to(guest.pos) < 50:
 			_invite()
@@ -455,10 +483,12 @@ func _move(delta: float) -> void:
 			dodge_t = 0.18
 			Audio.sfx("dodge", -10.0)
 			if Game.mod("dodge_burst") > 0.0:
-				bursts.append({"pos": player, "t": 0.35})
+				var burst := Game.mod("dodge_burst")
+				bursts.append({"pos": player, "t": 0.35, "r": 110.0 + 30.0 * (burst - 1.0)})
 				for p in pests:
-					if p.pos.distance_to(player) < 110.0:
+					if p.pos.distance_to(player) < 110.0 + 30.0 * (burst - 1.0):
 						_hurt_pest(p, (p.pos - player).normalized())
+						p.hp -= int(burst) - 1   # stacked Static Steps hit harder
 			dodge_cd = 0.8 * maxf(0.3, 1.0 + Game.mod("dodge_cd"))
 			iframes = 0.3
 	if dodge_t > 0.0:
@@ -476,15 +506,44 @@ func _move(delta: float) -> void:
 		step_t = 0.3
 		step_i = 1 - step_i
 		Audio.sfx("step_%d" % step_i, -16.0, 0.1)
-	player.x = clamp(player.x, 20, WORLD)
+	player.x = clamp(player.x, arena_x + 40.0 if in_arena else 20.0, world_w)
+	if boss != null and not in_arena and player.x >= LEVEL_W - 50.0:
+		_enter_arena()
+	elif boss == null:
+		player.x = minf(player.x, world_w)
 	player.y = clamp(player.y, TOP + 20, H - 20)
-	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined:
+	if (Input.is_action_just_pressed("interact") or auto) and not guest.is_empty() and not guest.joined and not guest.get("waiting", false):
 		if player.distance_to(guest.pos) < 70:
 			_invite()
 			Audio.sfx("chat", -6.0)
 			return
 	if Input.is_action_just_pressed("interact") and _boss_live():
 		_boss_interact()
+
+
+func _enter_arena() -> void:
+	## Through the gate at the end of the level into the boss's closed-in arena.
+	in_arena = true
+	arena_seen = true
+	arena_card_t = 3.2
+	fade_t = 0.6
+	player = _arena_entry(player.y)
+	cam.limit_left = int(arena_x)
+	cam.reset_smoothing()
+	for p in pests.duplicate():
+		if p.pos.x < arena_x:
+			pests.erase(p)   # the level's pests stay behind the gate
+
+
+func _arena_entry(y: float) -> Vector2:
+	## Where David steps in through the arena's left gate: the open ground nearest his row.
+	var best := Vector2(arena_x + 110.0, 440.0)
+	for dy in range(0, 400, 16):
+		for sgn in [1.0, -1.0]:
+			var p := Vector2(arena_x + 110.0, clampf(y + dy * sgn, TOP + 120.0, H - 60.0))
+			if not _blocked(p + Vector2(0, 26), 10.0):
+				return p
+	return best
 
 
 func _walk_around(dir: Vector2, step: float) -> void:
@@ -533,11 +592,8 @@ func _boss(delta: float) -> void:
 	candy_cd -= delta
 	lock_note_t -= delta
 	arena.queue_redraw()
-	if player.x < ARENA_X - 200.0 and not boss.defeated:
-		return  # the boss waits in its arena, the last screen
-	if not arena_seen and player.x > ARENA_X - 40.0:
-		arena_seen = true
-		arena_card_t = 3.2
+	if not in_arena:
+		return  # the boss waits in its own arena, past the gate at the end of the level
 	if not boss_heard:
 		boss_heard = true
 		Audio.boss(boss.id)
@@ -573,12 +629,15 @@ func _boss(delta: float) -> void:
 			Game.pets.append(boss.spec.pet)
 		for k in boss.spec.reward:
 			haul[k] = int(haul.get(k, 0)) + int(boss.spec.reward[k])
+		if not guest.is_empty() and guest.get("waiting", false):
+			guest.waiting = false
+			later.append("%s was waiting outside the gate! Go say hi (E)." % Data.guests[guest.id].name)
 		var extra := Game.random_unowned_film()
 		if extra != "" and extra != found_film:
 			Game.library.append(extra)
 			boss_film = extra
-	if _boss_live() and player.x > EXIT_X - 40.0:
-		player.x = EXIT_X - 40.0
+	if _boss_live() and player.x > exit_x - 40.0:
+		player.x = exit_x - 40.0
 		if lock_note_t <= 0.0:
 			lock_note_t = 3.0
 			_say(boss.lock_note())
@@ -591,11 +650,11 @@ func _screen(v: Vector2) -> Vector2:
 
 
 func _local(v: Vector2) -> Vector2:
-	return v - Vector2(ARENA_X, 0)
+	return v - Vector2(arena_x, 0)
 
 
 func _world(v: Vector2) -> Vector2:
-	return v + Vector2(ARENA_X, 0)
+	return v + Vector2(arena_x, 0)
 
 
 func _draw_arena() -> void:
@@ -656,7 +715,7 @@ func _combat(delta: float) -> void:
 		p.hit_t -= delta
 		if p.hit_t <= 0.0:
 			if p.pos.distance_to(player) < aggro:
-				var slow := 0.6 if Game.mod("slow_aura") > 0.0 and p.pos.distance_to(player) < 170.0 else 1.0
+				var slow := _chill() if p.pos.distance_to(player) < _chill_r() else 1.0
 				p.pos += (player - p.pos).normalized() * p.speed * slow * delta
 			else:
 				# idle: a slow wobble in place until David comes near
@@ -770,7 +829,7 @@ func _powers(delta: float) -> void:
 		if not bat_target.is_empty() and bat_buddy.distance_to(bat_target.pos) < 20.0:
 			_hurt_pest(bat_target, (bat_target.pos - player).normalized())
 			bat_target = {}
-			bat_t = 2.0
+			bat_t = 2.0 / Game.mod("bat")   # every extra Bat Buddy makes it swoop more often
 	if Game.mod("volley") > 0.0:
 		volley_t -= delta
 		if volley_t <= 0.0:
@@ -794,11 +853,22 @@ func _powers(delta: float) -> void:
 		if b.t <= 0.0:
 			bursts.erase(b)
 	safe_t += delta
-	if Game.mod("regen") > 0.0 and hp < max_hp and safe_t >= 20.0:
+	if Game.mod("regen") > 0.0 and hp < max_hp and safe_t >= 20.0 / Game.mod("regen"):
 		hp += 1
 		safe_t = 0.0
 		_say("Second wind! +1 heart")
 		Audio.sfx("favor", -6.0)
+
+
+## Chill Aura: each one slows pests more and reaches farther.
+func _chill() -> float:
+	var n := Game.mod("slow_aura")
+	return 1.0 if n <= 0.0 else maxf(0.25, 0.6 * pow(0.75, n - 1.0))
+
+
+func _chill_r() -> float:
+	var n := Game.mod("slow_aura")
+	return 0.0 if n <= 0.0 else 170.0 + 40.0 * (n - 1.0)
 
 
 func _orbit_pos(i: int, n: int) -> Vector2:
@@ -876,21 +946,24 @@ func _draw() -> void:
 		Art.frame(self, "bg/culdesac", Rect2(0, 0, W, H))
 		return
 	var bg := _bg_name(zone)
-	Art.frame(self, bg + panels[0], Rect2(0, 0, W, H))
-	Art.frame(self, bg + panels[1], Rect2(W, 0, W, H))
-	if boss != null and Art.has("bg/arena_" + boss.id):
-		Art.frame(self, "bg/arena_" + boss.id, Rect2(ARENA_X, 0, W, H))
-		# a dark seam where the neighborhood gives way to the boss's ground
-		draw_rect(Rect2(ARENA_X - 24, TOP, 24, H - TOP), Color(0.1, 0.04, 0.14, 0.35))
+	if Art.has(_level_name()):
+		Art.frame(self, _level_name(), Rect2(0, 0, LEVEL_W, H))
 	else:
+		Art.frame(self, bg + panels[0], Rect2(0, 0, W, H))
+		Art.frame(self, bg + panels[1], Rect2(W, 0, W, H))
 		Art.frame(self, bg, Rect2(W * 2.0, 0, W, H))
+	if boss != null:
+		var an := "bg/arena_" + boss.id
+		if boss.defeated and Art.has(an + "_open"):
+			an += "_open"
+		Art.frame(self, an, Rect2(arena_x, 0, W, H))
 	# everything that stands on the lawn is drawn back to front
 	var items: Array = []
 	for p in piles:
 		items.append([p.pos.y + 14.0, "pile", p])
 	if not film_drop.is_empty():
 		items.append([film_drop.pos.y + 14.0, "tape", film_drop])
-	if not guest.is_empty():
+	if not guest.is_empty() and not guest.get("waiting", false):
 		items.append([guest.pos.y + 26.0, "guest", guest])
 	for p in pests:
 		items.append([p.pos.y, "pest", p])
@@ -902,7 +975,13 @@ func _draw() -> void:
 		match it[1]:
 			"pile":
 				var p: Dictionary = it[2]
-				Art.sprite(self, "pickups/" + p.kind, p.pos + Vector2(0, 14), 1.0 + 0.04 * sin(anim_t * 3.0 + p.pos.x))
+				# loot sits on a soft glowing ring and bobs, so it never reads as scenery
+				var glow := 0.5 + 0.5 * sin(anim_t * 4.0 + p.pos.x)
+				draw_set_transform(p.pos + Vector2(0, 12), 0.0, Vector2(1.0, 0.4))
+				draw_circle(Vector2.ZERO, 24.0, Color(1.0, 0.92, 0.55, 0.18 + 0.12 * glow))
+				draw_arc(Vector2.ZERO, 24.0, 0, TAU, 28, Color(1.0, 0.95, 0.7, 0.55 + 0.3 * glow), 2.5)
+				draw_set_transform(Vector2.ZERO)
+				Art.sprite(self, "pickups/" + p.kind, p.pos + Vector2(0, 8 - 4.0 * glow), 1.0 + 0.04 * sin(anim_t * 3.0 + p.pos.x))
 			"landmark":
 				var lm: Dictionary = it[2]
 				var nm: String = lm.kind if "/" in lm.kind else "landmarks/" + lm.kind
@@ -933,9 +1012,9 @@ func _draw() -> void:
 		var d: Vector2 = sh.vel.normalized()
 		draw_colored_polygon(PackedVector2Array([sh.pos + d * 10.0, sh.pos + d.orthogonal() * 6.0, sh.pos - d.orthogonal() * 6.0]), Color("#ffb347"))
 	for b in bursts:
-		draw_arc(b.pos + Vector2(0, -20), 110.0 * (1.0 - b.t / 0.35) + 10.0, 0, TAU, 28, Color("#b070ff", b.t / 0.35), 5.0)
+		draw_arc(b.pos + Vector2(0, -20), float(b.get("r", 110.0)) * (1.0 - b.t / 0.35) + 10.0, 0, TAU, 28, Color("#b070ff", b.t / 0.35), 5.0)
 	if Game.mod("slow_aura") > 0.0:
-		draw_arc(player + Vector2(0, 10), 170.0, 0, TAU, 40, Color("#96d0e3", 0.18), 3.0)
+		draw_arc(player + Vector2(0, 10), _chill_r(), 0, TAU, 40, Color("#96d0e3", 0.18), 3.0)
 	_draw_fx()
 	if charge_t > 0.15:
 		# charging: a ring that fills, then pulses once it's ready
@@ -1002,14 +1081,19 @@ func _draw_hud(n: Node2D) -> void:
 	else:
 		UI.text(n, "Haul", Vector2(hx, 42), 17, UI.TEXT)
 		UI.res_icons(n, Vector2(hx + 46, 26), haul, Game.RESOURCE_KEYS)
-	if player.x > EXIT_X - W:
-		UI.title(n, "HOME", _screen(Vector2(EXIT_X + 35, 420)), 22, UI.ACCENT, true)
-	else:
-		UI.title(n, "HOME >>", Vector2(W - 70, 420), 20, UI.ACCENT, true)
-	if not guest.is_empty():
+	var gate_label := "HOME" if boss == null or in_arena else "GATE"
+	if boss != null and not in_arena and player.x > LEVEL_W - W:
+		UI.title(n, "GATE", _screen(Vector2(LEVEL_W - 35, 420)), 22, boss.hud_color(), true)
+	elif player.x > exit_x - W and (boss == null or (in_arena and boss.defeated)):
+		UI.title(n, "HOME", _screen(Vector2(exit_x + 35, 420)), 22, UI.ACCENT, true)
+	elif not (in_arena and _boss_live()):
+		UI.title(n, gate_label + " >>", Vector2(W - 70, 420), 20, UI.ACCENT, true)
+	if fade_t > 0.0:
+		n.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(fade_t / 0.6, 0.0, 1.0)))
+	if not guest.is_empty() and not guest.get("waiting", false):
 		var g: Dictionary = Data.guests[guest.id]
 		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), _screen(guest.pos + Vector2(0, -78)), 15, UI.TEXT, true, true)
-	if boss != null and not boss.defeated:
+	if boss != null and not boss.defeated and in_arena:
 		var bx := W / 2.0 - 200.0
 		var col := boss.hud_color()
 		UI.title(n, str(boss.spec.name).to_upper(), Vector2(W / 2.0, 98), 24, col, true)

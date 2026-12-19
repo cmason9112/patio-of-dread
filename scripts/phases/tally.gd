@@ -60,7 +60,10 @@ func _ready() -> void:
 	var first: Button = null
 	for fid in offer:
 		var f: Dictionary = Data.favors[fid]
-		var b := UI.button(self, "%s\n%s" % [f.name, f.desc], Vector2(x, 370), Vector2(360, 140), _choose.bind(fid), true)
+		var have := Game.favor_count(fid)
+		var title := str(f.name) if have == 0 else "%s  (level %d)" % [f.name, have + 1]
+		var desc := str(f.desc) if have == 0 else "%s Stacks: you have %d." % [f.desc, have]
+		var b := UI.button(self, "%s\n%s" % [title, desc], Vector2(x, 370), Vector2(360, 140), _choose.bind(fid), true)
 		if first == null:
 			first = b
 		x += 380
