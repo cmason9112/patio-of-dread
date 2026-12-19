@@ -81,7 +81,7 @@ const PATTERNS := ["scattered", "clusters", "trail", "edges"]
 const FLOOR_TOP := TOP + 180.0     # the painted scenery along the top edge stays clear of loot
 const FLOOR_BOTTOM := H - 60.0
 const PILE_GAP := 64.0             # piles never sit on top of each other
-const TALL := ["dead_tree", "lamp_post", "patio/scarecrow"]
+const TALL := ["dead_tree", "lamp_post", "patio/scarecrow", "signpost", "birdhouse", "corn_shock"]
 const WEATHER_NOTE := {
 	"clear": "", "fog": "Fog rolled in. Pests won't spot you until you're close.",
 	"drizzle": "A cold drizzle. Pests are sluggish today.", "windy": "Windy! The gusts blew extra stuff around.",
@@ -91,6 +91,8 @@ const LANDMARK_R := {
 	"boulder": 52.0, "old_well": 46.0, "stump": 36.0, "wheelbarrow": 50.0, "dead_tree": 28.0,
 	"lamp_post": 14.0, "mailbox": 16.0, "news_box": 20.0, "patio/hay_bale": 36.0, "patio/scarecrow": 20.0,
 	"patio/jack_o_lantern": 22.0, "patio/tombstone": 28.0, "bosses/grave_mound": 32.0,
+	"apple_crate": 46.0, "apple_tub": 56.0, "mum_barrel": 34.0, "barrel": 30.0, "crates": 50.0, "corn_shock": 28.0,
+	"signpost": 14.0, "birdhouse": 12.0, "plant_stand": 38.0, "watering_can": 26.0, "bistro_set": 54.0,
 }
 
 var boss_types := {
@@ -271,6 +273,22 @@ func _push_out(pos: Vector2, pad: float) -> Vector2:
 	return pos
 
 
+func _add_overlay() -> void:
+	## A painted light layer (lamp glow, haze, canopy) added over the outing's screens.
+	var name := "overlay/" + str(zone.id)
+	if not Art.has(name):
+		return
+	var o := Node2D.new()
+	o.z_index = 20
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	o.material = mat
+	o.draw.connect(func():
+		for i in (2 if boss != null else 3):
+			Art.frame(o, name, Rect2(W * i, 0, W, H), Color(1, 1, 1, 0.55)))
+	add_child(o)
+
+
 func _floor_end() -> float:
 	## Where the gathering ground stops: before the arena on a boss day.
 	return ARENA_X - 80.0 if Game.boss_today() != "" else EXIT_X - 160.0
@@ -279,6 +297,7 @@ func _floor_end() -> float:
 func _build_room() -> void:
 	var rng := Game.rng
 	_plan_day(rng)
+	_add_overlay()
 	var loot: Dictionary = zone.loot
 	var bag: Array = []
 	for k in loot:

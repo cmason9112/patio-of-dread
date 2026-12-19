@@ -1015,7 +1015,7 @@ func _draw_world(n: Node2D) -> void:
 				var alert := false
 				for d in dogs:
 					alert = alert or d.state == "loose"
-				Art.sprite_xy(n, "pests/beagle_%d" % (int(anim_t * 8.0) % 2 if alert else 0), calvin_pos,
+				Art.sprite_xy(n, ("pests/beagle_%d" % (int(anim_t * 8.0) % 2) if alert or not Art.has("pests/beagle_sit") else "pests/beagle_sit"), calvin_pos,
 					Vector2(-0.55, 0.55 * (1.0 + 0.02 * sin(anim_t * 2.0))))
 			"david":
 				Art.puppet(n, "david", david + Vector2(0, 26), 0.7, {"t": anim_t, "walk": 1.0 if david_moving else 0.0,

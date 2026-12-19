@@ -190,12 +190,15 @@ def use_painted():
     for f in sorted((HERE / 'painted').rglob('*.png')):
         name = f.relative_to(HERE / 'painted').with_suffix('').as_posix()
         im = Image.open(f).convert('RGBA')
-        if name.startswith('bg/'):
+        if name.startswith(('bg/', 'overlay/')):
             im = im.resize((1280, 720), Image.LANCZOS)
         out = OUT / f'{name}.png'
         out.parent.mkdir(parents=True, exist_ok=True)
         im.save(out)
-        manifest['sprites'][name] = {'offset': [0.0, 0.0] if name.startswith('bg/') else [-im.width / 2, -im.height], 'size': [im.width, im.height]}
+        flat = name.startswith(('bg/', 'overlay/', 'patio/deck_'))
+        # sprites stand on their base, a little above the bottom (the painted contact shadow and leaves)
+        foot = 0.97 if name.startswith('characters/') else 0.92
+        manifest['sprites'][name] = {'offset': [0.0, 0.0] if flat else [round(-im.width / 2, 1), round(-im.height * foot, 1)], 'size': [im.width, im.height]}
         n += 1
     return n
 

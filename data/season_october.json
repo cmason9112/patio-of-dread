@@ -242,7 +242,12 @@
     "patio/jack_o_lantern",
     "patio/hay_bale",
     "patio/scarecrow",
-    "lamp_post"
+    "lamp_post",
+    "mum_barrel",
+    "watering_can",
+    "birdhouse",
+    "plant_stand",
+    "bench"
    ],
    "weather": {
     "clear": 3,
@@ -273,7 +278,12 @@
     "patio/scarecrow",
     "patio/jack_o_lantern",
     "stump",
-    "leaf_pile"
+    "leaf_pile",
+    "apple_crate",
+    "apple_tub",
+    "corn_shock",
+    "barrel",
+    "crates"
    ],
    "weather": {
     "clear": 2,
@@ -304,7 +314,12 @@
     "trash_cans",
     "parked_car",
     "mailbox",
-    "patio/jack_o_lantern"
+    "patio/jack_o_lantern",
+    "mum_barrel",
+    "barrel",
+    "crates",
+    "signpost",
+    "bistro_set"
    ],
    "weather": {
     "clear": 2,
@@ -335,7 +350,10 @@
     "old_well",
     "patio/tombstone",
     "bosses/grave_mound",
-    "leaf_pile"
+    "leaf_pile",
+    "signpost",
+    "birdhouse",
+    "crates"
    ],
    "weather": {
     "clear": 1,

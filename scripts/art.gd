@@ -136,6 +136,9 @@ static func frame(ci: CanvasItem, name: String, rect: Rect2, tint: Color = Color
 ##   facing: 1 or -1, head: alternate head image, cheer: 0..1 (arms up),
 ##   squash: vertical squash, tint: Color, sit: bool (tucks the legs).
 static func puppet(ci: CanvasItem, cid: String, pos: Vector2, scale: float = 1.0, pose: Dictionary = {}) -> void:
+	if has("characters/%s_full" % cid):
+		_painted_body(ci, cid, pos, scale, pose)
+		return
 	var ch: Dictionary = manifest().get("characters", {}).get(cid, {})
 	if ch.is_empty():
 		return
@@ -176,6 +179,30 @@ static func puppet(ci: CanvasItem, cid: String, pos: Vector2, scale: float = 1.0
 		var local := Transform2D(a, pv) * Transform2D(0.0, -pv + lift.get(key, Vector2.ZERO))
 		ci.draw_set_transform_matrix(base * local)
 		ci.draw_texture(tex(img), offset(img), tint)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## A painted character drawn whole: a walking bob and lean, breathing, cheering hop.
+static func _painted_body(ci: CanvasItem, cid: String, pos: Vector2, scale: float, pose: Dictionary) -> void:
+	var img := "characters/%s_full" % cid
+	var t: float = pose.get("t", 0.0)
+	var walk: float = pose.get("walk", 0.0)
+	var facing: float = pose.get("facing", 1.0)
+	var cheer: float = pose.get("cheer", 0.0)
+	var tint: Color = pose.get("tint", Color.WHITE)
+	var bounce := -absf(sin(t * 11.0)) * 6.0 * walk - absf(sin(t * 7.0)) * 10.0 * cheer
+	var lean := sin(t * 11.0) * 0.06 * walk
+	var sq: float = pose.get("squash", 0.0) + sin(t * 2.2) * 0.012
+	shadow(ci, pos, 34.0 * scale, 0.25)
+	ci.draw_set_transform(pos + Vector2(0, bounce * scale), lean, Vector2(scale * facing, scale * (1.0 - sq)))
+	var tx := tex(img)
+	var off := offset(img)
+	if pose.get("sit", false):
+		# seated: the chair hides the legs, so only the top of the body shows, lowered onto the seat
+		var keep := tx.get_height() * 0.62
+		ci.draw_texture_rect_region(tx, Rect2(off + Vector2(0, tx.get_height() * 0.38 - 6), Vector2(tx.get_width(), keep)), Rect2(0, 0, tx.get_width(), keep), tint)
+	else:
+		ci.draw_texture(tx, off, tint)
 	ci.draw_set_transform(Vector2.ZERO)
 
 

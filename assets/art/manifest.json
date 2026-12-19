@@ -2190,12 +2190,12 @@
   },
   "pickups/pumpkins": {
    "offset": [
-    -26.8,
-    -33.6
+    -23.5,
+    -46.0
    ],
    "size": [
-    54,
-    42
+    47,
+    50
    ]
   },
   "pickups/fabric": {
@@ -2220,22 +2220,22 @@
   },
   "pickups/candy": {
    "offset": [
-    -32.8,
-    -43.6
+    -22.5,
+    -49.7
    ],
    "size": [
-    61,
-    51
+    45,
+    54
    ]
   },
   "pickups/ecto": {
    "offset": [
-    -19.8,
-    -40.6
+    -21.5,
+    -46.0
    ],
    "size": [
-    40,
-    47
+    43,
+    50
    ]
   },
   "pickups/tape": {
@@ -2250,12 +2250,12 @@
   },
   "pests/feral_inflatable_0": {
    "offset": [
-    -48.6,
-    -77.6
+    -34.0,
+    -82.8
    ],
    "size": [
-    93,
-    85
+    68,
+    90
    ]
   },
   "pests/lawn_flamingo_0": {
@@ -2280,22 +2280,22 @@
   },
   "pests/beagle_0": {
    "offset": [
-    -39.8,
-    -47.2
+    -46.0,
+    -55.2
    ],
    "size": [
     92,
-    56
+    60
    ]
   },
   "pests/feral_inflatable_1": {
    "offset": [
-    -42.6,
-    -72.6
+    -34.0,
+    -82.8
    ],
    "size": [
-    92,
-    80
+    68,
+    90
    ]
   },
   "pests/lawn_flamingo_1": {
@@ -2320,12 +2320,12 @@
   },
   "pests/beagle_1": {
    "offset": [
-    -39.8,
-    -47.2
+    -46.0,
+    -55.2
    ],
    "size": [
     92,
-    56
+    60
    ]
   },
   "pests/crow_0": {
@@ -2460,22 +2460,22 @@
   },
   "bosses/gourd_king": {
    "offset": [
-    -39.8,
-    -112.8
+    -55.0,
+    -115.0
    ],
    "size": [
-    80,
-    121
+    110,
+    125
    ]
   },
   "bosses/rewinder": {
    "offset": [
-    -42.0,
-    -90.2
+    -55.0,
+    -99.4
    ],
    "size": [
-    84,
-    101
+    110,
+    108
    ]
   },
   "bosses/grave_mound": {
@@ -2490,72 +2490,72 @@
   },
   "bosses/flaming_pumpkin": {
    "offset": [
-    -12.8,
-    -39.6
+    -21.0,
+    -44.2
    ],
    "size": [
-    26,
-    43
+    42,
+    48
    ]
   },
   "patio/lawn_chair": {
    "offset": [
-    -31.8,
-    -61.0
+    -30.0,
+    -71.8
    ],
    "size": [
-    64,
-    71
+    60,
+    78
    ]
   },
   "patio/old_couch": {
    "offset": [
-    -45.8,
-    -61.0
+    -50.0,
+    -69.0
    ],
    "size": [
-    92,
-    73
+    100,
+    75
    ]
   },
   "patio/hay_bale": {
    "offset": [
-    -37.8,
-    -59.0
+    -44.0,
+    -58.0
    ],
    "size": [
-    82,
-    70
+    88,
+    63
    ]
   },
   "patio/snack_table": {
    "offset": [
-    -38.8,
-    -49.0
+    -45.0,
+    -70.8
    ],
    "size": [
-    78,
-    60
+    90,
+    77
    ]
   },
   "patio/cider_cauldron": {
    "offset": [
-    -36.8,
-    -88.0
+    -33.5,
+    -84.6
    ],
    "size": [
-    74,
-    98
+    67,
+    92
    ]
   },
   "patio/jack_o_lantern": {
    "offset": [
-    -25.8,
-    -51.0
+    -30.5,
+    -57.0
    ],
    "size": [
-    52,
-    60
+    61,
+    62
    ]
   },
   "patio/tombstone": {
@@ -2580,12 +2580,12 @@
   },
   "patio/string_lights": {
    "offset": [
-    -42.8,
-    -76.0
+    -46.0,
+    -83.7
    ],
    "size": [
-    83,
-    83
+    92,
+    91
    ]
   },
   "patio/heat_lamp": {
@@ -2620,12 +2620,12 @@
   },
   "patio/scarecrow": {
    "offset": [
-    -36.8,
-    -114.0
+    -47.0,
+    -115.0
    ],
    "size": [
-    75,
-    123
+    94,
+    125
    ]
   },
   "patio/pumpkin_throne": {
@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -67.0
+    -102.0
    ],
    "size": [
     100,
-    79
+    114
    ]
   },
   "patio/static_antenna": {
@@ -2680,12 +2680,12 @@
   },
   "patio/fire_pit": {
    "offset": [
-    -45.6,
-    -37.8
+    -52.5,
+    -92.9
    ],
    "size": [
-    91,
-    49
+    105,
+    101
    ]
   },
   "patio/flames_0": {
@@ -2720,12 +2720,12 @@
   },
   "patio/woodpile": {
    "offset": [
-    -47.6,
-    -53.0
+    -46.0,
+    -81.9
    ],
    "size": [
-    95,
-    65
+    92,
+    89
    ]
   },
   "patio/log": {
@@ -2950,132 +2950,132 @@
   },
   "landmarks/mailbox": {
    "offset": [
-    -24.0,
-    -74.0
+    -25.0,
+    -77.3
    ],
    "size": [
-    57,
-    82
+    50,
+    84
    ]
   },
   "landmarks/trash_cans": {
    "offset": [
-    -48.0,
-    -62.0
+    -55.0,
+    -82.8
    ],
    "size": [
-    104,
-    72
+    110,
+    90
    ]
   },
   "landmarks/parked_car": {
    "offset": [
-    -102.0,
-    -100.0
+    -105.0,
+    -166.5
    ],
    "size": [
-    204,
-    115
+    210,
+    181
    ]
   },
   "landmarks/leaf_pile": {
    "offset": [
-    -64.0,
-    -73.0
+    -75.0,
+    -132.5
    ],
    "size": [
-    149,
-    83
+    150,
+    144
    ]
   },
   "landmarks/giant_pumpkin": {
    "offset": [
-    -72.0,
-    -110.0
+    -80.0,
+    -133.4
    ],
    "size": [
-    144,
-    125
+    160,
+    145
    ]
   },
   "landmarks/wheelbarrow": {
    "offset": [
-    -59.0,
-    -75.0
+    -70.0,
+    -106.7
    ],
    "size": [
-    139,
-    88
+    140,
+    116
    ]
   },
   "landmarks/bench": {
    "offset": [
-    -62.0,
-    -65.0
+    -65.0,
+    -100.3
    ],
    "size": [
-    124,
-    75
+    130,
+    109
    ]
   },
   "landmarks/lamp_post": {
    "offset": [
-    -24.0,
-    -142.0
+    -28.5,
+    -147.2
    ],
    "size": [
-    53,
-    150
+    57,
+    160
    ]
   },
   "landmarks/news_box": {
    "offset": [
-    -22.0,
-    -59.0
+    -22.5,
+    -73.6
    ],
    "size": [
-    44,
-    67
+    45,
+    80
    ]
   },
   "landmarks/stump": {
    "offset": [
-    -37.0,
-    -52.0
+    -50.0,
+    -74.5
    ],
    "size": [
-    81,
-    62
+    100,
+    81
    ]
   },
   "landmarks/boulder": {
    "offset": [
-    -55.0,
-    -56.0
+    -57.5,
+    -73.6
    ],
    "size": [
-    110,
-    66
+    115,
+    80
    ]
   },
   "landmarks/dead_tree": {
    "offset": [
-    -41.0,
-    -179.0
+    -100.0,
+    -181.2
    ],
    "size": [
-    82,
-    189
+    200,
+    197
    ]
   },
   "landmarks/old_well": {
    "offset": [
-    -49.0,
-    -119.0
+    -55.5,
+    -119.6
    ],
    "size": [
-    98,
-    129
+    111,
+    130
    ]
   },
   "bg/backyard_dusk": {
@@ -3146,6 +3146,186 @@
    "size": [
     800,
     120
+   ]
+  },
+  "characters/david_full": {
+   "offset": [
+    -44.5,
+    -155.2
+   ],
+   "size": [
+    89,
+    160
+   ]
+  },
+  "characters/groundskeeper_full": {
+   "offset": [
+    -52.5,
+    -147.4
+   ],
+   "size": [
+    105,
+    152
+   ]
+  },
+  "characters/matt_full": {
+   "offset": [
+    -41.5,
+    -163.0
+   ],
+   "size": [
+    83,
+    168
+   ]
+  },
+  "landmarks/apple_crate": {
+   "offset": [
+    -50.0,
+    -73.6
+   ],
+   "size": [
+    100,
+    80
+   ]
+  },
+  "landmarks/apple_tub": {
+   "offset": [
+    -60.0,
+    -91.1
+   ],
+   "size": [
+    120,
+    99
+   ]
+  },
+  "landmarks/barrel": {
+   "offset": [
+    -27.0,
+    -73.6
+   ],
+   "size": [
+    54,
+    80
+   ]
+  },
+  "landmarks/birdhouse": {
+   "offset": [
+    -30.0,
+    -115.0
+   ],
+   "size": [
+    60,
+    125
+   ]
+  },
+  "landmarks/bistro_set": {
+   "offset": [
+    -62.5,
+    -80.0
+   ],
+   "size": [
+    125,
+    87
+   ]
+  },
+  "landmarks/corn_shock": {
+   "offset": [
+    -44.5,
+    -119.6
+   ],
+   "size": [
+    89,
+    130
+   ]
+  },
+  "landmarks/crates": {
+   "offset": [
+    -57.5,
+    -89.2
+   ],
+   "size": [
+    115,
+    97
+   ]
+  },
+  "landmarks/mum_barrel": {
+   "offset": [
+    -36.5,
+    -78.2
+   ],
+   "size": [
+    73,
+    85
+   ]
+  },
+  "landmarks/plant_stand": {
+   "offset": [
+    -39.5,
+    -87.4
+   ],
+   "size": [
+    79,
+    95
+   ]
+  },
+  "landmarks/signpost": {
+   "offset": [
+    -36.5,
+    -119.6
+   ],
+   "size": [
+    73,
+    130
+   ]
+  },
+  "landmarks/watering_can": {
+   "offset": [
+    -35.0,
+    -52.4
+   ],
+   "size": [
+    70,
+    57
+   ]
+  },
+  "overlay/cul_de_sac": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "overlay/old_town": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "overlay/pumpkin_patch": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "pests/beagle_sit": {
+   "offset": [
+    -40.0,
+    -71.8
+   ],
+   "size": [
+    80,
+    78
    ]
   }
  },

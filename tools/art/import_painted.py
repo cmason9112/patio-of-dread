@@ -1,0 +1,134 @@
+"""Bring Chris's illustrated art into tools/art/painted/, ready for build.py.
+
+    python3 tools/art/import_painted.py <folder of source images>
+
+Each entry of ART maps a source file name to a game image name and its size
+in the game: backgrounds are fitted to 1280x720, sprites are cut out (white
+backgrounds removed if they have no transparency), trimmed and scaled so
+their longest side matches the size given. build.py then swaps them in for
+the code-drawn images of the same name."""
+import pathlib, sys
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE / 'painted'
+
+BG = 'bg'
+ART = {
+    # ---- outing screens: _a/_b are the two lead-in screens, the bare name is the home screen
+    'input_file_0.png': ('bg/culdesac_a', BG), 'input_file_24.png': ('bg/culdesac_b', BG), 'input_file_12.png': ('bg/culdesac', BG),
+    'input_file_1.png': ('bg/pumpkin_patch_a', BG), 'input_file_25.png': ('bg/pumpkin_patch_b', BG), 'input_file_13.png': ('bg/pumpkin_patch', BG),
+    'input_file_2.png': ('bg/old_town_a', BG), 'input_file_26.png': ('bg/old_town_b', BG), 'input_file_14.png': ('bg/old_town', BG),
+    'input_file_3.png': ('bg/hollow_woods_a', BG), 'input_file_27.png': ('bg/hollow_woods_b', BG), 'input_file_15.png': ('bg/hollow_woods', BG),
+    'input_file_16.png': ('bg/arena_black_matt', BG), 'input_file_4.png': ('bg/arena_gourd_king', BG), 'input_file_17.png': ('bg/arena_be_kind_rewind', BG),
+    'input_file_5.png': ('bg/backyard_dusk', BG),
+    'input_file_28.png': ('overlay/cul_de_sac', BG), 'input_file_29.png': ('overlay/pumpkin_patch', BG), 'input_file_30.png': ('overlay/old_town', BG),
+    # ---- landmarks (longest side in game pixels)
+    'input_file_34.png': ('landmarks/mailbox', 84), 'input_file_35.png': ('landmarks/trash_cans', 110), 'input_file_36.png': ('landmarks/parked_car', 210),
+    'input_file_37.png': ('landmarks/leaf_pile', 150), 'input_file_38.png': ('landmarks/giant_pumpkin', 160), 'input_file_39.png': ('landmarks/wheelbarrow', 140),
+    'input_file_40.png': ('landmarks/bench', 130), 'input_file_41.png': ('landmarks/lamp_post', 160), 'input_file_42.png': ('landmarks/news_box', 80),
+    'input_file_43.png': ('landmarks/stump', 100), 'input_file_19.png': ('landmarks/boulder', 115), 'input_file_44.png': ('landmarks/dead_tree', 200),
+    'input_file_45.png': ('landmarks/old_well', 130),
+    # extra landmarks from this batch
+    'input_file_53.png': ('landmarks/apple_crate', 100), 'input_file_54.png': ('landmarks/apple_tub', 120), 'input_file_55.png': ('landmarks/mum_barrel', 85),
+    'input_file_60.png': ('landmarks/barrel', 80), 'input_file_61.png': ('landmarks/crates', 115), 'input_file_63.png': ('landmarks/corn_shock', 130),
+    'input_file_66.png': ('landmarks/signpost', 130), 'input_file_69.png': ('landmarks/birdhouse', 125), 'input_file_67.png': ('landmarks/plant_stand', 95),
+    'input_file_68.png': ('landmarks/watering_can', 70), 'input_file_64.png': ('landmarks/bistro_set', 125),
+    # ---- patio pieces and the patio set
+    'input_file_46.png': ('patio/lawn_chair', 78), 'input_file_47.png': ('patio/old_couch', 100), 'input_file_48.png': ('patio/hay_bale', 88),
+    'input_file_49.png': ('patio/snack_table', 90), 'input_file_50.png': ('patio/cider_cauldron', 92), 'input_file_51.png': ('patio/jack_o_lantern', 62),
+    'input_file_56.png': ('patio/string_lights', 92), 'input_file_57.png': ('patio/scarecrow', 125), 'input_file_52.png': ('patio/fire_pit', 105),
+    'input_file_59.png': ('patio/woodpile', 92),
+    # ---- pickups
+    'input_file_7.png': ('pickups/pumpkins', 50), 'input_file_70.png': ('pickups/candy', 54), 'Gemini_Generated_Image_5f153d78bd46b554.jpeg': ('pickups/ecto', 50),
+    # ---- pests and boss props
+    'input_file_8.png': ('pests/feral_inflatable_0', 90), 'input_file_9.png': ('bosses/gourd_king', 125), 'input_file_21.png': ('bosses/rewinder', 110),
+    'Gemini_Generated_Image_0afd063e0710660c.jpeg': ('bosses/flaming_pumpkin', 48),
+    # ---- characters, whole body (drawn whole instead of as puppet parts)
+    'input_file_10.png': ('characters/david_full', 160), 'input_file_11.png': ('characters/matt_full', 168),
+    'Gemini_Generated_Image_04b6d1a5be325db4.jpeg': ('characters/groundskeeper_full', 152),
+}
+# pieces cut from a sheet: (source, box in source pixels, name, size)
+CROPS = [
+    ('input_file_22.png', (60, 950, 420, 1210), 'pests/beagle_0', 92),     # Calvin running
+    ('input_file_22.png', (460, 950, 780, 1210), 'pests/beagle_sit', 80),  # Calvin sitting
+    ('input_file_33.png', (0, 0, 704, 704), 'patio/deck_0', None),
+    ('input_file_33.png', (704, 0, 1408, 704), 'patio/deck_1', None),
+]
+
+
+# animation frames that only have one painted pose yet: the same image stands in for both
+COPIES = [('pests/beagle_0', 'pests/beagle_1'), ('pests/feral_inflatable_0', 'pests/feral_inflatable_1')]
+
+
+def night(im):
+    """The backyard at night: the dusk painting, darkened and pushed toward moonlit violet."""
+    from PIL import ImageEnhance
+    im = ImageEnhance.Brightness(im.convert('RGB')).enhance(0.42)
+    return Image.blend(im, Image.new('RGB', im.size, (40, 30, 70)), 0.28)
+
+
+def cut_white(im, tol=232):
+    """Make the white background transparent: only near-white pixels connected to the border go."""
+    im = im.convert('RGBA')
+    px = im.convert('RGB')
+    w, h = im.size
+    mask = Image.eval(px.convert('L'), lambda v: 255 if v >= tol else 0)
+    # near-white must also be unsaturated
+    r, g, b = px.split()
+    spread = Image.eval(Image.merge('RGB', (r, g, b)).convert('HSV').split()[1], lambda s: 255 if s < 28 else 0)
+    mask = Image.composite(mask, Image.new('L', im.size, 0), spread)
+    seeds = [(x, 0) for x in range(0, w, 12)] + [(x, h - 1) for x in range(0, w, 12)] + [(0, y) for y in range(0, h, 12)] + [(w - 1, y) for y in range(0, h, 12)]
+    for s in seeds:
+        if mask.getpixel(s) == 255:
+            ImageDraw.floodfill(mask, s, 128)
+    bgm = Image.eval(mask, lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    alpha = Image.eval(bgm, lambda v: 255 - v)
+    im.putalpha(ImageChops.multiply(alpha, im.getchannel('A')))
+    return im
+
+
+def sprite(im, size):
+    if im.mode != 'RGBA' or im.getchannel('A').getextrema()[0] == 255:
+        im = cut_white(im)
+    a = im.getchannel('A').point(lambda v: 255 if v > 24 else 0)
+    im = im.crop(a.getbbox())
+    if size:
+        k = size / max(im.size)
+        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    return im
+
+
+def main(src):
+    src = pathlib.Path(src)
+    n = 0
+    for f, (name, size) in ART.items():
+        p = src / f
+        if not p.exists():
+            print('missing', f)
+            continue
+        im = Image.open(p)
+        im = im.convert('RGB').resize((1280, 720), Image.LANCZOS) if size == BG else sprite(im, size)
+        out = OUT / f'{name}.png'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.save(out)
+        n += 1
+    for f, box, name, size in CROPS:
+        im = Image.open(src / f).crop(box)
+        im = sprite(im, size) if size else im.convert('RGB').resize((84, 84), Image.LANCZOS)
+        out = OUT / f'{name}.png'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.save(out)
+        n += 1
+    for a, b in COPIES:
+        if (OUT / f'{a}.png').exists():
+            Image.open(OUT / f'{a}.png').save(OUT / f'{b}.png')
+            n += 1
+    if (OUT / 'bg/backyard_dusk.png').exists():
+        night(Image.open(OUT / 'bg/backyard_dusk.png')).save(OUT / 'bg/backyard_night.png')
+        n += 1
+    print(f'imported {n} images into {OUT}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
