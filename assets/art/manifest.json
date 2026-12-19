@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -102.0
+    -67.0
    ],
    "size": [
     100,
-    114
+    79
    ]
   },
   "patio/static_antenna": {
@@ -3146,6 +3146,36 @@
    "size": [
     800,
     120
+   ]
+  },
+  "bg/arena_black_matt_open": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/arena_gourd_king_open": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
+  "bg/arena_groundskeeper_open": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
    ]
   },
   "bg/level_culdesac": {

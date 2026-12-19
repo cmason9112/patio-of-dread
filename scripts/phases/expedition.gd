@@ -197,6 +197,22 @@ func _set_bounds() -> void:
 	var boss_day := Game.boss_today() != ""
 	world_w = LEVEL_W + (W if boss_day else 0.0)
 	exit_x = world_w - 70.0
+	if boss_day:
+		# a painted arena says where its right gate is
+		exit_x = arena_x + float(_arena_spec().get("exit", W - 70.0))
+
+
+## The open ground of a painted arena, in the arena's own coordinates (bosses stay on it).
+func _arena_floor() -> Rect2:
+	var sp := _arena_spec()
+	if not sp.has("entry"):
+		return Rect2(0, TOP, W - 70.0, H - TOP)
+	var top := float(sp.get("top", 200)) + 30.0
+	return Rect2(190.0, top, float(sp.exit) - 260.0, 580.0 - top)
+
+
+func _arena_spec() -> Dictionary:
+	return Data.solids.get("bg/arena_" + Game.boss_today(), {})
 
 
 func _level_name() -> String:
@@ -358,7 +374,7 @@ func _build_room() -> void:
 	if not cands.is_empty():
 		var gid: String = cands[rng.randi_range(0, cands.size() - 1)]
 		# on a boss day the guest waits outside the arena's far gate, seen once the boss is down
-		var gp := Vector2(exit_x - 90, rng.randf_range(300, 600))
+		var gp := Vector2(exit_x - 90, rng.randf_range(300, 600) if bid == "" else 400.0)
 		for t in 20:
 			if not _blocked(gp + Vector2(0, 26), 30.0):
 				break
@@ -539,10 +555,13 @@ func _enter_arena() -> void:
 
 func _arena_entry(y: float) -> Vector2:
 	## Where David steps in through the arena's left gate: the open ground nearest his row.
-	var best := Vector2(arena_x + 110.0, 440.0)
+	var e: Array = _arena_spec().get("entry", [110, y])
+	var ex := arena_x + float(e[0])
+	var ey := float(e[1])
+	var best := Vector2(ex, 440.0)
 	for dy in range(0, 400, 16):
 		for sgn in [1.0, -1.0]:
-			var p := Vector2(arena_x + 110.0, clampf(y + dy * sgn, TOP + 120.0, H - 60.0))
+			var p := Vector2(ex, clampf(ey + dy * sgn, TOP + 120.0, H - 60.0))
 			if not _blocked(p + Vector2(0, 26), 10.0):
 				return p
 	return best
@@ -604,7 +623,7 @@ func _boss(delta: float) -> void:
 		if boss_phase_heard > 0:
 			Audio.sfx("boss_phase", -4.0, 0.0)
 		boss_phase_heard = boss.phase
-	boss.update(delta, _local(player), Rect2(0, TOP, W - 70.0, H - TOP))
+	boss.update(delta, _local(player), _arena_floor())
 	for e in boss.pop_events():
 		_say(e)
 		if boss.id == "black_matt" and (e == "*whistle*" or e.begins_with("Calvin")):
