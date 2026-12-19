@@ -2100,22 +2100,22 @@
   },
   "static/static_day1": {
    "offset": [
-    -107.0,
-    -209.0
+    -112.5,
+    -206.1
    ],
    "size": [
-    214,
-    239
+    225,
+    224
    ]
   },
   "static/static_day31": {
    "offset": [
-    -135.0,
-    -256.0
+    -136.5,
+    -266.8
    ],
    "size": [
-    282,
-    286
+    273,
+    290
    ]
   },
   "echoes/static": {
@@ -2661,11 +2661,11 @@
   "patio/coffin_couch": {
    "offset": [
     -49.8,
-    -67.0
+    -102.0
    ],
    "size": [
     100,
-    79
+    114
    ]
   },
   "patio/static_antenna": {
@@ -3218,6 +3218,16 @@
     720
    ]
   },
+  "characters/asa_full": {
+   "offset": [
+    -36.5,
+    -163.0
+   ],
+   "size": [
+    73,
+    168
+   ]
+  },
   "characters/chris_full": {
    "offset": [
     -35.5,
@@ -3230,12 +3240,32 @@
   },
   "characters/david_full": {
    "offset": [
-    -44.5,
+    -28.0,
+    -160.0
+   ],
+   "size": [
+    56,
+    165
+   ]
+  },
+  "characters/ellen_full": {
+   "offset": [
+    -37.5,
     -155.2
    ],
    "size": [
-    89,
+    75,
     160
+   ]
+  },
+  "characters/gary_full": {
+   "offset": [
+    -33.5,
+    -168.8
+   ],
+   "size": [
+    67,
+    174
    ]
   },
   "characters/groundskeeper_full": {
@@ -3248,6 +3278,26 @@
     152
    ]
   },
+  "characters/jackson_full": {
+   "offset": [
+    -34.5,
+    -161.0
+   ],
+   "size": [
+    69,
+    166
+   ]
+  },
+  "characters/james_full": {
+   "offset": [
+    -28.0,
+    -151.3
+   ],
+   "size": [
+    56,
+    156
+   ]
+  },
   "characters/jesse_full": {
    "offset": [
     -35.5,
@@ -3258,14 +3308,74 @@
     162
    ]
   },
-  "characters/matt_full": {
+  "characters/jill_full": {
    "offset": [
-    -50.5,
+    -22.5,
+    -155.2
+   ],
+   "size": [
+    45,
+    160
+   ]
+  },
+  "characters/karen_full": {
+   "offset": [
+    -33.0,
+    -151.3
+   ],
+   "size": [
+    66,
+    156
+   ]
+  },
+  "characters/katie_full": {
+   "offset": [
+    -33.5,
     -163.0
    ],
    "size": [
-    101,
+    67,
     168
+   ]
+  },
+  "characters/matt_full": {
+   "offset": [
+    -37.0,
+    -163.0
+   ],
+   "size": [
+    74,
+    168
+   ]
+  },
+  "characters/peter_full": {
+   "offset": [
+    -42.5,
+    -157.1
+   ],
+   "size": [
+    85,
+    162
+   ]
+  },
+  "characters/phillip_full": {
+   "offset": [
+    -32.0,
+    -155.2
+   ],
+   "size": [
+    64,
+    160
+   ]
+  },
+  "characters/terry_full": {
+   "offset": [
+    -25.5,
+    -145.5
+   ],
+   "size": [
+    51,
+    150
    ]
   },
   "landmarks/apple_crate": {
@@ -3426,6 +3536,36 @@
    "size": [
     80,
     78
+   ]
+  },
+  "static/static_stage2": {
+   "offset": [
+    -120.0,
+    -213.4
+   ],
+   "size": [
+    240,
+    232
+   ]
+  },
+  "static/static_stage3": {
+   "offset": [
+    -109.0,
+    -237.4
+   ],
+   "size": [
+    218,
+    258
+   ]
+  },
+  "static/static_stage4": {
+   "offset": [
+    -117.5,
+    -252.1
+   ],
+   "size": [
+    235,
+    274
    ]
   }
  },

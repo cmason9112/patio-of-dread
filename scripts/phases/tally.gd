@@ -84,7 +84,11 @@ func _process(delta: float) -> void:
 func _draw_art(n: Node2D) -> void:
 	## The Static, a little bigger every night it is fed.
 	var grow := clampf(Game.entity_power / float(Data.season.final_goal), 0.0, 1.0)
-	var look := "static/static_day31" if grow > 0.5 else "static/static_day1"
+	# five painted stages, from a shy knot of TV snow to the Halloween giant
+	var stages := ["static/static_day1", "static/static_stage2", "static/static_stage3", "static/static_stage4", "static/static_day31"]
+	var look: String = stages[clampi(int(grow * 5.0), 0, 4)]
+	if not Art.has(look):
+		look = "static/static_day31" if grow > 0.5 else "static/static_day1"
 	Art.sprite(n, look, Vector2(1080, 680 + sin(t * 1.4) * 5.0), 0.8 + 0.5 * grow, Color(1, 1, 1, 0.7 + 0.3 * grow))
 
 
