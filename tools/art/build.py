@@ -153,7 +153,7 @@ for k, f in scenes.SCENES.items():
 
 # ---------------------------------------------------------------- collision footprints
 # (written after the arenas are drawn: the cemetery's stones are placed at random)
-(ROOT / 'data' / 'solids.json').write_text(json.dumps({**solids.PANELS, **arenas.ARENA_SOLIDS, **{k: v for k, v in solids.PAINTED.items() if (HERE / 'painted' / (k + '.png')).exists()}}, indent=1))
+(ROOT / 'data' / 'solids.json').write_text(json.dumps({**solids.PANELS, **arenas.ARENA_SOLIDS, **{k: v for k, v in {**solids.PAINTED, **solids.LEVELS}.items() if (HERE / 'painted' / (k + '.png')).exists()}}, indent=1))
 
 
 # ---------------------------------------------------------------- render + crop

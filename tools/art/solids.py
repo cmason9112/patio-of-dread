@@ -77,6 +77,20 @@ PAINTED.update({
         ['r', 0, 340, 105, 380], ['r', 1170, 330, 110, 390], ['r', 100, 690, 1180, 30], ['e', 1040, 600, 40, 14]]},
 })
 
+# whole-level strips (3840x720), stitched from Chris's sections by stitch_level.py
+LEVELS = {
+    'bg/level_culdesac': {'top': 300, 'floor': 404, 'sx': 1.0, 'solids': [
+        ['r', 0, 300, 2725, 84],              # porches, picket fences and hedges along the sidewalk
+        ['r', 2540, 280, 190, 45],            # the last porch and its steps
+        ['e', 3010, 292, 80, 14],             # the shrubs and maple by the back fence
+        ['e', 3612, 296, 7, 5],               # mailbox 123
+        ['r', 3780, 240, 60, 90],             # hedge right of the home gate
+        # the low stone wall along the street, with gaps to the sidewalk
+        ['r', 0, 578, 705, 44], ['r', 908, 578, 965, 44], ['r', 2078, 578, 917, 44], ['r', 2995, 540, 60, 82],
+        ['r', 3700, 545, 140, 77],
+    ]},
+}
+
 PANELS = {
     'bg/culdesac_a': {'top': 236, 'solids': [
         ['r', 44, 214, 252, 32], ['r', 804, 214, 252, 32], ['e', 400, 250, 62, 14],

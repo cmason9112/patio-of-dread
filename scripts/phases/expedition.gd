@@ -84,6 +84,7 @@ var stuck_t := 0.0
 var later: Array = []             # messages waiting their turn at the bottom of the screen
 const PATTERNS := ["scattered", "clusters", "trail", "edges"]
 const FLOOR_TOP := TOP + 180.0     # the painted scenery along the top edge stays clear of loot
+var floor_top := FLOOR_TOP        # a painted level strip can say its open ground starts lower ("floor")
 const FLOOR_BOTTOM := H - 60.0
 const PILE_GAP := 64.0             # piles never sit on top of each other
 const TALL := ["dead_tree", "lamp_post", "patio/scarecrow", "signpost", "birdhouse", "corn_shock", "pumpkin_display"]
@@ -223,7 +224,7 @@ func _plan_day(rng: RandomNumberGenerator) -> void:
 	if weather == "fog":
 		aggro = AGGRO * 0.65
 	for i in rng.randi_range(4, 6):
-		clusters.append(Vector2(rng.randf_range(300, _floor_end() - 80), rng.randf_range(FLOOR_TOP + 60, FLOOR_BOTTOM - 60)))
+		clusters.append(Vector2(rng.randf_range(300, _floor_end() - 80), rng.randf_range(floor_top + 60, FLOOR_BOTTOM - 60)))
 	var kinds: Array = zone.get("landmarks", [])
 	if not kinds.is_empty():
 		var want := rng.randi_range(7, 10)
@@ -263,6 +264,7 @@ func _painted_solids() -> void:
 		var ox := arena_x if names[i].begins_with("bg/arena_") else W * i
 		if strip:
 			ox = 0.0
+			floor_top = maxf(FLOOR_TOP, float(spec.get("floor", FLOOR_TOP)))
 		# the row of houses, hedges or shops along the top: a wall at David's feet
 		solids.append({"r": Rect2(ox, 0, LEVEL_W if strip else W, float(spec.get("top", 200)))})
 		for s in spec.get("solids", []):
@@ -302,7 +304,7 @@ func _push_out(pos: Vector2, pad: float) -> Vector2:
 func _add_overlay() -> void:
 	## A painted light layer (lamp glow, haze, canopy) added over the outing's screens.
 	var name := "overlay/" + str(zone.id)
-	if not Art.has(name):
+	if not Art.has(name) or Art.has(_level_name()):   # the old per-screen light layer doesn't fit a level strip
 		return
 	var o := Node2D.new()
 	o.z_index = 20
@@ -376,7 +378,7 @@ func _free_spot(rng: RandomNumberGenerator, anywhere: bool = false) -> Vector2:
 	var pos := Vector2.ZERO
 	for t in 20:
 		var x := rng.randf_range(200, _floor_end())
-		pos = Vector2(x, rng.randf_range(FLOOR_TOP, FLOOR_BOTTOM))
+		pos = Vector2(x, rng.randf_range(floor_top, FLOOR_BOTTOM))
 		if not anywhere:
 			match pattern:
 				"clusters":
@@ -385,9 +387,9 @@ func _free_spot(rng: RandomNumberGenerator, anywhere: bool = false) -> Vector2:
 				"trail":
 					pos.y = 400.0 + sin(x / 420.0 + clusters[0].x) * 190.0 + rng.randf_range(-60, 60)
 				"edges":
-					pos.y = rng.randf_range(FLOOR_TOP, FLOOR_TOP + 110) if rng.randf() < 0.5 else rng.randf_range(FLOOR_BOTTOM - 110, FLOOR_BOTTOM)
+					pos.y = rng.randf_range(floor_top, floor_top + 90) if rng.randf() < 0.5 else rng.randf_range(FLOOR_BOTTOM - 110, FLOOR_BOTTOM)
 		pos.x = clampf(pos.x, 200.0, _floor_end())
-		pos.y = clampf(pos.y, FLOOR_TOP, FLOOR_BOTTOM)
+		pos.y = clampf(pos.y, floor_top, FLOOR_BOTTOM)
 		if not _blocked(pos, 26.0) and (anywhere or not _crowded(pos)):
 			break
 	return pos
