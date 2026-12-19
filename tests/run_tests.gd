@@ -278,6 +278,9 @@ func _friends(Data, Game) -> void:
 		Game.chat_with("asa")
 	_check(Game.helper_for("fire", ["asa"]) == "asa", "friends help with their area")
 	_check(Game.helper_for("fire", ["jackson"]) == "", "only the right friend helps")
+	# Katie is the scaredy cat now (Jackson is just jumpy), and she's still a superfan
+	_check(Data.guests.katie.get("scaredy", false) and Data.guests.katie.quirk == "superfan", "Katie: scaredy superfan")
+	_check(Data.guests.jackson.quirk == "jumpy", "Jackson: jumpy")
 
 
 func _preshow(Data, Game) -> void:

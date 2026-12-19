@@ -966,7 +966,7 @@ func _scare_moment() -> void:
 		if g.trip != "":
 			continue
 		var gd: Dictionary = Data.guests[g.id]
-		var k: float = g.mood / 100.0 * (1.6 if gd.quirk == "jumpy" else 1.0)
+		var k: float = g.mood / 100.0 * (1.6 if gd.quirk == "jumpy" or gd.get("scaredy", false) else 1.0)
 		gain += 6.0 * k
 		g.jump = 0.5
 		_pop(g.pos + Vector2(Game.rng.randf_range(-10, 10), -80), ["AAH!", "EEK!", "NOPE!", "WHOA!"][Game.rng.randi_range(0, 3)], Color("#ff7fbf"))

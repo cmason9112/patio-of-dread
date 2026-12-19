@@ -462,6 +462,8 @@ func mood_rate(gid: String, film: Dictionary, ctx: Dictionary) -> float:
 		r -= 1.0
 	if g.quirk == "jumpy" and dread() >= 14.0:
 		r -= 0.08 * (dread() - 13.0)   # only a really dreadful patio rattles him
+	if g.get("scaredy", false) and dread() >= 8.0:
+		r -= 0.15 * (dread() - 7.0)    # Katie: a spooky patio gets to her
 	if not ctx.get("seated", true):
 		r -= 1.2 if g.need == "seat" else 0.6
 	if float(ctx.get("fire", 60.0)) < 20.0:
@@ -494,7 +496,7 @@ func vibes_rate(moods: Dictionary, film: Dictionary) -> float:
 	for gid in moods:
 		var m := float(moods[gid]) / 100.0
 		total += m * 1.0
-		if Data.guests[gid].quirk == "jumpy" and film.dread >= 3:
+		if (Data.guests[gid].quirk == "jumpy" or Data.guests[gid].get("scaredy", false)) and film.dread >= 3:
 			total += 0.3 * m
 	return total * (1.0 + mod("vibes"))
 

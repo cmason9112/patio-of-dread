@@ -88,7 +88,8 @@
    "ability": {
     "area": "hype",
     "text": "Hypes up every scene: more vibes while David watches"
-   }
+   },
+   "scaredy": true
   },
   {
    "id": "jackson",
@@ -159,6 +160,7 @@
   "runner": "Restocks the snack table on their own when it empties.",
   "superfan": "Big mood boost when the film matches their genre.",
   "firebug": "Feeds the fire on their own, sometimes with things that should not burn.",
-  "jumpy": "Jumps at the scary parts for extra vibes. Only gets rattled when the patio's Dread is very high."
+  "jumpy": "Jumps at the scary parts for extra vibes. Only gets rattled when the patio's Dread is very high.",
+  "scaredy": "Also a scaredy cat: loses mood when the patio's Dread is high, but adds extra vibes when she jumps."
  }
 }
