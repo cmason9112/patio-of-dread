@@ -51,8 +51,11 @@ var candles: Dictionary = {}       # jack-o'-lantern cell -> seconds of candle l
 var arrivals: Array = []           # guests still on their way: [delay, guest]
 var arrive_t := 0.0
 var screamed := -1                 # film index whose jump scare already landed
-var preshow := 30.0                # seconds of pre-show left; 0 once the film starts
-const PRESHOW_LEN := 30.0
+var preshow := 1.0                 # above 0 while the pre-show runs; 0 once David starts the film
+var preshow_t := 0.0               # seconds the pre-show has run
+var preshow_ready := false         # David has been nudged to start the show
+const PRESHOW_NUDGE := 75.0        # after this long, prompt to start even if some guests are unmet
+const PRESHOW_AUTO := 30.0         # the autopilot starts the film after this long
 const GATE := Vector2(40, 470)
 const CANDLE_TIME := 40.0
 const TOT_PATIENCE := 15.0
@@ -122,7 +125,7 @@ func _ready() -> void:
 		calvin_pos = Vector2(ORIGIN.x - 34, ORIGIN.y + Data.grid.rows * CELL - 100)
 	_setup_scene()
 	_pick_lead()
-	_say("Pre-show! Guests are arriving. Chat with them (E), then press Enter to start the movie.")
+	_say("Pre-show! Guests are arriving. Take your time and chat with everyone (E). Press Enter when you want David to start the movie.")
 
 
 func _pick_lead() -> void:
@@ -716,7 +719,7 @@ func _arrivals(delta: float) -> void:
 ## Before the first film: guests arrive and mingle, David chats with them, and
 ## then everyone heads to their seats.
 func _preshow(delta: float) -> void:
-	preshow -= delta
+	preshow_t += delta
 	_arrivals(delta)
 	for g in guests:
 		if g.trip == "mingle":
@@ -726,9 +729,17 @@ func _preshow(delta: float) -> void:
 	var all_done := arrivals.is_empty()
 	for g in guests:
 		all_done = all_done and g.chatted
-	if all_done and preshow > 3.0:
-		preshow = 3.0   # everyone's been greeted: start soon
-	if preshow <= 0.0 or (not auto and Input.is_action_just_pressed("confirm")):
+	# no clock runs out: David starts the film when the player says so, with a
+	# nudge once everyone's been greeted (or the pre-show has gone on a while)
+	if not preshow_ready and not talking and ((all_done and preshow_t > 4.0) or preshow_t > PRESHOW_NUDGE):
+		preshow_ready = true
+		_say("Everyone's had a chance to catch up. Press Enter when you're ready to start the show!" if all_done
+			else "The crowd's getting restless. Press Enter to start the show when you're ready.")
+		_pop(Vector2(640, 300), "Ready for the show? Press Enter", UI.ACCENT)
+	if auto:
+		if preshow_t >= PRESHOW_AUTO or (all_done and preshow_t > 3.0):
+			_start_show()
+	elif talk_lock <= 0.0 and Input.is_action_just_pressed("confirm"):
 		_start_show()
 
 
@@ -1054,8 +1065,13 @@ func _draw_film_clock(n: Node2D) -> void:
 	var left := maxf(0.0, film_len - film_t)
 	var label := "INTERMISSION" if intermission > 0.0 else "FILM %d/%d" % [film_i + 1, films.size()]
 	if preshow > 0.0:
-		UI.text(n, "PRE-SHOW · Enter to start", r.position + Vector2(r.size.x / 2.0, 20), 13, UI.QUIET, true)
-		UI.title(n, "SHOWTIME %d:%02d" % [int(preshow) / 60, int(preshow) % 60], r.position + Vector2(r.size.x / 2.0, 50), 21, UI.ACCENT, true)
+		var met := 0
+		for g in guests:
+			met += 1 if g.get("chatted", false) else 0
+		UI.text(n, "PRE-SHOW · %d/%d greeted" % [met, guests.size() + arrivals.size()], r.position + Vector2(r.size.x / 2.0, 20), 13, UI.QUIET, true)
+		var pulse := 0.6 + 0.4 * absf(sin(anim_t * 3.0)) if preshow_ready else 1.0
+		UI.title(n, "ENTER: SHOWTIME", r.position + Vector2(r.size.x / 2.0, 50), 19,
+			Color(UI.ACCENT, pulse) if preshow_ready else UI.QUIET, true)
 		return
 	UI.text(n, label, r.position + Vector2(r.size.x / 2.0, 20), 14, UI.QUIET, true)
 	var col := Color("#7cf2a0") if left > 10.0 else Color("#ffb347")
