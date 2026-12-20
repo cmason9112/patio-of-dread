@@ -3148,6 +3148,16 @@
     120
    ]
   },
+  "bg/arena_be_kind_rewind_open": {
+   "offset": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    720
+   ]
+  },
   "bg/arena_black_matt_open": {
    "offset": [
     0.0,

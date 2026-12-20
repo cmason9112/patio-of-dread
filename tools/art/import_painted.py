@@ -89,6 +89,9 @@ ART = {
     'Gemini_Generated_Image_1e76b76526a77b81.jpeg': ('pests/dog_1', 105),         # trotting
     'Gemini_Generated_Image_9003dd54ec6dbcce.jpeg': ('pests/grabbing_hand_0', 100),  # open claw
     'Gemini_Generated_Image_5ccd1a824458dbd3.jpeg': ('pests/grabbing_hand_1', 89),   # fist
+    # ---- the Be Kind Rewind video lot arena (gates shut, then the right gate open after the win)
+    'Gemini_Generated_Image_bb2c9d7e93398219.jpeg': ('bg/arena_be_kind_rewind', BG),
+    'Gemini_Generated_Image_7068c5bb1ed21c7a.jpeg': ('bg/arena_be_kind_rewind_open', BG),
 }
 # pieces cut from a sheet: (source, box in source pixels, name, size)
 CROPS = [

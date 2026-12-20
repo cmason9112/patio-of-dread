@@ -130,6 +130,12 @@ ARENAS = {
         ['r', 0, 450, 100, 150], ['r', 0, 590, 1280, 130],            # corn along the bottom
     ] + _fence([(300, 240), (215, 300)]) + _fence([(150, 460), (100, 590)])
       + _fence([(980, 240), (1065, 300)]) + _fence([(1145, 455), (1200, 590)])},
+    'bg/arena_be_kind_rewind': {'top': 290, 'sx': 1.0, 'entry': [215, 420], 'exit': 1170, 'solids': [
+        ['r', 0, 280, 95, 340],                                         # beyond the shut left gate
+        ['r', 1205, 250, 75, 250],                                      # the street beyond the right gate
+        ['r', 0, 615, 1280, 105],                                       # the chain-link fence and wall along the bottom
+    ] + _fence([(255, 290), (160, 352), (100, 470), (40, 615)])         # left wall, the shut gate in the middle
+      + _fence([(1025, 290), (1118, 352)]) + _fence([(1178, 480), (1240, 615)])},
     'bg/arena_groundskeeper': {'top': 280, 'sx': 1.0, 'entry': [205, 400], 'exit': 1150, 'solids': [
         ['r', 530, 240, 240, 62],                                       # the mausoleum steps
         ['e', 290, 325, 45, 12], ['e', 990, 325, 45, 12],             # stumps with jack-o'-lanterns
