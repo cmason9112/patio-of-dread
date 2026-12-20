@@ -14,6 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'painted'
 
 BG = 'bg'
+SCREEN = 'screen'   # the wide movie screen: widened to fit the night's picture (wide_screen)
 ART = {
     # ---- outing screens: _a/_b are the two lead-in screens, the bare name is the home screen
     'input_file_0.png': ('bg/culdesac_a', BG), 'input_file_24.png': ('bg/culdesac_b', BG), 'input_file_12.png': ('bg/culdesac', BG),
@@ -45,7 +46,13 @@ ART = {
     'Gemini_Generated_Image_558a06ddae8ce7ea.jpeg': ('patio/neon_sign', 100), 'Gemini_Generated_Image_3b46028448a4618a.jpeg': ('patio/popcorn_machine', 112),
     'Gemini_Generated_Image_c0e04dffc58b42ca.jpeg': ('patio/static_antenna', 130), 'Gemini_Generated_Image_fdfe5f51c120ceb6.jpeg': ('patio/coffin_couch', 110),
     # ---- pickups
-    'input_file_7.png': ('pickups/pumpkins', 50), 'input_file_70.png': ('pickups/candy', 54), 'Gemini_Generated_Image_5f153d78bd46b554.jpeg': ('pickups/ecto', 50),
+    'Gemini_Generated_Image_95f558d19c63cd17.jpeg': ('pickups/pumpkins', 54), 'Gemini_Generated_Image_5db44ac5f3d45fe4.jpeg': ('pickups/wood', 62),
+    'Gemini_Generated_Image_37811b825c95147b.jpeg': ('pickups/fabric', 54), 'Gemini_Generated_Image_e0e9d47500f99e33.jpeg': ('pickups/parts', 56),
+    'Gemini_Generated_Image_e7308e9ab3d4e9d5.jpeg': ('pickups/tape', 56),
+    'Gemini_Generated_Image_c74e1b274daab821.jpeg': ('patio/projector', 70), 'Gemini_Generated_Image_473e9865513ff0dc.jpeg': ('bosses/grave_mound', 72),
+    'Gemini_Generated_Image_8f634bc7ae7b36f0.jpeg': ('patio/screen', SCREEN),
+    # (input_file_7.png, the old pumpkin pile, gave way to the burlap sack)
+    'input_file_70.png': ('pickups/candy', 54), 'Gemini_Generated_Image_5f153d78bd46b554.jpeg': ('pickups/ecto', 50),
     # ---- pests and boss props
     'input_file_8.png': ('pests/feral_inflatable_0', 90), 'input_file_9.png': ('bosses/gourd_king', 125), 'input_file_21.png': ('bosses/rewinder', 110),
     'Gemini_Generated_Image_0afd063e0710660c.jpeg': ('bosses/flaming_pumpkin', 48),
@@ -193,6 +200,53 @@ def pumpkin_display():
     c.crop(c.getbbox()).save(OUT / 'landmarks/pumpkin_display.png')
 
 
+def wide_screen(im, sheet=(572, 108), sheet_top=138):
+    """The painted movie screen, made as wide as the night's picture (564x100 above the
+    deck): the posts stay as painted and a slice of the middle repeats until the sheet is
+    wide enough. Rows of padding put the sheet's top sheet_top px above the sprite's foot
+    (painted sprites stand at 92% of their height)."""
+    import numpy as np
+    im = cut_white(im, holes_out=False)        # the sheet stays: a white border round the picture
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+    # the sheet: the longest run of bright cloth down the middle column and across the middle row
+    lum = np.asarray(im.convert('L'))
+    h, w = lum.shape
+
+    def run(line):
+        best, start, cur = (0, 0), None, 0
+        for i, v in enumerate(list(line) + [0]):
+            if v > 205:
+                start = i if start is None else start
+            elif start is not None:
+                if i - start > best[1] - best[0]:
+                    best = (start, i)
+                start = None
+        return best
+    y0, y1 = run(lum[:, w // 2])
+    x0, x1 = run(lum[(y0 + y1) // 2])
+    k = sheet[1] / (y1 - y0)
+    im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
+    x0, x1, y0 = round(x0 * k), round(x1 * k), round(y0 * k)
+    w, h = im.size
+    need = sheet[0] - (x1 - x0)
+    if need > 0:
+        left, right = im.crop((0, 0, w // 2, h)), im.crop((w // 2, 0, w, h))
+        strip = im.crop((w // 2 - 60, 0, w // 2 + 60, h))
+        out = Image.new('RGBA', (w + need, h))
+        out.alpha_composite(left, (0, 0))
+        x = w // 2
+        while x < w // 2 + need:
+            out.alpha_composite(strip, (x, 0))
+            x += strip.width
+        out.alpha_composite(right, (w // 2 + need, 0))
+        im = out
+    # foot at 92% of the height: pad so the sheet's top lands sheet_top above it
+    H = round((y0 + sheet_top) / 0.92)
+    pad = Image.new('RGBA', (im.width, max(H, im.height)))
+    pad.alpha_composite(im, (0, 0))
+    return pad
+
+
 def main(src):
     src = pathlib.Path(src)
     n = 0
@@ -202,7 +256,12 @@ def main(src):
             print('missing', f)
             continue
         im = Image.open(p)
-        im = im.convert('RGB').resize((1280, 720), Image.LANCZOS) if size == BG else sprite(im, size, name)
+        if size == BG:
+            im = im.convert('RGB').resize((1280, 720), Image.LANCZOS)
+        elif size == SCREEN:
+            im = wide_screen(im)
+        else:
+            im = sprite(im, size, name)
         out = OUT / f'{name}.png'
         out.parent.mkdir(parents=True, exist_ok=True)
         im.save(out)
