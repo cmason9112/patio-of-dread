@@ -39,6 +39,11 @@ ART = {
     'input_file_49.png': ('patio/snack_table', 90), 'input_file_50.png': ('patio/cider_cauldron', 92), 'input_file_51.png': ('patio/jack_o_lantern', 62),
     'input_file_56.png': ('patio/string_lights', 92), 'input_file_57.png': ('patio/scarecrow', 125), 'input_file_52.png': ('patio/fire_pit', 105),
     'input_file_59.png': ('patio/woodpile', 92),
+    'Gemini_Generated_Image_8fe619b70e23c9b7.jpeg': ('patio/tombstone', 84), 'Gemini_Generated_Image_b65478d4010f6111.jpeg': ('patio/fog_machine', 92),
+    'Gemini_Generated_Image_2668a2c11bbe3192.jpeg': ('patio/pumpkin_throne', 118), 'Gemini_Generated_Image_63000d157046da99.jpeg': ('patio/static_shrine', 96),
+    'Gemini_Generated_Image_7658945f1e9eb321.jpeg': ('patio/generator', 92), 'Gemini_Generated_Image_9bc59c30e59eedaa.jpeg': ('patio/heat_lamp', 115),
+    'Gemini_Generated_Image_558a06ddae8ce7ea.jpeg': ('patio/neon_sign', 100), 'Gemini_Generated_Image_3b46028448a4618a.jpeg': ('patio/popcorn_machine', 112),
+    'Gemini_Generated_Image_c0e04dffc58b42ca.jpeg': ('patio/static_antenna', 130), 'Gemini_Generated_Image_fdfe5f51c120ceb6.jpeg': ('patio/coffin_couch', 110),
     # ---- pickups
     'input_file_7.png': ('pickups/pumpkins', 50), 'input_file_70.png': ('pickups/candy', 54), 'Gemini_Generated_Image_5f153d78bd46b554.jpeg': ('pickups/ecto', 50),
     # ---- pests and boss props
