@@ -67,6 +67,7 @@ var toll_night := false
 var halloween := false
 var talking := false               # a pre-show conversation is open
 var talk_lock := 0.0               # a moment after it closes, so the closing key press doesn't interact
+var report := {"helped": {}, "lost": {}, "watch_s": 0.0}   # for the midnight summary
 var watching := false             # David has sat back to enjoy the show (time runs faster)
 var help_t: Dictionary = {}        # area -> seconds until the friend who covers it steps in
 const HELP_DELAY := 4.0            # friends take a moment, so David is quicker when he's on it
@@ -136,7 +137,8 @@ func _ready() -> void:
 		calvin_pos = Vector2(ORIGIN.x - 34, ORIGIN.y + Data.grid.rows * CELL - 100)
 	_setup_scene()
 	_pick_lead()
-	_say("Pre-show! Guests are arriving. Take your time and chat with everyone (E). Press Enter when you want David to start the movie.")
+	_say("Pre-show! Guests are arriving. Take your time and chat with everyone (%s). Press %s when you want David to start the movie." % [Settings.btn("interact"), Settings.btn("confirm")])
+	_tip("preshow", "The pre-show. Walk up to each guest and chat (%s): every chat brings a gift and a heart of loyalty. Three chats with someone make them a friend who helps out during the movie. Take as long as you like, then press %s to start the film." % [Settings.btn("interact"), Settings.btn("confirm")])
 
 
 func _pick_lead() -> void:
@@ -224,8 +226,12 @@ func _process(delta: float) -> void:
 	_candles(delta)
 	_guests(delta)
 	_scare_moment()
+	if watching:
+		report.watch_s += delta
 	if not glitch:
 		film_t += delta
+	else:
+		_lose("glitch_s", delta)
 	if film_t >= film_len:
 		film_i += 1
 		film_t = 0.0
@@ -380,8 +386,8 @@ func _set_watching(on: bool) -> void:
 	Engine.time_scale = WATCH_SPEED if on else 1.0
 	if on:
 		var gaps := _unmanaged()
-		_say("David sits back to enjoy the show. %s (Enter or move to get up.)" % (
-			"Your friends have everything covered!" if gaps.is_empty() else "Nobody's on: %s." % ", ".join(gaps)))
+		_say("David sits back to enjoy the show. %s (%s or move to get up.)" % [
+			"Your friends have everything covered!" if gaps.is_empty() else "Nobody's on: %s." % ", ".join(gaps), Settings.btn("confirm")])
 	else:
 		_say("Back on your feet.")
 
@@ -424,52 +430,103 @@ func _watch_bonus() -> float:
 		return 1.0
 	var k := 1.1
 	for area in ["laughs", "hype"]:
-		if Game.helper_for(area, _present()) != "":
-			k += 0.15
+		var gid := Game.helper_for(area, _present())
+		if gid != "":
+			k += 0.3 if Game.is_best_friend(gid) else 0.15
 	return k
+
+
+func _best(area: String, here: Array) -> bool:
+	var gid := Game.helper_for(area, here)
+	return gid != "" and Game.is_best_friend(gid)
 
 
 func _helpers(delta: float) -> void:
 	var here := _present()
-	_help("fire", fuel < 45.0 and int(Game.resources.wood) > 0, here, delta, func():
-		Game.resources.wood = int(Game.resources.wood) - 1
-		fuel = minf(100.0, fuel + 28.0)
-		Audio.sfx("log", -6.0, 0.15))
+	var best_fire := _best("fire", here)
+	_help("fire", fuel < (55.0 if best_fire else 45.0) and int(Game.resources.wood) > 0, here, delta, func():
+		var logs := mini(2 if best_fire else 1, int(Game.resources.wood))
+		Game.resources.wood = int(Game.resources.wood) - logs
+		fuel = minf(100.0, fuel + 25.0 * logs)
+		Audio.sfx("log", -6.0, 0.15)
+		return logs)
 	for kind in ["snack", "drink"]:
 		var key := "candy" if kind == "snack" else "pumpkins"
 		var low = null
 		for cell in tables:
 			if tables[cell].kind == kind and tables[cell].count <= 1:
 				low = cell
-		_help(kind + "s", low != null and int(Game.resources[key]) > 0, here, delta, func(): _restock(low))
+		var area: String = kind + "s"
+		var full := _best(area, here)
+		_help(area, low != null and int(Game.resources[key]) > 0, here, delta, func():
+			_restock(low)
+			if full:
+				while tables[low].count < tables[low].cap and int(Game.resources[key]) > 0:
+					_restock(low)
+			return 1)
 	var perched: bool = not crows.is_empty() and not crows.leaving and crows.pos.distance_to(_cell_center(crows.cell) + Vector2(0, -34)) < 2.0
 	_help("crows", perched, here, delta, func():
 		crows.leaving = true
+		if _best("crows", here):
+			_no_more("crows")
 		Audio.sfx("swing", -8.0)
-		Audio.sfx("caw", -10.0, 0.1))
-	_help("karen", _karen_here(), here, delta, func(): karen.leaving = true)
+		Audio.sfx("caw", -10.0, 0.1)
+		return 1)
+	_help("karen", _karen_here(), here, delta, func():
+		karen.leaving = true
+		if _best("karen", here):
+			_no_more("karen")
+		return 1)
 	var loose := dogs.filter(func(d): return d.state == "loose")
 	_help("dogs", not loose.is_empty(), here, delta, func():
 		for d in dogs:
-			d.state = "fleeing")
-	_help("tots", not tots.is_empty() and not tots.leaving and int(Game.resources.candy) > 0, here, delta, func(): _treat())
+			d.state = "fleeing"
+		if _best("dogs", here):
+			_no_more("dogs")
+		return 1)
+	var own_candy := _best("tots", here)
+	_help("tots", not tots.is_empty() and not tots.leaving and (own_candy or int(Game.resources.candy) > 0), here, delta, func():
+		if own_candy:
+			Game.resources.candy = int(Game.resources.candy) + 1   # his own candy: _treat takes it straight back
+		_treat()
+		return 1)
 	_help("tv", glitch, here, delta, func():
 		glitch = false
-		Audio.sfx("tv_fixed", -6.0))
+		Audio.sfx("tv_fixed", -6.0)
+		return 1)
+	var two := _best("wisps", here)
 	_help("wisps", not wisps.is_empty(), here, delta, func():
-		wisps.pop_front()
-		vibes += 5.0
-		Audio.sfx("wisp_catch", -6.0, 0.15), 1.2)
-	var out = null
+		var n := mini(2 if two else 1, wisps.size())
+		for i in n:
+			wisps.pop_front()
+		vibes += 5.0 * n
+		Audio.sfx("wisp_catch", -6.0, 0.15)
+		return n, 1.2)
+	var out: Array = []
 	for cell in candles:
 		if candles[cell] <= 0.0:
-			out = cell
-	_help("candles", out != null, here, delta, func():
-		candles[out] = CANDLE_TIME
-		Audio.sfx("candle", -8.0))
+			out.append(cell)
+	var all_candles := _best("candles", here)
+	_help("candles", not out.is_empty(), here, delta, func():
+		var lit := out if all_candles else [out[0]]
+		for cell in lit:
+			candles[cell] = CANDLE_TIME
+		Audio.sfx("candle", -8.0)
+		return lit.size())
 
 
-## One friend's job: once the problem has waited HELP_DELAY seconds, they fix it.
+func _lose(key: String, amount: float) -> void:
+	report.lost[key] = float(report.lost.get(key, 0.0)) + amount
+
+
+## A best friend's way of dealing with something: it doesn't come back tonight.
+func _no_more(kind: String) -> void:
+	if ev_timers.has(kind):
+		ev_timers[kind].left = 0
+
+
+## One friend's job: once the problem has waited a moment (shorter for a best
+## friend), they fix it. `fix` returns how many things it handled, for the report.
 func _help(area: String, needed: bool, here: Array, delta: float, fix: Callable, wait: float = HELP_DELAY) -> void:
 	if not needed:
 		help_t.erase(area)
@@ -477,11 +534,16 @@ func _help(area: String, needed: bool, here: Array, delta: float, fix: Callable,
 	var gid := Game.helper_for(area, here)
 	if gid == "":
 		return
+	if Game.is_best_friend(gid):
+		wait = 0.5 if area == "tv" else minf(wait, 2.0)
 	help_t[area] = float(help_t.get(area, wait)) - delta
 	if help_t[area] > 0.0:
 		return
 	help_t.erase(area)
-	fix.call()
+	var n = fix.call()
+	var mine: Dictionary = report.helped.get(gid, {})
+	mine[area] = int(mine.get(area, 0)) + (int(n) if n != null else 1)
+	report.helped[gid] = mine
 	for g in guests:
 		if g.id == gid:
 			_pop(g.pos + Vector2(0, -80), "%s %s" % [Data.guests[gid].name, HELP_SAYS[area]], Color("#9ee34a"))
@@ -556,6 +618,8 @@ func _fire(delta: float) -> void:
 			fuel += 15.0
 			_say("%s tossed something into the fire..." % Data.guests[g.id].name)
 	fuel = clamp(fuel, 0.0, 100.0)
+	if fuel < 20.0:
+		_lose("cold_s", delta)
 
 
 ## Night events (Karen, the loose dogs, the TV glitch) run on timers: each
@@ -604,6 +668,7 @@ func _events(delta: float) -> void:
 		if auto:
 			print("AUTOTEST event=karen day=%d" % Game.day)
 	if _karen_here():
+		_lose("karen_s", delta)
 		karen.pos = karen.pos.move_toward(_screen_center() + Vector2(-120, 80), 70.0 * delta)
 	elif not karen.is_empty():
 		# shooed: she storms back the way she came
@@ -639,6 +704,7 @@ func _events(delta: float) -> void:
 			for cell in tables:
 				if _cell_center(cell) == goal and tables[cell].count > 0:
 					tables[cell].count -= 1
+					_lose("dog_snacks", 1)
 	_later_events(delta)
 	# an overloaded power strip makes the TV glitch sooner
 	var overload: float = max(0.0, Game.power_use() - Game.power_supply())
@@ -656,7 +722,7 @@ func _later_events(delta: float) -> void:
 		var cell: Vector2i = cells[Game.rng.randi_range(0, cells.size() - 1)]
 		crows = {"cell": cell, "t": 3.0, "leaving": false, "pos": _cell_center(cell) + Vector2(-400, -260)}
 		Audio.sfx("caw", -10.0, 0.1)
-		_say("Crows! They're after the %s. Shoo them (E at the table)." % ("snacks" if tables[cell].kind == "snack" else "cider"))
+		_say("Crows! They're after the %s. Shoo them (%s at the table)." % ["snacks" if tables[cell].kind == "snack" else "cider", Settings.btn("interact")])
 		if auto:
 			print("AUTOTEST event=crows day=%d" % Game.day)
 	if not crows.is_empty():
@@ -674,12 +740,13 @@ func _later_events(delta: float) -> void:
 					var t: Dictionary = tables[crows.cell]
 					if t.count > 0:
 						t.count -= 1
+						_lose("crow_snacks", 1)
 						_pop(perch + Vector2(0, -30), "CAW", Color("#d6d0e0"))
 						Audio.sfx("caw", -13.0, 0.1)
 	if tots.is_empty() and _event_due("tots", delta, 1.0):
 		tots = {"pos": GATE + Vector2(-60, 0), "t": TOT_PATIENCE, "leaving": false, "paid": false}
 		Audio.sfx("doorbell", -6.0, 0.0)
-		_say("Trick-or-treaters at the gate! Give them candy (E) before they get ideas.")
+		_say("Trick-or-treaters at the gate! Give them candy (%s) before they get ideas." % Settings.btn("interact"))
 		if auto:
 			print("AUTOTEST event=tots day=%d" % Game.day)
 	if not tots.is_empty():
@@ -693,6 +760,7 @@ func _later_events(delta: float) -> void:
 			if tots.t <= 0.0:
 				tots.leaving = true
 				tp = true
+				_lose("tp", 1)
 				Audio.sfx("tp", -4.0)
 				for g in guests:
 					g.mood = maxf(0.0, g.mood - 8.0)
@@ -718,6 +786,7 @@ func _later_events(delta: float) -> void:
 		if w.pos.distance_to(goal) < 18.0:
 			wisps.erase(w)
 			target_g.mood = maxf(0.0, target_g.mood - 10.0)
+			_lose("wisp_hits", 1)
 			_pop(goal + Vector2(0, -20), "-10", Color("#ff7fbf"))
 
 
@@ -755,6 +824,8 @@ func _guests(delta: float) -> void:
 			"hungry": g.want == "snack" and hungry, "thirsty": g.want == "drink" and thirsty,
 			"candles": _lit_candles(), "karen": _karen_here(), "glitch": glitch, "next_to_pair": _next_to_pair(g),
 		}
+		if ctx.hungry or ctx.thirsty:
+			_lose("hungry_s", delta)
 		g.mood = clamp(g.mood + Game.mood_rate(g.id, film, ctx) * delta, 0.0, 100.0)
 		if g.mood <= 0.0:
 			guests.erase(g)
@@ -878,14 +949,24 @@ func _preshow(delta: float) -> void:
 	# nudge once everyone's been greeted (or the pre-show has gone on a while)
 	if not preshow_ready and not talking and ((all_done and preshow_t > 4.0) or preshow_t > PRESHOW_NUDGE):
 		preshow_ready = true
-		_say("Everyone's had a chance to catch up. Press Enter when you're ready to start the show!" if all_done
-			else "The crowd's getting restless. Press Enter to start the show when you're ready.")
-		_pop(Vector2(640, 300), "Ready for the show? Press Enter", UI.ACCENT)
+		var go := Settings.btn("confirm")
+		_say(("Everyone's had a chance to catch up. Press %s when you're ready to start the show!" if all_done
+			else "The crowd's getting restless. Press %s to start the show when you're ready.") % go)
+		_pop(Vector2(640, 300), "Ready for the show? Press %s" % go, UI.ACCENT)
 	if auto:
 		if preshow_t >= PRESHOW_AUTO or (all_done and preshow_t > 3.0):
 			_start_show()
 	elif talk_lock <= 0.0 and Input.is_action_just_pressed("confirm"):
 		_start_show()
+
+
+## A how-to-play card, the first time; the night waits while it's open.
+func _tip(key: String, text: String) -> void:
+	var card := Settings.show_tip(self, key, text, func():
+		talking = false
+		talk_lock = 0.3)
+	if card != null:
+		talking = true
 
 
 func _start_show() -> void:
@@ -897,6 +978,7 @@ func _start_show() -> void:
 	for g in guests:
 		g.trip = "back"
 	_say("Now showing: %s" % _film().title)
+	_tip("watch", "Showtime. Keep the fire fed from the woodpile, restock the tables, and deal with pests and Karen (%s). Or press %s to sit back and watch: time runs 3x faster, your friends handle their own jobs, and anything nobody covers goes unmanaged. The midnight summary shows how it went." % [Settings.btn("interact"), Settings.btn("confirm")])
 
 
 func _chat(g: Dictionary) -> void:
@@ -924,8 +1006,13 @@ func _chat(g: Dictionary) -> void:
 	if r.film != "":
 		gift += " And a tape: %s!" % Data.films[r.film].title
 	lines.append({"who": "n", "text": gift + "  (+1 heart)"})
-	if int(Game.affinity.get(g.id, 0)) == Game.FRIEND_AT and not Game.ability(g.id).is_empty():
-		lines.append({"who": "n", "text": "%s is now a friend! From now on: %s." % [gd.name, str(Game.ability(g.id).text).to_lower()]})
+	var ab := Game.ability(g.id)
+	if int(Game.affinity.get(g.id, 0)) == Game.FRIEND_AT and not ab.is_empty():
+		lines.append({"who": "n", "text": "%s is now a friend! At night: %s." % [gd.name, str(ab.text).to_lower()]})
+		if Settings.first_time("friends") and not auto:
+			lines.append({"who": "n", "text": "Friends handle their own job during the movie, a few seconds after it comes up. Three more chats and they become a best friend, who steps in faster and does more."})
+	elif int(Game.affinity.get(g.id, 0)) == Game.BEST_FRIEND_AT and not ab.is_empty():
+		lines.append({"who": "n", "text": "%s is now a best friend! %s." % [gd.name, str(ab.get("best", ""))]})
 	talking = true
 	Audio.sfx("chat", -8.0)
 	Dialogue.open(self, lines, gd.name, {"puppet": g.id}, func():
@@ -1038,7 +1125,7 @@ func _finish() -> void:
 	for m in moods:
 		avg += m
 	avg = avg / max(1, moods.size())
-	Game.last_night = {"vibes": vibes, "films": films, "left": left_tonight, "avg_mood": avg}
+	Game.last_night = {"vibes": vibes, "films": films, "left": left_tonight, "avg_mood": avg, "report": report}
 	Game.goto("tally")
 
 
@@ -1112,7 +1199,7 @@ func _draw_picture(n: Node2D) -> void:
 		for k in 22:
 			var yy := pic.position.y + fmod(k * 37.0 + anim_t * 400.0, pic.size.y)
 			n.draw_rect(Rect2(pic.position.x, yy, pic.size.x, 2 + k % 3), Color(1, 1, 1, 0.15 + 0.1 * (k % 4)))
-		UI.title(n, "~ STATIC ~  press E at the screen", pic.get_center() + Vector2(0, 8), 24, Color.WHITE, true)
+		UI.title(n, "~ STATIC ~  press %s at the screen" % Settings.btn("interact"), pic.get_center() + Vector2(0, 8), 24, Color.WHITE, true)
 	elif intermission > 0.0:
 		n.draw_rect(pic, Color("#1a1420"))
 		UI.title(n, "INTERMISSION", pic.get_center() + Vector2(0, 10), 30, UI.ACCENT, true)
@@ -1223,7 +1310,7 @@ func _draw_film_clock(n: Node2D) -> void:
 			met += 1 if g.get("chatted", false) else 0
 		UI.text(n, "PRE-SHOW · %d/%d greeted" % [met, guests.size() + arrivals.size()], r.position + Vector2(r.size.x / 2.0, 20), 13, UI.QUIET, true)
 		var pulse := 0.6 + 0.4 * absf(sin(anim_t * 3.0)) if preshow_ready else 1.0
-		UI.title(n, "ENTER: SHOWTIME", r.position + Vector2(r.size.x / 2.0, 50), 19,
+		UI.title(n, "%s: SHOWTIME" % Settings.btn("confirm").to_upper(), r.position + Vector2(r.size.x / 2.0, 50), 19,
 			Color(UI.ACCENT, pulse) if preshow_ready else UI.QUIET, true)
 		return
 	UI.text(n, label, r.position + Vector2(r.size.x / 2.0, 20), 14, UI.QUIET, true)
@@ -1241,14 +1328,14 @@ func _draw_watch_card(n: Node2D) -> void:
 	if not watching:
 		var r := Rect2(x, 122, 168, 28)
 		UI.card(n, r, Color("#101018"))
-		UI.text(n, "ENTER: SIT BACK & WATCH", r.position + Vector2(84, 19), 12, UI.QUIET, true)
+		UI.text(n, "%s: SIT BACK & WATCH" % Settings.btn("confirm").to_upper(), r.position + Vector2(84, 19), 12, UI.QUIET, true)
 		return
 	var here := _present()
 	var areas := _live_areas()
 	var r := Rect2(x, 122, 168, 40 + areas.size() * 15)
 	UI.card(n, r, Color("#101018"))
 	UI.text(n, "WATCHING  x%d" % int(WATCH_SPEED), r.position + Vector2(84, 18), 14, Color(UI.ACCENT, 0.7 + 0.3 * absf(sin(anim_t))), true)
-	UI.text(n, "Enter or move to get up", r.position + Vector2(84, 32), 10, UI.QUIET, true)
+	UI.text(n, "%s or move to get up" % Settings.btn("confirm"), r.position + Vector2(84, 32), 10, UI.QUIET, true)
 	for i in areas.size():
 		var gid := Game.helper_for(areas[i][0], here)
 		var y := r.position.y + 50 + i * 15

@@ -652,7 +652,7 @@ func _boss(delta: float) -> void:
 			haul[k] = int(haul.get(k, 0)) + int(boss.spec.reward[k])
 		if not guest.is_empty() and guest.get("waiting", false):
 			guest.waiting = false
-			later.append("%s was waiting outside the gate! Go say hi (E)." % Data.guests[guest.id].name)
+			later.append("%s was waiting outside the gate! Go say hi (%s)." % [Data.guests[guest.id].name, Settings.btn("interact")])
 		var extra := Game.random_unowned_film()
 		if extra != "" and extra != found_film:
 			Game.library.append(extra)
@@ -1127,8 +1127,9 @@ func _draw_hud(n: Node2D) -> void:
 			UI.text(n, hint, Vector2(W / 2.0, 136), 15, UI.TEXT, true, true)
 	if Game.day <= 2 and daylight - time_left < 14.0:
 		# a controls card on the first two outings
-		var lines := ["SPACE / J / click / X: swing at pests", "SHIFT / K / B: dodge (you can't be hit mid-dodge)",
-			"E / L / A: invite a guest", "Walk right to HOME before sunset"]
+		var lines := ["%s: swing at pests" % (Settings.btn("attack") if Settings.pad else Settings.btn("attack") + " / click"),
+			"%s: dodge (you can't be hit mid-dodge)" % Settings.btn("dodge"),
+			"%s: invite a guest" % Settings.btn("interact"), "Walk right to HOME before sunset"]
 		n.draw_rect(Rect2(20, H - 190, 440, 130), Color(UI.PANEL, 0.85))
 		n.draw_rect(Rect2(20, H - 190, 440, 130), UI.INK, false, 3.0)
 		for i in lines.size():

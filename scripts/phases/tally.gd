@@ -29,6 +29,7 @@ func _ready() -> void:
 	if not left.is_empty():
 		lines.append("Stormed off: %s (they lost a heart of loyalty)." % ", ".join(left))
 	UI.label(self, "\n".join(lines), Vector2(80, 110), 22, UI.TEXT)
+	_summary(n.get("report", {}))
 	var diff := float(Data.season.difficulty.get(Game.difficulty, 1.0))
 	if Game.is_final_night():
 		var verdict := Game.final_verdict()
@@ -68,6 +69,7 @@ func _ready() -> void:
 			first = b
 		x += 380
 	first.grab_focus()
+	Settings.show_tip(self, "tally", "Midnight. Tonight's vibes become power for the Static, boosted by your Dread and ritual pieces. The summary at the bottom shows what your friends handled and what went wrong. Then pick one favor: picking the same favor again makes it stronger.")
 	if get_meta("autotest", false):
 		get_tree().create_timer(0.6).timeout.connect(_choose.bind(offer[0]))
 
@@ -90,6 +92,29 @@ func _draw_art(n: Node2D) -> void:
 	if not Art.has(look):
 		look = "static/static_day31" if grow > 0.5 else "static/static_day1"
 	Art.sprite(n, look, Vector2(1080, 680 + sin(t * 1.4) * 5.0), 0.8 + 0.5 * grow, Color(1, 1, 1, 0.7 + 0.3 * grow))
+
+
+func _summary(r: Dictionary) -> void:
+	if r.is_empty():
+		return
+	var box := Rect2(80, 528, 860, 176)
+	var card := Panel.new()
+	card.position = box.position
+	card.size = box.size
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#1a1024", 0.88)
+	sb.border_color = UI.INK
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	card.add_theme_stylebox_override("panel", sb)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(card)
+	UI.label(self, "TONIGHT ON THE PATIO", box.position + Vector2(18, 10), 18, UI.ACCENT)
+	var body := UI.label(self, "\n".join(Game.night_summary(r)), box.position + Vector2(18, 38), 15, UI.TEXT)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(box.size.x - 36, 0)
+	body.size = Vector2(box.size.x - 36, box.size.y - 50)
+	body.clip_text = true
 
 
 func _choose(fid: String) -> void:

@@ -188,6 +188,11 @@ func chat_with(gid: String) -> Dictionary:
 ## Friends (FRIEND_AT pre-show chats over the month) use their ability at night:
 ## each one looks after one part of the patio, so David can sit back and watch.
 const FRIEND_AT := 3
+const BEST_FRIEND_AT := 6   # best friends step in faster and do more
+
+
+func is_best_friend(gid: String) -> bool:
+	return int(affinity.get(gid, 0)) >= BEST_FRIEND_AT
 
 
 func is_friend(gid: String) -> bool:
@@ -204,6 +209,51 @@ func helper_for(area: String, present: Array) -> String:
 		if is_friend(gid) and str(ability(gid).get("area", "")) == area:
 			return gid
 	return ""
+
+
+## What happened on the patio tonight: who helped with what, and what went wrong.
+const DID := {"fire": ["added a log", "added %d logs"], "snacks": ["refilled the snacks", "refilled the snacks %d times"],
+	"drinks": ["topped up the cider", "topped up the cider %d times"], "crows": ["chased off the crows", "chased off the crows %d times"],
+	"karen": ["walked Karen home", "walked Karen home %d times"], "dogs": ["rounded up the dogs", "rounded up the dogs %d times"],
+	"tots": ["handed out candy", "handed out candy %d times"], "tv": ["fixed the TV", "fixed the TV %d times"],
+	"wisps": ["swatted a wisp", "swatted %d wisps"], "candles": ["relit a candle", "relit %d candles"]}
+
+
+func night_summary(r: Dictionary) -> Array:
+	var out: Array = []
+	var helped: Array = []
+	var h: Dictionary = r.get("helped", {})
+	for gid in h:
+		for area in h[gid]:
+			var c := int(h[gid][area])
+			var words: Array = DID.get(area, [area, area + " x%d"])
+			helped.append("%s %s" % [Data.guests[gid].name, words[0] if c == 1 else words[1] % c])
+	if not helped.is_empty():
+		out.append("Friends helped: " + ", ".join(helped) + ".")
+	var l: Dictionary = r.get("lost", {})
+	var bad: Array = []
+	var secs := func(k): return int(round(float(l.get(k, 0.0))))
+	if int(l.get("dog_snacks", 0)) > 0:
+		bad.append("the dogs ate %d snacks" % int(l.dog_snacks))
+	if int(l.get("crow_snacks", 0)) > 0:
+		bad.append("crows pecked %d snacks" % int(l.crow_snacks))
+	if secs.call("cold_s") >= 3:
+		bad.append("the fire was out for %ds" % secs.call("cold_s"))
+	if secs.call("hungry_s") >= 5:
+		bad.append("guests waited %ds at empty tables" % secs.call("hungry_s"))
+	if secs.call("karen_s") >= 3:
+		bad.append("Karen complained for %ds" % secs.call("karen_s"))
+	if secs.call("glitch_s") >= 2:
+		bad.append("the TV was down for %ds" % secs.call("glitch_s"))
+	if int(l.get("wisp_hits", 0)) > 0:
+		bad.append("%d wisps got to your guests" % int(l.wisp_hits))
+	if int(l.get("tp", 0)) > 0:
+		bad.append("the yard got TP'd")
+	out.append(("Went wrong: " + ", ".join(bad) + ".") if not bad.is_empty() else "Nothing went wrong tonight.")
+	var w := int(float(r.get("watch_s", 0.0)))
+	if w > 0:
+		out.append("David sat back and watched for %d:%02d of the films." % [w / 60, w % 60])
+	return out
 
 
 func hurt_loyalty(gid: String) -> void:

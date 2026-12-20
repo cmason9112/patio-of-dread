@@ -65,7 +65,7 @@ func vulnerable() -> bool:
 
 
 func blocked_note() -> String:
-	return "He shrugs it off. Shine the flashlight (E) on him first!"
+	return "He shrugs it off. Shine the flashlight (%s) on him first!" % UI.btn("interact")
 
 
 ## The shovel: touching an un-dazzled Groundskeeper hurts.

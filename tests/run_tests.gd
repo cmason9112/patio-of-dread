@@ -281,6 +281,21 @@ func _friends(Data, Game) -> void:
 	# Katie is the scaredy cat now (Jackson is just jumpy), and she's still a superfan
 	_check(Data.guests.katie.get("scaredy", false) and Data.guests.katie.quirk == "superfan", "Katie: scaredy superfan")
 	_check(Data.guests.jackson.quirk == "jumpy", "Jackson: jumpy")
+	# best friends at 6 chats, each with a stronger version of their ability
+	_check(not Game.is_best_friend("asa"), "a friend isn't a best friend yet")
+	for i in Game.BEST_FRIEND_AT - Game.FRIEND_AT:
+		Game.chat_with("asa")
+	_check(Game.is_best_friend("asa"), "6 chats make a best friend")
+	for gid in Data.guest_order:
+		_check(str(Data.guests[gid].ability.get("best", "")) != "", "best-friend ability: %s" % gid)
+	# the midnight summary
+	var lines: Array = Game.night_summary({"helped": {"asa": {"fire": 3}, "jackson": {"crows": 1}},
+		"lost": {"dog_snacks": 4, "cold_s": 12.4, "tp": 1}, "watch_s": 75.0})
+	var text := "\n".join(lines)
+	_check(text.contains("Asa added 3 logs") and text.contains("Jackson chased off the crows"), "summary: what friends did (%s)" % text)
+	_check(text.contains("the dogs ate 4 snacks") and text.contains("fire was out for 12s") and text.contains("TP"), "summary: what went wrong")
+	_check(text.contains("1:15"), "summary: time spent watching")
+	_check("\n".join(Game.night_summary({"helped": {}, "lost": {}})).contains("Nothing went wrong"), "summary: a clean night")
 
 
 func _preshow(Data, Game) -> void:

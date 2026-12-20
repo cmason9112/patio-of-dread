@@ -162,7 +162,7 @@ func interact_hint() -> String:
 
 
 func lock_note() -> String:
-	return "Black Matt won't let you past! Toss candy (E) to distract Calvin."
+	return "Black Matt won't let you past! Toss candy (%s) to distract Calvin." % UI.btn("interact")
 
 
 func win_note() -> String:

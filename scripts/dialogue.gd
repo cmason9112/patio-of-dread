@@ -147,5 +147,6 @@ func _draw_stage() -> void:
 		UI.title(n, nm, plate.position + Vector2(20, 32), 24, name_colors[who])
 	var done_typing: bool = shown >= str(_line().text).length()
 	if done_typing and int(t * 2.5) % 2 == 0:
-		UI.text(n, "E / Enter  >" if i < lines.size() - 1 else "E / Enter  (done)", BOX.end - Vector2(150, 18), 16, UI.ACCENT)
-	UI.text(n, "Esc: skip", BOX.end - Vector2(BOX.size.x - 24, 18), 14, UI.QUIET)
+		var go := UI.btn("interact") if UI.on_pad() else "%s / Enter" % UI.btn("interact")
+		UI.text(n, ("%s  >" if i < lines.size() - 1 else "%s  (done)") % go, BOX.end - Vector2(150, 18), 16, UI.ACCENT)
+	UI.text(n, "%s: skip" % UI.btn("pause"), BOX.end - Vector2(BOX.size.x - 24, 18), 14, UI.QUIET)

@@ -11,7 +11,8 @@
    "tall": false,
    "ability": {
     "area": "tots",
-    "text": "Hands out candy to the trick-or-treaters"
+    "text": "Hands out candy to the trick-or-treaters",
+    "best": "Brings his own candy for the trick-or-treaters"
    }
   },
   {
@@ -25,7 +26,8 @@
    "tall": true,
    "ability": {
     "area": "dogs",
-    "text": "Rounds up the loose dogs"
+    "text": "Rounds up the loose dogs",
+    "best": "Makes sure the dogs stay home for the rest of the night"
    }
   },
   {
@@ -37,7 +39,8 @@
    "color": "#8d8d92",
    "ability": {
     "area": "laughs",
-    "text": "Keeps the crowd laughing: more vibes while David watches"
+    "text": "Keeps the crowd laughing: more vibes while David watches",
+    "best": "Doubles the watching bonus"
    }
   },
   {
@@ -49,7 +52,8 @@
    "color": "#26262c",
    "ability": {
     "area": "tv",
-    "text": "Fixes the TV when it glitches"
+    "text": "Fixes the TV when it glitches",
+    "best": "Fixes the TV almost instantly"
    }
   },
   {
@@ -61,7 +65,8 @@
    "color": "#7fd13a",
    "ability": {
     "area": "wisps",
-    "text": "Swats static wisps out of the air"
+    "text": "Swats static wisps out of the air",
+    "best": "Swats two wisps at a time"
    }
   },
   {
@@ -74,7 +79,8 @@
    "tall": true,
    "ability": {
     "area": "fire",
-    "text": "Hauls firewood and keeps the fire going"
+    "text": "Hauls firewood and keeps the fire going",
+    "best": "Carries two logs at a time, and steps in sooner"
    }
   },
   {
@@ -87,7 +93,8 @@
    "tall": true,
    "ability": {
     "area": "hype",
-    "text": "Hypes up every scene: more vibes while David watches"
+    "text": "Hypes up every scene: more vibes while David watches",
+    "best": "Doubles the watching bonus"
    },
    "scaredy": true
   },
@@ -100,7 +107,8 @@
    "color": "#23305a",
    "ability": {
     "area": "crows",
-    "text": "Chases crows off the tables with his bat"
+    "text": "Chases crows off the tables with his bat",
+    "best": "Keeps the crows away for the rest of the night"
    }
   },
   {
@@ -112,7 +120,8 @@
    "color": "#f28a1e",
    "ability": {
     "area": "candles",
-    "text": "Relights the jack-o'-lanterns"
+    "text": "Relights the jack-o'-lanterns",
+    "best": "Relights every jack-o'-lantern at once"
    }
   },
   {
@@ -124,7 +133,8 @@
    "color": "#7fd13a",
    "ability": {
     "area": "drinks",
-    "text": "Keeps the cider topped up"
+    "text": "Keeps the cider topped up",
+    "best": "Fills the cider right to the top"
    }
   },
   {
@@ -136,7 +146,8 @@
    "color": "#9a1424",
    "ability": {
     "area": "snacks",
-    "text": "Refills the snack tables"
+    "text": "Refills the snack tables",
+    "best": "Fills a snack table right to the top"
    }
   },
   {
@@ -148,7 +159,8 @@
    "color": "#9aae6a",
    "ability": {
     "area": "karen",
-    "text": "Walks Karen back home, politely"
+    "text": "Walks Karen back home, politely",
+    "best": "Makes sure Karen doesn't come back tonight"
    }
   }
  ],

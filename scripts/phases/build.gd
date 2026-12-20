@@ -17,6 +17,7 @@ var needed := 1
 var auto := false
 var auto_t := 0.0
 var film_cursor := -1
+var start_btn: Button
 var notice := ""   # one-off message (a failed build, an upgrade) shown instead of the selection line
 
 
@@ -47,7 +48,8 @@ func _ready() -> void:
 	stats = UI.label(ui_root, "", Vector2(60, 634), 15, UI.TEXT)
 	_palette()
 	_films()
-	UI.button(ui_root, "Start the screening (Enter)", Vector2(880, 650), Vector2(360, 50), _start_night)
+	Settings.show_tip(self, "build", "Dusk: time to build. Seats and snack tables go on the deck. Gear and decor (heaters, lights, fog, tombstones, jack-o'-lanterns) go in the edge slots along the house wall and the fence. Click a placed piece to upgrade it, then pick tonight's film and start the screening.")
+	start_btn = UI.button(ui_root, "Start the screening", Vector2(880, 650), Vector2(360, 50), _start_night)
 	_refresh()
 
 
@@ -200,7 +202,7 @@ func _cell_at(p: Vector2) -> Vector2i:
 
 
 func _refresh() -> void:
-	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build: click it, or %s / %s (LB / RB on a pad)." % [Settings.key_name("prev_piece"), Settings.key_name("next_piece")]
+	var sel := "Selected: %s · %s" % [Data.buildables[selected].name, _describe(selected)] if selected != "" else "Pick something to build: click it, or %s / %s." % [Settings.btn("prev_piece"), Settings.btn("next_piece")]
 	res_label.text = ""
 	queue_redraw()
 	if Game.patio.has(cursor):
@@ -215,6 +217,7 @@ func _refresh() -> void:
 		sel = notice
 		notice = ""
 	info.text = sel
+	start_btn.text = "Start the screening (%s)" % Settings.btn("confirm")
 	var crowd := Game.crowd_genres()
 	var cg: Array = []
 	for g in crowd:

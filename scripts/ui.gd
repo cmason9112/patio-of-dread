@@ -202,3 +202,15 @@ static func level_pips(ci: CanvasItem, at: Vector2, level: int) -> void:
 		var pts := PackedVector2Array([c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)])
 		ci.draw_colored_polygon(pts, Color("#ffd25a"))
 		ci.draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 2.0)
+
+
+## The button for an action as the player is playing now (pad button or key).
+## Looked up at run time so scripts that load without the autoloads still compile.
+static func btn(action: String) -> String:
+	var s = Engine.get_main_loop().root.get_node_or_null("Settings")
+	return s.btn(action) if s else action
+
+
+static func on_pad() -> bool:
+	var s = Engine.get_main_loop().root.get_node_or_null("Settings")
+	return s != null and s.pad
