@@ -5,6 +5,7 @@ const PHASES := {
 	"title": "res://scripts/phases/title.gd",
 	"intro": "res://scripts/phases/intro.gd",
 	"expedition": "res://scripts/phases/expedition.gd",
+	"errand": "res://scripts/phases/errand.gd",
 	"build": "res://scripts/phases/build.gd",
 	"night": "res://scripts/phases/night.gd",
 	"tally": "res://scripts/phases/tally.gd",
@@ -42,7 +43,7 @@ func _ready() -> void:
 		for fid in start_favors:
 			Game.take_favor(fid)  # --favors=a,b tries out favors from day one
 		Engine.time_scale = 10.0
-		_show("intro" if OS.get_cmdline_user_args().has("--intro") else "expedition")
+		_show("intro" if OS.get_cmdline_user_args().has("--intro") else Game.morning_phase())
 	else:
 		_show("title")
 

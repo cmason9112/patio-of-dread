@@ -120,7 +120,7 @@ func _summary(r: Dictionary) -> void:
 func _choose(fid: String) -> void:
 	Game.take_favor(fid)
 	Game.advance_day()
-	Game.goto("expedition")
+	Game.goto(Game.morning_phase())
 
 
 func _continue_to(ending: String) -> void:

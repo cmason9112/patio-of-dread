@@ -565,5 +565,100 @@
  "final_goal": 66000,
  "stirring_fraction": 0.6,
  "marathon_film_seconds": 55,
- "daylight_drop_per_week": 15
+ "daylight_drop_per_week": 15,
+ "loop": {
+  "mode": "weekly",
+  "_modes": "weekly: one big supply run a week (on supply_days, ending at that week's boss) and an errand on the other days. daily: an outing every day (the original loop).",
+  "supply_days": [
+   6,
+   13,
+   20,
+   27,
+   29
+  ],
+  "haul_factor": 2.5,
+  "daylight_bonus": 60,
+  "start_bonus": {
+   "wood": 8,
+   "pumpkins": 3,
+   "fabric": 3,
+   "parts": 3,
+   "candy": 5
+  }
+ },
+ "errands": [
+  {
+   "id": "hardware",
+   "name": "Hardware Store",
+   "text": "Bolts, extension cords and spare parts.",
+   "gives": {
+    "parts": 3,
+    "wood": 1
+   }
+  },
+  {
+   "id": "lumber",
+   "name": "Lumber Yard",
+   "text": "A truckload of firewood and boards.",
+   "gives": {
+    "wood": 5
+   }
+  },
+  {
+   "id": "farm_stand",
+   "name": "Farm Stand",
+   "text": "Pumpkins by the wagonload.",
+   "gives": {
+    "pumpkins": 4,
+    "candy": 1
+   }
+  },
+  {
+   "id": "thrift",
+   "name": "Thrift Store",
+   "text": "Old blankets, curtains and costumes.",
+   "gives": {
+    "fabric": 4
+   }
+  },
+  {
+   "id": "grocery",
+   "name": "Grocery Run",
+   "text": "Bags of fun-size candy.",
+   "gives": {
+    "candy": 6
+   }
+  },
+  {
+   "id": "woods_walk",
+   "name": "Walk in the Woods",
+   "text": "Something glows between the trees.",
+   "gives": {
+    "ecto": 2,
+    "wood": 2
+   },
+   "from_day": 15
+  },
+  {
+   "id": "neighbor",
+   "name": "Visit a Neighbor",
+   "text": "Knock on a door and invite someone new to movie night.",
+   "guest": true
+  },
+  {
+   "id": "video_store",
+   "name": "Video Store",
+   "text": "Rent a tape for the collection.",
+   "film": true,
+   "gives": {
+    "candy": 1
+   }
+  },
+  {
+   "id": "porch",
+   "name": "Porch Visits",
+   "text": "Catch up with the regulars: every guest gains a heart.",
+   "hearts": true
+  }
+ ]
 }

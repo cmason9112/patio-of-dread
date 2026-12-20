@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Quit game. The run autosaves at the start of each day, so quitting to the
 ## title loses only today's progress.
 
-const PAUSABLE := ["intro", "expedition", "build", "night", "tally"]
+const PAUSABLE := ["intro", "expedition", "errand", "build", "night", "tally"]
 
 var phase := ""
 var root: Control

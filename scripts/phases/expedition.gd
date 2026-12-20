@@ -122,6 +122,8 @@ func _ready() -> void:
 	speed *= 1.0 + Game.mod("speed")
 	var week := int((Game.day - 1) / 7)
 	daylight = float(Data.season.daylight_seconds) - week * float(Data.season.get("daylight_drop_per_week", 10)) + Game.mod("daylight")
+	if Game.weekly():
+		daylight += float(Game.loop().get("daylight_bonus", 0))   # the week's one big run: a longer day out
 	time_left = daylight
 	hud = Art.hud(self, _draw_hud)
 	cam = Camera2D.new()
@@ -190,7 +192,7 @@ func _start(z: Dictionary) -> void:
 	cam.limit_right = int(world_w)
 	started = true
 	Audio.zone(str(zone.id))
-	_say("Day %d: %s. Home by sunset!" % [Game.day, zone.name])
+	_say(("Day %d: the week's supply run to %s. Bring back plenty, home by sunset!" if Game.weekly() else "Day %d: %s. Home by sunset!") % [Game.day, zone.name])
 	if WEATHER_NOTE[weather] != "":
 		later.append(WEATHER_NOTE[weather])
 	if boss:
@@ -973,6 +975,8 @@ func _finish_now(how: String) -> void:
 	elif how == "knocked_out":
 		factor = 0.5
 		note = "Knocked out! David limps home with half the haul."
+	if Game.weekly():
+		factor *= float(Game.loop().get("haul_factor", 1.0))   # a whole week's supplies in one trip
 	var got := Game.gain(haul, factor)
 	var joined := []
 	if not guest.is_empty() and guest.joined:

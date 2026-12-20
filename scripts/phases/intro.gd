@@ -20,7 +20,7 @@ func _talk() -> void:
 	talking = true
 	Audio.sfx("glitch", -8.0, 0.0)
 	Dialogue.open(self, Data.dialogue.intro, "The Static", {"sprite": "static/static_day1", "scale": 1.2, "color": Color("#c08aff"), "alpha": 0.9},
-		func(): Game.goto("expedition"), get_meta("autotest", false))
+		func(): Game.goto(Game.morning_phase()), get_meta("autotest", false))
 
 
 func _process(delta: float) -> void:

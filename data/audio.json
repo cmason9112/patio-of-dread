@@ -4,6 +4,7 @@
   "title": {"music": "title", "db": -8, "ambience": "amb_patio"},
   "intro": {"music": "movie_night", "db": -16, "ambience": "amb_patio"},
   "expedition": {"music": "outing", "db": -6},
+  "errand": {"music": "outing", "db": -10},
   "boss": {"music": "outing", "db": -7},
   "build": {"music": "dusk", "db": -10, "ambience": "amb_patio"},
   "night": {"music": "movie_night", "db": -7, "ambience": "amb_patio"},

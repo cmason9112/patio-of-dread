@@ -110,4 +110,4 @@ func _start(diff: String) -> void:
 
 func _continue() -> void:
 	if Game.load_run():
-		Game.goto("expedition" if Game.ending == "" else "ending")
+		Game.goto(Game.morning_phase() if Game.ending == "" else "ending")

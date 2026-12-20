@@ -152,6 +152,7 @@ func _process(_delta: float) -> bool:
 	_check(Game.pets.has("calvin") and Game.bosses_beaten.has("black_matt"), "pets and beaten bosses save")
 	_preshow(Data, Game)
 	_friends(Data, Game)
+	_loop(Data, Game)
 	_audio()
 	_dialogue()
 	_settings()
@@ -260,6 +261,34 @@ func _new_bosses(Data, Game) -> void:
 	_check(not g.contact_damage(g.pos), "a dazzled Groundskeeper can't swing")
 	g.stun_t = 0.0
 	_check(g.contact_damage(g.pos), "his shovel hurts up close")
+
+
+func _loop(Data, Game) -> void:
+	# the weekly loop: a supply run on boss days (and day 29), errands on the rest
+	Game.new_run(4)
+	_check(Game.weekly(), "the season runs the weekly loop")
+	for d in [6, 13, 20, 27, 29]:
+		_check(Game.supply_day(d), "day %d is a supply run" % d)
+	for d in [1, 2, 7, 15, 30]:
+		_check(not Game.supply_day(d), "day %d is an errand day" % d)
+	_check(Game.morning_phase() == "errand", "day 1 starts with an errand")
+	_check(Game.next_supply_day() == 6, "first supply run on day 6")
+	_check(int(Game.resources.wood) > int(Data.season.start_resources.wood), "the weekly loop starts with a fuller shed")
+	var offer: Array = Game.errand_offer(3)
+	_check(offer.size() == 3, "three errands on offer")
+	var before: int = Game.roster.size()
+	var neighbor: Dictionary = Data.season.errands.filter(func(e): return e.get("guest", false))[0]
+	var r: Dictionary = Game.do_errand(neighbor)
+	_check(Game.roster.size() > before and not r.joined.is_empty(), "visiting a neighbor brings a new guest")
+	var w0 := int(Game.resources.wood)
+	Game.do_errand(Data.season.errands.filter(func(e): return e.id == "lumber")[0])
+	_check(int(Game.resources.wood) == w0 + 5, "the lumber yard brings 5 wood in week 1")
+	Game.day = 15
+	_check(int(Game.errand_gives(Data.season.errands.filter(func(e): return e.id == "lumber")[0]).wood) > 5, "errands grow as October goes on")
+	# the daily loop is still there, just switched off
+	Data.season.loop.mode = "daily"
+	_check(Game.supply_day(2) and Game.morning_phase() == "expedition", "daily mode: an outing every day")
+	Data.season.loop.mode = "weekly"
 
 
 func _friends(Data, Game) -> void:

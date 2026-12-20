@@ -50,6 +50,10 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	resources = {}
 	for k in RESOURCE_KEYS:
 		resources[k] = int(Data.season.start_resources.get(k, 0))
+	if weekly():
+		# no daily outings: the first week's errands need a fuller shed to start
+		for k in loop().get("start_bonus", {}):
+			resources[k] = int(resources.get(k, 0)) + int(loop().start_bonus[k])
 	library = Data.starting_library.duplicate()
 	roster = []
 	loyalty = {}
@@ -648,6 +652,95 @@ func load_run() -> bool:
 	pets = d.get("pets", [])
 	bosses_beaten = d.get("bosses_beaten", [])
 	return true
+
+
+# ---------------------------------------------------------------- the daily loop
+## Data.season.loop.mode picks the loop: "weekly" (one big supply run a week,
+## errands on the other days) or "daily" (an outing every day). Both stay in
+## the game, so either can be switched on, or mixed, later.
+
+func loop() -> Dictionary:
+	return Data.season.get("loop", {})
+
+
+func weekly() -> bool:
+	return str(loop().get("mode", "daily")) == "weekly"
+
+
+## Whether today (or day d) is an outing day.
+func supply_day(d: int = -1) -> bool:
+	if d < 0:
+		d = day
+	if not weekly():
+		return true
+	return int(d) in loop().get("supply_days", []).map(func(x): return int(x)) or Data.day_info(d).has("boss")
+
+
+## What the morning holds: an outing, or a quick errand.
+func morning_phase() -> String:
+	return "expedition" if supply_day() else "errand"
+
+
+func next_supply_day() -> int:
+	for d in range(day, int(Data.season.days) + 1):
+		if supply_day(d):
+			return d
+	return -1
+
+
+## Today's errand choices: a neighbor visit when there's someone left to meet
+## (most days), plus a couple of others.
+func errand_offer(count: int = 3) -> Array:
+	var pool: Array = Data.season.get("errands", []).filter(func(e): return day >= int(e.get("from_day", 1)))
+	var out: Array = []
+	var neighbor = pool.filter(func(e): return e.get("guest", false))
+	pool = pool.filter(func(e): return not e.get("guest", false))
+	if not neighbor.is_empty() and not guest_candidates().is_empty() and (roster.size() < 6 or rng.randf() < 0.65):
+		out.append(neighbor[0])
+	while out.size() < count and not pool.is_empty():
+		var e: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
+		pool.erase(e)
+		out.append(e)
+	return out
+
+
+## What an errand gives today: bigger as October goes on.
+func errand_gives(e: Dictionary) -> Dictionary:
+	var week := int((day - 1) / 7)
+	var out := {}
+	for k in e.get("gives", {}):
+		out[k] = int(round(float(e.gives[k]) * (1.0 + 0.25 * week)))
+	return out
+
+
+## Runs an errand and records it like an outing, for the dusk recap.
+func do_errand(e: Dictionary) -> Dictionary:
+	var got := gain(errand_gives(e))
+	var joined: Array = []
+	var film := ""
+	var note := "%s." % str(e.name)
+	if e.get("guest", false):
+		var cands := guest_candidates()
+		if not cands.is_empty():
+			var gid: String = cands[rng.randi_range(0, cands.size() - 1)]
+			if add_guest(gid):
+				joined.append(gid)
+			var g: Dictionary = Data.guests[gid]
+			if g.quirk == "pair" and add_guest(g.pair):
+				joined.append(g.pair)
+	if e.get("film", false):
+		film = random_unowned_film()
+		if film != "":
+			library.append(film)
+	if e.get("hearts", false):
+		for gid in roster:
+			loyalty[gid] = mini(MAX_LOYALTY, int(loyalty.get(gid, 3)) + 1)
+		note += " Everyone gained a heart."
+	var nxt := next_supply_day()
+	if nxt > day:
+		note += " Next supply run: day %d." % nxt
+	last_outing = {"how": "errand", "note": note, "got": got, "joined": joined, "film": film}
+	return last_outing
 
 
 ## Zones David can walk to today, oldest first.
