@@ -115,7 +115,8 @@ CROPS = [
 
 
 # animation frames that only have one painted pose yet: the same image stands in for both
-COPIES = [('pests/beagle_0', 'pests/beagle_1'), ('pests/feral_inflatable_0', 'pests/feral_inflatable_1')]
+COPIES = [('pests/beagle_0', 'pests/beagle_1'), ('pests/feral_inflatable_0', 'pests/feral_inflatable_1'),
+          ('pickups/wood', 'patio/log')]   # David carries the same bundle of logs to the fire
 
 
 def night(im):
