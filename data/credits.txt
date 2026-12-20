@@ -1,14 +1,15 @@
 HALL-OWEEN: PATIO OF DREAD
 
 SPECIAL THANKS
-To David, who has hosted the real Hall-oween movie nights for years, and to everyone in the community who has pulled up a chair on the patio over the years: Terry, Gary, Jesse, Chris, James, Asa, Katie, Jackson, Ellen, Jill, Phillip, Peter, and everyone else who came for a scary movie and stayed for the company. This game is for you.
+To David, who has hosted the real HFS movie nights for years, and to everyone in the community who has pulled up a chair on the patio over the years: Terry, Gary, Jesse, Chris, James, Asa, Katie, Jackson, Ellen, Jill, Phillip, Peter, and everyone else who came for a scary movie and stayed for the company. This game is for you.
 
 Created by Chris.  Built with Claude.
+Graphics by Chris, painted with Google Gemini (Nano Banana): the characters, creatures, levels, arenas and patio.
 Music by Chris, made with Suno: Title Theme, Day Outings, Dusk Build, Movie Night, the four boss themes and the three endings.
 
 Sound effects: SFX Kit by Wyzowl (CC0). Dog, beagle, crow, owl, scream, Karen and footstep recordings: CC0 samples chosen by Chris.
 Font: Chewy by Kimberly Geswein (Apache License 2.0).
 Engine: Godot Engine (MIT License), godotengine.org.
 
-All art, the parody films and the dialogue were made for this game.
+The parody films and the dialogue were made for this game.
 Any resemblance to real VHS stores, gourd monarchs or neighborhood beagles is purely coincidental.

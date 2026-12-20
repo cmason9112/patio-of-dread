@@ -13,6 +13,14 @@ var world_w := LEVEL_W            # how far right the outing goes
 var exit_x := LEVEL_W - 70.0      # walk past this to head home
 var in_arena := false
 var fade_t := 0.0
+var gate_t := 0.0          # fading to black at the arena gate, before stepping through
+var intro_t := 0.0         # the boss holds still while its title card shows
+var win_t := 0.0           # the victory card after a boss falls
+var leave_t := 0.0         # fading out on the way home
+var leave_how := ""
+const GATE_FADE := 0.7
+const ARENA_FADE_IN := 1.0
+const LEAVE_FADE := 0.9
 const AGGRO := 430.0              # pests chase David once he's this close
 
 var zone: Dictionary
@@ -428,7 +436,22 @@ func _say(s: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if leave_t > 0.0:
+		# heading home: the screen fades out before the next phase (or the boss's parting scene)
+		leave_t -= delta
+		queue_redraw()
+		hud.queue_redraw()
+		if leave_t <= 0.0:
+			_finish_now(leave_how)
+		return
 	if done or not started:
+		return
+	if gate_t > 0.0:
+		# at the arena gate: a beat of black, then David steps through
+		gate_t -= delta
+		hud.queue_redraw()
+		if gate_t <= 0.0:
+			_enter_arena()
 		return
 	anim_t += delta
 	time_left -= delta
@@ -441,6 +464,7 @@ func _process(delta: float) -> void:
 		_say(later.pop_front())
 	arena_card_t -= delta
 	fade_t -= delta
+	win_t -= delta
 	iframes -= delta
 	dodge_t -= delta
 	dodge_cd -= delta
@@ -526,7 +550,10 @@ func _move(delta: float) -> void:
 		Audio.sfx("step_%d" % step_i, -16.0, 0.1)
 	player.x = clamp(player.x, arena_x + 40.0 if in_arena else 20.0, world_w)
 	if boss != null and not in_arena and player.x >= LEVEL_W - 50.0:
-		_enter_arena()
+		player.x = LEVEL_W - 50.0
+		if gate_t <= 0.0:
+			gate_t = GATE_FADE
+			Audio.sfx("boss_appear", -12.0, 0.0)
 	elif boss == null:
 		player.x = minf(player.x, world_w)
 	player.y = clamp(player.y, TOP + 20, H - 20)
@@ -544,7 +571,8 @@ func _enter_arena() -> void:
 	in_arena = true
 	arena_seen = true
 	arena_card_t = 3.2
-	fade_t = 0.6
+	fade_t = ARENA_FADE_IN
+	intro_t = 1.6
 	player = _arena_entry(player.y)
 	cam.limit_left = int(arena_x)
 	cam.reset_smoothing()
@@ -623,6 +651,9 @@ func _boss(delta: float) -> void:
 		if boss_phase_heard > 0:
 			Audio.sfx("boss_phase", -4.0, 0.0)
 		boss_phase_heard = boss.phase
+	if intro_t > 0.0:
+		intro_t -= delta   # the boss sizes David up while its name is on screen
+		return
 	boss.update(delta, _local(player), _arena_floor())
 	for e in boss.pop_events():
 		_say(e)
@@ -643,6 +674,7 @@ func _boss(delta: float) -> void:
 			return
 	if boss.defeated and not boss_paid:
 		boss_paid = true
+		win_t = 3.2
 		Audio.sfx("boss_down", -3.0, 0.0)
 		Audio.phase("expedition")
 		Game.bosses_beaten.append(boss.id)
@@ -924,6 +956,14 @@ func _invite() -> void:
 
 
 func _finish(how: String) -> void:
+	## Starts the fade home; the outing wraps up once the screen is dark.
+	if leave_how != "":
+		return
+	leave_how = how
+	leave_t = LEAVE_FADE
+
+
+func _finish_now(how: String) -> void:
 	done = true
 	var factor := 1.0
 	var note := "Made it home before sunset."
@@ -1109,8 +1149,20 @@ func _draw_hud(n: Node2D) -> void:
 		UI.title(n, "HOME", _screen(Vector2(exit_x + 35, 420)), 22, UI.ACCENT, true)
 	elif not (in_arena and _boss_live()):
 		UI.title(n, gate_label + " >>", Vector2(W - 70, 420), 20, UI.ACCENT, true)
+	if win_t > 0.0 and boss != null:
+		# the boss falls: a flash, then a card while the music settles
+		var a := clampf(minf(3.2 - win_t, win_t) * 2.0, 0.0, 1.0)
+		if win_t > 2.9:
+			n.draw_rect(Rect2(0, 0, W, H), Color(1, 1, 1, (win_t - 2.9) / 0.3 * 0.7))
+		n.draw_rect(Rect2(0, 250, W, 150), Color(0.08, 0.03, 0.12, 0.75 * a))
+		UI.title(n, "%s IS BEATEN!" % str(boss.spec.name).to_upper(), Vector2(W / 2.0, 322), 42, Color(UI.ACCENT, a), true)
+		UI.text(n, "The way home is open. Head right when you're ready.", Vector2(W / 2.0, 368), 20, Color(UI.TEXT, a), true)
 	if fade_t > 0.0:
-		n.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(fade_t / 0.6, 0.0, 1.0)))
+		n.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(fade_t / ARENA_FADE_IN, 0.0, 1.0)))
+	if gate_t > 0.0:
+		n.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(1.0 - gate_t / GATE_FADE, 0.0, 1.0)))
+	if leave_t > 0.0:
+		n.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(1.0 - leave_t / LEAVE_FADE, 0.0, 1.0)))
 	if not guest.is_empty() and not guest.get("waiting", false):
 		var g: Dictionary = Data.guests[guest.id]
 		UI.text(n, g.name + (" is coming tonight!" if guest.joined else "  (E to invite)"), _screen(guest.pos + Vector2(0, -78)), 15, UI.TEXT, true, true)

@@ -71,15 +71,16 @@ func _credits() -> void:
 	r.theme = UI.theme()
 	layer.add_child(r)
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.02, 0.07, 0.92)
+	dim.color = Color(0.04, 0.02, 0.07, 0.97)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.add_child(dim)
 	UI.heading(r, "CREDITS", Vector2(160, 60), 48, UI.ACCENT)
 	var text := FileAccess.get_file_as_string("res://data/credits.txt")
-	var l := UI.label(r, text, Vector2(160, 140), 18, UI.TEXT)
+	var l := UI.label(r, text, Vector2(160, 140), 16, UI.TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # set before the size, or the label keeps its one-line width
+	l.custom_minimum_size = Vector2(960, 0)
 	l.size = Vector2(960, 480)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var back := UI.button(r, "Back", Vector2(160, 630), Vector2(200, 48), func():
+	var back := UI.button(r, "Back", Vector2(160, 654), Vector2(200, 46), func():
 		layer.queue_free()
 		title_first.grab_focus())
 	back.grab_focus()
