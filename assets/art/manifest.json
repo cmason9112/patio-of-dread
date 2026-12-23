@@ -3238,6 +3238,16 @@
     168
    ]
   },
+  "characters/asa_full_hi": {
+   "offset": [
+    -109.0,
+    -488.9
+   ],
+   "size": [
+    218,
+    504
+   ]
+  },
   "characters/chris_full": {
    "offset": [
     -35.5,
@@ -3246,6 +3256,16 @@
    "size": [
     71,
     160
+   ]
+  },
+  "characters/chris_full_hi": {
+   "offset": [
+    -106.0,
+    -465.6
+   ],
+   "size": [
+    212,
+    480
    ]
   },
   "characters/david_full": {
@@ -3258,6 +3278,16 @@
     165
    ]
   },
+  "characters/david_full_hi": {
+   "offset": [
+    -84.0,
+    -480.1
+   ],
+   "size": [
+    168,
+    495
+   ]
+  },
   "characters/ellen_full": {
    "offset": [
     -37.5,
@@ -3266,6 +3296,16 @@
    "size": [
     75,
     160
+   ]
+  },
+  "characters/ellen_full_hi": {
+   "offset": [
+    -113.0,
+    -465.6
+   ],
+   "size": [
+    226,
+    480
    ]
   },
   "characters/gary_full": {
@@ -3278,6 +3318,16 @@
     174
    ]
   },
+  "characters/gary_full_hi": {
+   "offset": [
+    -100.5,
+    -506.3
+   ],
+   "size": [
+    201,
+    522
+   ]
+  },
   "characters/groundskeeper_full": {
    "offset": [
     -52.5,
@@ -3286,6 +3336,16 @@
    "size": [
     105,
     152
+   ]
+  },
+  "characters/groundskeeper_full_hi": {
+   "offset": [
+    -157.0,
+    -442.3
+   ],
+   "size": [
+    314,
+    456
    ]
   },
   "characters/jackson_full": {
@@ -3298,6 +3358,16 @@
     166
    ]
   },
+  "characters/jackson_full_hi": {
+   "offset": [
+    -103.0,
+    -483.1
+   ],
+   "size": [
+    206,
+    498
+   ]
+  },
   "characters/james_full": {
    "offset": [
     -28.0,
@@ -3306,6 +3376,16 @@
    "size": [
     56,
     156
+   ]
+  },
+  "characters/james_full_hi": {
+   "offset": [
+    -84.0,
+    -454.0
+   ],
+   "size": [
+    168,
+    468
    ]
   },
   "characters/jesse_full": {
@@ -3318,6 +3398,16 @@
     162
    ]
   },
+  "characters/jesse_full_hi": {
+   "offset": [
+    -107.0,
+    -471.4
+   ],
+   "size": [
+    214,
+    486
+   ]
+  },
   "characters/jill_full": {
    "offset": [
     -22.5,
@@ -3326,6 +3416,16 @@
    "size": [
     45,
     160
+   ]
+  },
+  "characters/jill_full_hi": {
+   "offset": [
+    -68.0,
+    -465.6
+   ],
+   "size": [
+    136,
+    480
    ]
   },
   "characters/karen_full": {
@@ -3338,6 +3438,16 @@
     156
    ]
   },
+  "characters/karen_full_hi": {
+   "offset": [
+    -98.5,
+    -454.0
+   ],
+   "size": [
+    197,
+    468
+   ]
+  },
   "characters/katie_full": {
    "offset": [
     -33.5,
@@ -3346,6 +3456,36 @@
    "size": [
     67,
     168
+   ]
+  },
+  "characters/katie_full_hi": {
+   "offset": [
+    -100.5,
+    -488.9
+   ],
+   "size": [
+    201,
+    504
+   ]
+  },
+  "characters/matt_first": {
+   "offset": [
+    -50.5,
+    -163.0
+   ],
+   "size": [
+    101,
+    168
+   ]
+  },
+  "characters/matt_first_hi": {
+   "offset": [
+    -152.0,
+    -488.9
+   ],
+   "size": [
+    304,
+    504
    ]
   },
   "characters/matt_full": {
@@ -3358,6 +3498,16 @@
     168
    ]
   },
+  "characters/matt_full_hi": {
+   "offset": [
+    -110.5,
+    -488.9
+   ],
+   "size": [
+    221,
+    504
+   ]
+  },
   "characters/peter_full": {
    "offset": [
     -42.5,
@@ -3366,6 +3516,16 @@
    "size": [
     85,
     162
+   ]
+  },
+  "characters/peter_full_hi": {
+   "offset": [
+    -127.5,
+    -471.4
+   ],
+   "size": [
+    255,
+    486
    ]
   },
   "characters/phillip_full": {
@@ -3378,6 +3538,16 @@
     160
    ]
   },
+  "characters/phillip_full_hi": {
+   "offset": [
+    -96.0,
+    -465.6
+   ],
+   "size": [
+    192,
+    480
+   ]
+  },
   "characters/terry_full": {
    "offset": [
     -25.5,
@@ -3386,6 +3556,16 @@
    "size": [
     51,
     150
+   ]
+  },
+  "characters/terry_full_hi": {
+   "offset": [
+    -76.0,
+    -436.5
+   ],
+   "size": [
+    152,
+    450
    ]
   },
   "landmarks/apple_crate": {

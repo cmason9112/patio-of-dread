@@ -14,6 +14,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'painted'
 
 BG = 'bg'
+HI_PREFIX = 'characters/'   # characters and the bosses who talk get sharp _hi copies too
+HI_NAMES = {'bosses/gourd_king', 'bosses/rewinder', 'pests/beagle_0'}
+HI_SCALE = 3
 SCREEN = 'screen'   # the wide movie screen: widened to fit the night's picture (wide_screen)
 ART = {
     # ---- outing screens: _a/_b are the two lead-in screens, the bare name is the home screen
@@ -262,6 +265,11 @@ def main(src):
         elif size == SCREEN:
             im = wide_screen(im)
         else:
+            if name.startswith(HI_PREFIX) or name in HI_NAMES:
+                # a sharp copy at three times the size for the dialogue close-ups (Art.sharp)
+                hi = sprite(Image.open(p), size * HI_SCALE, name)
+                (OUT / f'{name}_hi.png').parent.mkdir(parents=True, exist_ok=True)
+                hi.save(OUT / f'{name}_hi.png')
             im = sprite(im, size, name)
         out = OUT / f'{name}.png'
         out.parent.mkdir(parents=True, exist_ok=True)

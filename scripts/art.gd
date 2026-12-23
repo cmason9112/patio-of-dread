@@ -35,6 +35,17 @@ static func display_font() -> Font:
 	return _font
 
 
+## Drawn big (dialogue close-ups), a sprite swaps to its sharp _hi copy when it has one:
+## returns [name to draw, the scale that keeps it the same size on screen].
+static func sharp(name: String, sc: float) -> Array:
+	var hi := name + "_hi"
+	if absf(sc) < 1.25 or not has(hi):
+		return [name, 1.0]
+	var lo_h := float(manifest().sprites[name].size[1])
+	var hi_h := float(manifest().sprites[hi].size[1])
+	return [hi, lo_h / hi_h]
+
+
 static func offset(name: String) -> Vector2:
 	var o: Array = manifest().sprites[name].offset
 	return Vector2(o[0], o[1])
@@ -42,6 +53,9 @@ static func offset(name: String) -> Vector2:
 
 ## Draws a sprite so that its origin lands on pos.
 static func sprite_xy(ci: CanvasItem, name: String, pos: Vector2, sc: Vector2, tint: Color = Color.WHITE) -> void:
+	var sh := sharp(name, minf(absf(sc.x), absf(sc.y)))
+	name = sh[0]
+	sc *= float(sh[1])
 	var t := tex(name)
 	if t == null:
 		return
@@ -51,6 +65,9 @@ static func sprite_xy(ci: CanvasItem, name: String, pos: Vector2, sc: Vector2, t
 
 
 static func sprite(ci: CanvasItem, name: String, pos: Vector2, scale: float = 1.0, tint: Color = Color.WHITE, flip: bool = false, rot: float = 0.0) -> void:
+	var sh := sharp(name, scale)
+	name = sh[0]
+	scale *= float(sh[1])
 	var t := tex(name)
 	if t == null:
 		return
@@ -197,7 +214,10 @@ static func _painted_body(ci: CanvasItem, cid: String, pos: Vector2, scale: floa
 	var lean := sin(t * 11.0) * 0.06 * walk
 	var sq: float = pose.get("squash", 0.0) + sin(t * 2.2) * 0.012
 	shadow(ci, pos, 34.0 * scale, 0.25)
-	ci.draw_set_transform(pos + Vector2(0, bounce * scale), lean, Vector2(scale * facing, scale * (1.0 - sq)))
+	var sh := sharp(img, scale)
+	img = sh[0]
+	var k: float = scale * float(sh[1])   # the sharp copy is bigger: draw it smaller, the same size on screen
+	ci.draw_set_transform(pos + Vector2(0, bounce * scale), lean, Vector2(k * facing, k * (1.0 - sq)))
 	var tx := tex(img)
 	var off := offset(img)
 	if pose.get("sit", false):
