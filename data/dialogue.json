@@ -865,7 +865,7 @@
    [
     {
      "who": "o",
-     "text": "Is tonight scary? On a scale of one to 'I sleep with the light on,' where are we?"
+     "text": "Is tonight scary? Tell me it's scary. I've been waiting all week."
     },
     {
      "who": "d",
@@ -873,13 +873,13 @@
     },
     {
      "who": "o",
-     "text": "Okay. Okay. I can do a four. I brought a blanket to hide behind, just in case."
+     "text": "A four? Come on, David. Let's get it to a seven."
     }
    ],
    [
     {
      "who": "o",
-     "text": "Could we maybe have fewer tombstones? They feel like they're... looking at me."
+     "text": "Your tombstones look great. Could use a couple more, honestly."
     },
     {
      "who": "d",
@@ -887,27 +887,27 @@
     },
     {
      "who": "o",
-     "text": "That's what plywood WANTS you to think."
+     "text": "Plywood with attitude. That's the best kind."
     }
    ],
    [
     {
      "who": "o",
-     "text": "I screamed so loud last night the whole patio screamed with me. Then the screen screamed."
+     "text": "I jumped so hard last night I spilled my popcorn on Phillip."
     },
     {
      "who": "d",
-     "text": "The screen screamed?"
+     "text": "He mentioned that."
     },
     {
      "who": "o",
-     "text": "You didn't hear it? Cool. Cool cool cool. I'm going to sit right by the fire."
+     "text": "Worth it. That jump scare was perfect. Ten out of ten."
     }
    ],
    [
     {
      "who": "o",
-     "text": "I'm sitting near the fire tonight. Fire means light. Light means safe."
+     "text": "I'll sit near the fire tonight. Best seat for watching everyone else jump."
     },
     {
      "who": "d",
@@ -915,13 +915,13 @@
     },
     {
      "who": "o",
-     "text": "I've had a lot of time to plan. Mostly at night. With the lights on."
+     "text": "And if I jump too, nobody saw it. That's the rule."
     }
    ],
    [
     {
      "who": "o",
-     "text": "I brought my bat. Not for anything. Just... it's nice to hold."
+     "text": "I brought my bat. Those crows aren't touching the snacks tonight."
     },
     {
      "who": "d",
@@ -929,27 +929,27 @@
     },
     {
      "who": "o",
-     "text": "That's what they say right before the movie becomes real."
+     "text": "Movie night with crow security. You're welcome."
     }
    ],
    [
     {
      "who": "o",
-     "text": "Can you warn me before the jump scare?"
+     "text": "Don't warn me before the jump scare. I want the full thing."
     },
     {
      "who": "d",
-     "text": "Then it wouldn't be a jump scare."
+     "text": "You sure? You flew off the bench last time."
     },
     {
      "who": "o",
-     "text": "It would be a jump... notice. I'd love a jump notice."
+     "text": "That's how you know it's working."
     }
    ],
    [
     {
      "who": "o",
-     "text": "I watched the whole movie last night without hiding once."
+     "text": "I watched the whole movie last night without closing my eyes once."
     },
     {
      "who": "d",
@@ -957,7 +957,7 @@
     },
     {
      "who": "o",
-     "text": "I mean, I closed my eyes a lot. But I didn't HIDE. Big difference."
+     "text": "I jumped like six times. But my eyes stayed OPEN."
     }
    ],
    [
@@ -971,7 +971,7 @@
     },
     {
      "who": "o",
-     "text": "Then why didn't the wind turn it back?"
+     "text": "Cool. If it comes over here, it can meet the bat."
     }
    ]
   ],
