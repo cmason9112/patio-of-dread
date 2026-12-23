@@ -261,6 +261,29 @@ func _new_bosses(Data, Game) -> void:
 	_check(not g.contact_damage(g.pos), "a dazzled Groundskeeper can't swing")
 	g.stun_t = 0.0
 	_check(g.contact_damage(g.pos), "his shovel hurts up close")
+	# arena hazards: none in phase 1, then each boss's own from phase 2
+	var gk := BossGroundskeeper.new("groundskeeper", Data.season.bosses.groundskeeper, Game.rng)
+	var dv := Vector2(400, 400)
+	gk.update_hazards(10.0, dv, room)
+	_check(gk.hazards.is_empty(), "no hazards in phase 1")
+	gk.phase = 2
+	gk.hazard_t = 0.0
+	gk.update_hazards(0.01, dv, room)
+	_check(gk.hazards.size() == 1 and gk.hazards[0].kind == "branch", "phase 2 drops a branch near David")
+	_check(not gk.hazard_damage(dv), "a branch's shadow doesn't hurt yet")
+	_check(gk.hazard_dodge(dv) != Vector2.INF, "the bot sees the branch coming")
+	gk.update_hazards(1.2, dv, room)
+	_check(gk.hazard_damage(dv) and not gk.hazard_damage(dv), "a falling branch hurts once")
+	var bm := BossBlackMatt.new("black_matt", Data.season.bosses.black_matt, Game.rng)
+	bm.phase = 2
+	bm.hazard_t = 0.0
+	bm.update_hazards(0.01, dv, room)
+	bm.update_hazards(1.0, dv, room)
+	_check(bm.hazard_slow(dv) < 1.0 and not bm.hazard_damage(dv), "a sprinkler soaks and slows, no damage")
+	var rw := BossRewind.new("be_kind_rewind", Data.season.bosses.be_kind_rewind, Game.rng)
+	rw.phase = 3
+	_check(rw.hazard_every() < 4.0, "hazards come faster in phase 3")
+	_check(k.hazard_note() != Boss.new("x", Data.season.bosses.gourd_king, Game.rng).hazard_note(), "each boss names its own hazard")
 
 
 func _loop(Data, Game) -> void:

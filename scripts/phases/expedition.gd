@@ -505,6 +505,9 @@ func _auto_dir() -> Vector2:
 		target = best.pos
 	elif _boss_live():
 		target = _world(boss.auto_target(_local(player)))
+		var away: Vector2 = boss.hazard_dodge(_local(player))
+		if away != Vector2.INF:
+			target = _world(away)   # the bot steps off a hazard that's about to go off
 		if boss.auto_interact(_local(player)):
 			if not boss.uses_candy():
 				facing = (_world(boss.pos) - player).normalized()
@@ -537,6 +540,8 @@ func _move(delta: float) -> void:
 			iframes = 0.3
 	if dodge_t > 0.0:
 		s *= 2.8
+	if in_arena and boss != null:
+		s *= boss.hazard_slow(_local(player))   # soaked, or tangled in tape
 	var was := player
 	player += dir * s * delta
 	_walk_around(dir, s * delta)
@@ -657,6 +662,7 @@ func _boss(delta: float) -> void:
 		intro_t -= delta   # the boss sizes David up while its name is on screen
 		return
 	boss.update(delta, _local(player), _arena_floor())
+	boss.update_hazards(delta, _local(player), _arena_floor())
 	for e in boss.pop_events():
 		_say(e)
 		if boss.id == "black_matt" and (e == "*whistle*" or e.begins_with("Calvin")):
@@ -666,7 +672,7 @@ func _boss(delta: float) -> void:
 	if boss.rewind_to != null:
 		player = _world(boss.rewind_to)
 		boss.rewind_to = null
-	if boss.contact_damage(_local(player)) and iframes <= 0.0:
+	if iframes <= 0.0 and (boss.contact_damage(_local(player)) or boss.hazard_damage(_local(player))):
 		hp -= 1
 		Audio.sfx("hurt", -4.0)
 		iframes = 1.0
@@ -715,6 +721,7 @@ func _world(v: Vector2) -> Vector2:
 func _draw_arena() -> void:
 	if boss == null:
 		return
+	boss.draw_hazards(arena, anim_t)   # on the ground, under everyone
 	var items: Array = boss.draw_items(anim_t, _local(player))
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:

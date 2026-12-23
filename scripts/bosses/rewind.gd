@@ -171,3 +171,21 @@ func draw_over(c: CanvasItem, t: float) -> void:
 			c.draw_line(e, e + d * 1400.0, Color(1, 0.9, 0.95, 0.9), 10.0)
 	if state == "tell":
 		UI.title(c, "!", pos + Vector2(0, -130), 40, Color("#ff5a7a"), true)
+
+
+# ---------------------------------------------------------------- hazards
+
+## Phase 2 on: the machine spits out loops of tape that tangle David's feet.
+func _new_hazard(player: Vector2, room: Rect2) -> Dictionary:
+	var at := pos.lerp(player, rng.randf_range(0.4, 0.9)) + Vector2(rng.randf_range(-60, 60), rng.randf_range(-40, 40))
+	if not room.has_point(at):
+		at = player
+	return hazard("tape", at, 70.0, 0.6, 7.0, false, 0.45)
+
+
+func hazard_note() -> String:
+	return "Tangles of tape are spilling out! They slow you down."
+
+
+func hazard_color(_kind: String) -> Color:
+	return Color("#c08a5a")

@@ -164,3 +164,18 @@ func draw_over(c: CanvasItem, _t: float) -> void:
 		# the pumpkin itself, arcing in from above
 		var p: Vector2 = l.goal + Vector2(0, -420.0 * (1.0 - k) * (1.0 - k))
 		Art.sprite(c, "bosses/flaming_pumpkin", p, 0.7)
+
+
+# ---------------------------------------------------------------- hazards
+
+## Phase 2 on: thorny vines burst out of the dirt where David stands.
+func _new_hazard(player: Vector2, _room: Rect2) -> Dictionary:
+	return hazard("roots", player + Vector2(0, 20), 52.0, 1.0, 0.7, true)
+
+
+func hazard_note() -> String:
+	return "Vines are bursting out of the dirt! Move when the ground glows."
+
+
+func hazard_color(_kind: String) -> Color:
+	return Color("#9ad04a")

@@ -161,3 +161,18 @@ func draw_over(c: CanvasItem, _t: float) -> void:
 		for i in 9:
 			pts.append(flash_from + Vector2.from_angle(a - CONE_HALF + CONE_HALF * 2.0 * i / 8.0) * CONE_LEN)
 		c.draw_colored_polygon(pts, Color(1, 0.97, 0.7, 0.35 * flash_show / 0.35))
+
+
+# ---------------------------------------------------------------- hazards
+
+## Phase 2 on: the wind shakes dead branches loose. Watch for their shadow.
+func _new_hazard(player: Vector2, _room: Rect2) -> Dictionary:
+	return hazard("branch", player + Vector2(rng.randf_range(-30, 30), 20.0), 56.0, 1.1, 1.2, true)
+
+
+func hazard_note() -> String:
+	return "Branches are falling! Step out of the shadows."
+
+
+func hazard_color(_kind: String) -> Color:
+	return Color("#a08060")

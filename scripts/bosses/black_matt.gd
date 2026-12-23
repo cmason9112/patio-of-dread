@@ -221,3 +221,18 @@ func draw_over(c: CanvasItem, _t: float) -> void:
 		UI.title(c, "!", matt + Vector2(0, -150), 40, UI.ACCENT, true)
 	if calvin_state == "tell":
 		UI.title(c, "!", calvin + Vector2(0, -60), 36, Color("#ff5a5a"), true)
+
+
+# ---------------------------------------------------------------- hazards
+
+## Phase 2 on: the lawn sprinklers kick on under David's feet. A soaking slows him down.
+func _new_hazard(player: Vector2, _room: Rect2) -> Dictionary:
+	return hazard("spray", player + Vector2(rng.randf_range(-50, 50), rng.randf_range(0, 40)), 78.0, 0.9, 2.6, false, 0.5)
+
+
+func hazard_note() -> String:
+	return "The sprinklers kicked on! Getting soaked slows you down."
+
+
+func hazard_color(_kind: String) -> Color:
+	return Color("#7ac8ff")
