@@ -40,6 +40,7 @@ func _ready() -> void:
 	if autotest:
 		Game.new_run(7)
 		Game.day = start_day
+		Game.endless = start_day > int(Data.season.days)   # --day=33 drops the autotest straight into November
 		for fid in start_favors:
 			Game.take_favor(fid)  # --favors=a,b tries out favors from day one
 		Engine.time_scale = 10.0

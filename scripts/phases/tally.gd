@@ -17,7 +17,11 @@ func _ready() -> void:
 	gained = Game.power_from_vibes(float(n.get("vibes", 0.0)))
 	Game.entity_power += gained
 	toll = Game.toll_check()
-	UI.heading(self, "MIDNIGHT · DAY %d" % Game.day, Vector2(80, 36), 46, UI.ACCENT)
+	if get_meta("autotest", false) and Game.november() and Game.nov_day() >= 8:
+		print("AUTOTEST NOVEMBER OK day=%s power=%.1f roster=%d grace=%s" % [Game.day_name(), Game.entity_power, Game.roster.size(), Game.roster.has(Game.GRACE)])
+		get_tree().quit()
+		return
+	UI.heading(self, "MIDNIGHT · %s" % Game.day_name(), Vector2(80, 36), 46, UI.ACCENT)
 	var left: Array = []
 	for gid in n.get("left", []):
 		left.append(Data.guests[gid].name)
@@ -49,7 +53,9 @@ func _ready() -> void:
 		if Data.toll_target(d) > 0:
 			next_toll = "Next Toll Night: day %d, needs %d power." % [d, int(Data.toll_target(d) * diff)]
 			break
-	if next_toll == "":
+	if Game.november():
+		next_toll = "Endless November, night %d. No verdict waiting, just more movie nights." % Game.nov_day()
+	elif next_toll == "":
 		next_toll = "Halloween: the Static wants %d power by the end of the marathon." % int(float(Data.season.final_goal) * diff)
 	if toll.toll:
 		UI.label(self, "TOLL NIGHT PASSED: needed %d. The Static is satisfied... for now. %s" % [int(toll.target), next_toll], Vector2(80, 260), 21, UI.ACCENT)

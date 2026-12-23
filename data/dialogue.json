@@ -1430,6 +1430,120 @@
      "text": "The fog machine is excellent. The snack table needs a sommelier."
     }
    ]
+  ],
+  "grace": [
+   [
+    {
+     "who": "o",
+     "text": "You actually kept it going. The whole patio, in November."
+    },
+    {
+     "who": "d",
+     "text": "You asked."
+    },
+    {
+     "who": "o",
+     "text": "I did. Best dad on North Street."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "I brought the scary one. You said you'd never watch it again."
+    },
+    {
+     "who": "d",
+     "text": "I said that in 2009."
+    },
+    {
+     "who": "o",
+     "text": "And it's still on the shelf. Tonight's the night."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "It's freezing. Is the fire supposed to be this small?"
+    },
+    {
+     "who": "d",
+     "text": "There's more wood by the fence."
+    },
+    {
+     "who": "o",
+     "text": "Then I'm on fire duty. Nobody touch my chair."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Everyone keeps talking about 'the Static' like it's a person."
+    },
+    {
+     "who": "d",
+     "text": "It's just the old TV."
+    },
+    {
+     "who": "o",
+     "text": "The old TV just winked at me, Dad."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Does the screen ever flicker on by itself?"
+    },
+    {
+     "who": "d",
+     "text": "Sometimes."
+    },
+    {
+     "who": "o",
+     "text": "Okay. That's not creepy at all. Pass the popcorn."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Remember when you showed me my first scary movie? I was eight."
+    },
+    {
+     "who": "d",
+     "text": "You hid behind the couch."
+    },
+    {
+     "who": "o",
+     "text": "I'm hiding behind a much better couch now."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Your friends are great, Dad. Katie made me promise to come back."
+    },
+    {
+     "who": "d",
+     "text": "She says that to everyone."
+    },
+    {
+     "who": "o",
+     "text": "She meant it. I can tell."
+    }
+   ],
+   [
+    {
+     "who": "o",
+     "text": "Okay, one more night after this one. Then one more."
+    },
+    {
+     "who": "d",
+     "text": "That's how it works out here."
+    },
+    {
+     "who": "o",
+     "text": "Endless November. I like it."
+    }
+   ]
   ]
  },
  "bosses": {
@@ -1627,6 +1741,55 @@
    {
     "who": "n",
     "text": "The screen goes dark. Then the porch light. Then the streetlights, one by one, all the way down North Street."
+   }
+  ]
+ },
+ "november": {
+  "_note": "Grace's call after the Halloween ending opens Endless November. who: o = Grace, d = David, n = narration.",
+  "call": [
+   {
+    "who": "n",
+    "text": "The patio is quiet. Then David's phone buzzes on the arm of the couch."
+   },
+   {
+    "who": "o",
+    "text": "Dad? Hi. Is it too late to call? I saw the pictures from Halloween."
+   },
+   {
+    "who": "d",
+    "text": "Never too late. You saw the screen?"
+   },
+   {
+    "who": "o",
+    "text": "Everybody was there. Jackson with his bat. The popcorn cart. I can't believe I missed the whole HFS."
+   },
+   {
+    "who": "d",
+    "text": "There's always next year."
+   },
+   {
+    "who": "o",
+    "text": "Next year is so far. Could you do a few more nights? Just a few. I'll be home soon, and I want to see it for real."
+   },
+   {
+    "who": "d",
+    "text": "In November? It's going to be cold out there."
+   },
+   {
+    "who": "o",
+    "text": "You have a fire pit. And blankets. And a hundred movies. Please?"
+   },
+   {
+    "who": "d",
+    "text": "...I'll get the projector back out."
+   },
+   {
+    "who": "o",
+    "text": "Yes! Save me a seat by the fire. I love you, Dad."
+   },
+   {
+    "who": "n",
+    "text": "The screen flickers on by itself. Somewhere in the static, something is very pleased."
    }
   ]
  }

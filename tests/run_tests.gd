@@ -21,7 +21,7 @@ func _process(_delta: float) -> bool:
 		return true
 	# data
 	_check(Data.film_list.size() >= 30, "films loaded")
-	_check(Data.guests.size() == 12, "12 guests")
+	_check(Data.guests.size() == 13 and Data.guest_order.filter(func(g): return not Data.guests[g].get("november", false)).size() == 12, "12 October guests, plus Grace for November")
 	_check(Data.buildables.size() >= 10, "10+ buildables")
 	_check(Data.favors.size() >= 20, "20+ favors")
 	for k in ["orbit", "magnet", "bat", "volley", "reach", "slow_aura", "dodge_burst", "regen"]:
@@ -153,6 +153,7 @@ func _process(_delta: float) -> bool:
 	_preshow(Data, Game)
 	_friends(Data, Game)
 	_loop(Data, Game)
+	_november(Data, Game)
 	_audio()
 	_dialogue()
 	_settings()
@@ -284,6 +285,27 @@ func _new_bosses(Data, Game) -> void:
 	rw.phase = 3
 	_check(rw.hazard_every() < 4.0, "hazards come faster in phase 3")
 	_check(k.hazard_note() != Boss.new("x", Data.season.bosses.gourd_king, Game.rng).hazard_note(), "each boss names its own hazard")
+
+
+func _november(Data, Game) -> void:
+	# Endless November: Grace's call carries the run on past Halloween with no verdict
+	Game.new_run(5)
+	_check(not Game.roster.has("grace") and not Game.guest_candidates().has("grace"), "Grace never shows up in October")
+	Game.day = 31
+	Game.ending = "rising"
+	_check(Game.is_final_night(), "Halloween is the final night in October")
+	Game.endless = true
+	Game.ending = ""
+	Game.day = int(Data.season.days) + 1
+	_check(Game.november() and not Game.is_final_night(), "November has no final night")
+	_check(Game.day_name() == "NOV 1" and Game.day_words(38) == "November 7", "November dates")
+	_check(Game.supply_day(38) and not Game.supply_day(33), "November supply runs every 7th")
+	_check(Game.next_supply_day() == 38, "the next November supply run is found")
+	_check(Game.nov_week() == 1, "November week 1")
+	Game.day = 47
+	_check(Game.nov_week() == 3, "November keeps counting weeks")
+	Game.endless = false
+	Game.day = 1
 
 
 func _loop(Data, Game) -> void:

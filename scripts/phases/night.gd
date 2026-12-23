@@ -1346,7 +1346,7 @@ func _draw_watch_card(n: Node2D) -> void:
 
 func _draw_hud(n: Node2D) -> void:
 	UI.hud_bar(n, Rect2(0, 0, 1280, 46))
-	UI.title(n, "NIGHT %d" % Game.day, Vector2(16, 34), 24, UI.ACCENT)
+	UI.title(n, Game.day_name("NIGHT"), Vector2(16, 34), 24, UI.ACCENT)
 	UI.text(n, "Vibes %d  (+%.1f/s)" % [int(vibes), vibe_rate], Vector2(140, 31), 18, Color("#c08aff"), false, true)
 	UI.res_icons(n, Vector2(420, 14), Game.resources, Game.RESOURCE_KEYS)
 	for g in guests:

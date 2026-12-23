@@ -32,7 +32,7 @@ func _ready() -> void:
 	var o: Dictionary = Game.last_outing
 	var day_type: String = Data.day_info(Game.day).type
 	var tag: String = {"double_feature": "  ·  DOUBLE FEATURE + TOLL NIGHT", "marathon": "  ·  HALLOWEEN MARATHON"}.get(day_type, "")
-	UI.label(ui_root, "DUSK · DAY %d%s" % [Game.day, tag], Vector2(60, 16), 28, UI.ACCENT)
+	UI.label(ui_root, "DUSK · %s%s" % [Game.day_name(), tag], Vector2(60, 16), 28, UI.ACCENT)
 	var recap: String = str(o.get("note", ""))
 	if o.has("got") and not o.got.is_empty():
 		recap += "  Brought home: %s." % UI.cost_text(o.got)

@@ -162,6 +162,20 @@
     "text": "Walks Karen back home, politely",
     "best": "Makes sure Karen doesn't come back tonight"
    }
+  },
+  {
+   "id": "grace",
+   "name": "Grace",
+   "genre": "Comedy",
+   "need": "warmth",
+   "quirk": "talker",
+   "color": "#7a4a8a",
+   "november": true,
+   "ability": {
+    "area": "fire",
+    "text": "Keeps the fire going for her dad",
+    "best": "The fire never drops below half"
+   }
   }
  ],
  "quirks": {

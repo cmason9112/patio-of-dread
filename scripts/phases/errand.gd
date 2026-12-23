@@ -13,12 +13,12 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UI.backdrop(self, "bg/backyard_dusk", Color(1.0, 0.96, 0.9))
 	art = Art.layer(self, _draw_art)
-	UI.heading(self, "DAY %d · MORNING ERRAND" % Game.day, Vector2(80, 40), 46, UI.ACCENT)
+	UI.heading(self, "%s · MORNING ERRAND" % Game.day_name(), Vector2(80, 40), 46, UI.ACCENT)
 	var nxt := Game.next_supply_day()
 	var sub := "One errand before dusk."
 	if nxt > 0:
 		var boss: String = Data.day_info(nxt).get("boss", "")
-		var when := "tomorrow" if nxt == Game.day + 1 else "on day %d" % nxt
+		var when := "tomorrow" if nxt == Game.day + 1 else "on %s" % Game.day_words(nxt)
 		sub += "  The week's big supply run is %s%s." % [when, (", and %s waits at the end of it" % Data.season.bosses[boss].name) if boss != "" and not Game.bosses_beaten.has(boss) else ""]
 	var s := UI.label(self, sub, Vector2(80, 112), 20, UI.TEXT)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

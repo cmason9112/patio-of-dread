@@ -2,13 +2,13 @@
 
 Ideas agreed with Chris but not built yet.
 
-## Endless November mode (after the ending)
+## Endless November: built
 
-**Lead-in: a call from Grace.** After the Halloween ending, David gets a phone call from
-**Grace**, his daughter (a new character). She's sorry she missed this year's HFS and asks
-her dad to put on a few more nights so she can come. That call opens Endless November:
-the patio keeps running past Halloween with no final verdict, so players can keep going.
+Grace's call now plays after The Rising or A Stirring ("The phone is ringing... (Grace)" on the
+ending card). Answering it starts Endless November: the run carries on from November 1 with no
+verdict, a supply run every 7th day, quicker pests each week and a floor on daylight.
 
-- Grace is new: she needs a character painting and lines for the call, and could
-  arrive as a guest once November starts.
-- The call plays as a conversation pop-up after the ending screen, before November begins.
+Still to do for Grace: her character painting. She's already in data/guests.json (flagged
+"november", so she never turns up in October) with 8 patio chats; once
+assets/art/characters/grace_full.png exists she joins the guests on November 1 and appears
+on the phone call.

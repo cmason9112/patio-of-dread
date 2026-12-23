@@ -34,6 +34,8 @@ var last_outing: Dictionary = {}    # summary of the last expedition
 var ending := ""                    # "", "rising", "stirring", "lights_out"
 var pets: Array = []                # adopted patio pets (Calvin, after the Black Matt fight)
 var bosses_beaten: Array = []
+const GRACE := "grace"            # David's daughter: her call opens Endless November
+var endless := false                # Endless November: the patio keeps going after Halloween, no verdict
 var rng := RandomNumberGenerator.new()
 
 
@@ -59,7 +61,7 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	loyalty = {}
 	affinity = {}
 	# the first guests are a random pair each run (a "pair" guest brings their partner)
-	var pool: Array = Data.guest_order.duplicate()
+	var pool: Array = Data.guest_order.filter(func(g): return not Data.guests[g].get("november", false))
 	while roster.size() < Data.season.start_guests.size() and not pool.is_empty():
 		var gid: String = pool[rng.randi_range(0, pool.size() - 1)]
 		pool.erase(gid)
@@ -83,6 +85,7 @@ func new_run(seed_value: int = -1, diff: String = "Standard") -> void:
 	ending = ""
 	pets = []
 	bosses_beaten = []
+	endless = false
 
 
 func goto(phase: String) -> void:
@@ -162,7 +165,7 @@ func add_guest(gid: String) -> bool:
 func guest_candidates() -> Array:
 	var out: Array = []
 	for gid in Data.guest_order:
-		if not roster.has(gid):
+		if not roster.has(gid) and not Data.guests[gid].get("november", false):
 			out.append(gid)
 	return out
 
@@ -610,7 +613,7 @@ func save_run() -> void:
 	var d := {"levels": lv, "day": day, "difficulty": difficulty, "resources": resources, "library": library,
 		"roster": roster, "loyalty": loyalty, "affinity": affinity, "patio": p, "entity_power": entity_power,
 		"favors": favors_taken, "last_genre": last_genre, "ending": ending,
-		"pets": pets, "bosses_beaten": bosses_beaten}
+		"pets": pets, "bosses_beaten": bosses_beaten, "endless": endless}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
@@ -651,6 +654,7 @@ func load_run() -> bool:
 	ending = d.ending
 	pets = d.get("pets", [])
 	bosses_beaten = d.get("bosses_beaten", [])
+	endless = bool(d.get("endless", false))
 	return true
 
 
@@ -673,6 +677,8 @@ func supply_day(d: int = -1) -> bool:
 		d = day
 	if not weekly():
 		return true
+	if endless and d > int(Data.season.days):
+		return nov_day(d) % 7 == 0   # November: a big supply run every Saturday-ish, the 7th, 14th...
 	return int(d) in loop().get("supply_days", []).map(func(x): return int(x)) or Data.day_info(d).has("boss")
 
 
@@ -682,7 +688,7 @@ func morning_phase() -> String:
 
 
 func next_supply_day() -> int:
-	for d in range(day, int(Data.season.days) + 1):
+	for d in range(day, maxi(int(Data.season.days), day + 7) + 1 if endless else int(Data.season.days) + 1):
 		if supply_day(d):
 			return d
 	return -1
@@ -709,7 +715,7 @@ func errand_gives(e: Dictionary) -> Dictionary:
 	var week := int((day - 1) / 7)
 	var out := {}
 	for k in e.get("gives", {}):
-		out[k] = int(round(float(e.gives[k]) * (1.0 + 0.25 * week)))
+		out[k] = int(round(float(e.gives[k]) * (1.0 + 0.25 * mini(week, 4))))
 	return out
 
 
@@ -738,7 +744,7 @@ func do_errand(e: Dictionary) -> Dictionary:
 		note += " Everyone gained a heart."
 	var nxt := next_supply_day()
 	if nxt > day:
-		note += " Next supply run: day %d." % nxt
+		note += " Next supply run: %s." % day_words(nxt)
 	last_outing = {"how": "errand", "note": note, "got": got, "joined": joined, "film": film}
 	return last_outing
 
@@ -770,7 +776,50 @@ func final_verdict() -> String:
 
 
 func is_final_night() -> bool:
-	return day >= int(Data.season.days)
+	return not endless and day >= int(Data.season.days)
+
+
+# ---------------------------------------------------------------- Endless November
+
+## Past Halloween: the days after October are November 1, 2, 3...
+func november() -> bool:
+	return endless and day > int(Data.season.days)
+
+
+func nov_day(d: int = -1) -> int:
+	return (day if d < 0 else d) - int(Data.season.days)
+
+
+## "DAY 12" in October, "NOV 3" in November. word swaps DAY for NIGHT and so on.
+func day_name(word: String = "DAY", d: int = -1) -> String:
+	d = day if d < 0 else d
+	if endless and d > int(Data.season.days):
+		return "NOV %d" % nov_day(d)
+	return "%s %d" % [word, d]
+
+
+## The same, for sentences: "day 12" or "November 3".
+func day_words(d: int = -1) -> String:
+	d = day if d < 0 else d
+	if endless and d > int(Data.season.days):
+		return "November %d" % nov_day(d)
+	return "day %d" % d
+
+
+## Grace's call after the ending opens November: the run carries on from
+## November 1 with everything David built, and no verdict waiting at the end.
+func start_november() -> void:
+	endless = true
+	ending = ""
+	day = int(Data.season.days) + 1
+	if Data.guests.has(GRACE) and Art.has("characters/%s_full" % GRACE):
+		add_guest(GRACE)   # she comes once she has her painting
+	save_run()
+
+
+## November weeks so far (1 in the first week): pests and errands keep growing.
+func nov_week() -> int:
+	return int((nov_day() - 1) / 7) + 1 if november() else 0
 
 
 ## The boss waiting on today's outing, if any (and not beaten yet).

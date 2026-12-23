@@ -62,6 +62,12 @@ func _ready() -> void:
 		Dialogue.open(self, lines, "The Static", {"sprite": "static/static_day31" if Game.ending == "rising" else "static/static_day1",
 			"scale": 1.0 if Game.ending == "rising" else 1.2, "color": Color("#c08aff"),
 			"alpha": 0.35 if Game.ending == "lights_out" else 0.9, "david_head": "head_scared" if Game.ending == "lights_out" else ""}, _reveal)
+	if get_meta("autotest", false) and OS.get_cmdline_user_args().has("--november") and _grace_calls():
+		# autotest --november: answer Grace and play on into November
+		print("AUTOTEST OK ending=%s power=%.1f day=%d (on into November)" % [Game.ending, Game.entity_power, Game.day])
+		Game.start_november()
+		Game.goto.call_deferred(Game.morning_phase())
+		return
 	if get_meta("autotest", false):
 		print("AUTOTEST OK ending=%s power=%.1f day=%d roster=%d library=%d pets=%s bosses=%s" % [Game.ending, Game.entity_power, Game.day, Game.roster.size(), Game.library.size(), Game.pets, Game.bosses_beaten])
 		get_tree().quit()
@@ -73,6 +79,7 @@ var card: Control
 var sting_label: Label
 var back: Button
 var thanks: Label
+var phone: Button
 
 
 ## After the last words with the Static: the ending card fades in, then its sting.
@@ -82,6 +89,40 @@ func _reveal() -> void:
 	create_tween().tween_property(sting_label, "modulate:a", 1.0, 2.0).set_delay(2.5)
 	create_tween().tween_property(thanks, "modulate:a", 1.0, 2.5).set_delay(5.0)
 	back.grab_focus()
+	if _grace_calls():
+		# a little after the thank-you, David's phone rings: Grace
+		phone = UI.button(card, "The phone is ringing... (Grace)", Vector2(400, 430), Vector2(420, 50), _answer)
+		phone.modulate.a = 0.0
+		create_tween().tween_property(phone, "modulate:a", 1.0, 1.0).set_delay(6.5)
+		get_tree().create_timer(6.5).timeout.connect(func(): if is_instance_valid(phone): phone.grab_focus())
+
+
+## Grace calls after a Halloween that went well enough: The Rising or A Stirring.
+func _grace_calls() -> bool:
+	return not Game.endless and Game.ending in ["rising", "stirring"] and Data.dialogue.has("november")
+
+
+func _answer() -> void:
+	phone.visible = false
+	card.visible = false
+	art.visible = false
+	var look := {"sprite": "characters/grace_full", "scale": 2.0} if Art.has("characters/grace_full") else {}
+	Dialogue.open(self, Data.dialogue.november.call, "Grace", look, _after_call)
+
+
+func _after_call() -> void:
+	card.visible = true
+	art.visible = true
+	phone.visible = true
+	phone.text = "Start Endless November"
+	phone.pressed.disconnect(_answer)
+	phone.pressed.connect(_start_november)
+	phone.grab_focus()
+
+
+func _start_november() -> void:
+	Game.start_november()
+	Game.goto(Game.morning_phase())
 
 
 func _process(delta: float) -> void:

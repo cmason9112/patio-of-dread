@@ -122,6 +122,7 @@ func _ready() -> void:
 	speed *= 1.0 + Game.mod("speed")
 	var week := int((Game.day - 1) / 7)
 	daylight = float(Data.season.daylight_seconds) - week * float(Data.season.get("daylight_drop_per_week", 10)) + Game.mod("daylight")
+	daylight = maxf(daylight, 120.0)   # November keeps getting darker, but never too short to play
 	if Game.weekly():
 		daylight += float(Game.loop().get("daylight_bonus", 0))   # the week's one big run: a longer day out
 	time_left = daylight
@@ -161,7 +162,7 @@ func _zone_picker(open: Array) -> void:
 	shade.color = Color(0.1, 0.05, 0.15, 0.7)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(shade)
-	UI.heading(root, "DAY %d · WHERE TO TODAY?" % Game.day, Vector2(80, 60), 46, UI.ACCENT)
+	UI.heading(root, "%s · WHERE TO TODAY?" % Game.day_name(), Vector2(80, 60), 46, UI.ACCENT)
 	var first: Button = null
 	var y := 160.0
 	for z in open:
@@ -192,7 +193,7 @@ func _start(z: Dictionary) -> void:
 	cam.limit_right = int(world_w)
 	started = true
 	Audio.zone(str(zone.id))
-	_say(("Day %d: the week's supply run to %s. Bring back plenty, home by sunset!" if Game.weekly() else "Day %d: %s. Home by sunset!") % [Game.day, zone.name])
+	_say(("%s: the week's supply run to %s. Bring back plenty, home by sunset!" if Game.weekly() else "%s: %s. Home by sunset!") % [Game.day_words().capitalize(), zone.name])
 	if WEATHER_NOTE[weather] != "":
 		later.append(WEATHER_NOTE[weather])
 	if boss:
@@ -395,6 +396,7 @@ func _build_room() -> void:
 func _add_pest(pid: String, pos: Vector2) -> void:
 	var p: Dictionary = Data.season.pests[pid]
 	var pace := (0.9 + minf(Game.day, 20.0) * 0.02) * (0.88 if weather == "drizzle" else 1.0)
+	pace *= 1.0 + 0.06 * Game.nov_week()   # Endless November: pests get quicker every week
 	pests.append({"pos": pos, "kind": pid, "hp": int(p.hp), "speed": float(p.speed) * pace,
 		"color": Color(p.color), "drop": p.drop, "hit_t": 0.0})
 
@@ -1145,7 +1147,7 @@ func _draw_hud(n: Node2D) -> void:
 	for i in max_hp:
 		UI.heart(n, Vector2(346 + i * 30, 34), 12.0, i < hp)
 	var x := 346.0 + max_hp * 30.0 + 6.0
-	UI.title(n, "DAY %d" % Game.day, Vector2(x, 44), 22, UI.ACCENT)
+	UI.title(n, Game.day_name(), Vector2(x, 44), 22, UI.ACCENT)
 	UI.text(n, zone.name, Vector2(x + 82, 42), 17, UI.QUIET)
 	var hx := x + 110.0 + 9.0 * str(zone.name).length()
 	if haul.is_empty():
