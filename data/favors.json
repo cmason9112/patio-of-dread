@@ -3,9 +3,9 @@
   {
    "id": "quick_feet",
    "name": "Quick Feet",
-   "desc": "David moves 15% faster.",
+   "desc": "David moves 20% faster, on outings and at night.",
    "mod": {
-    "speed": 0.15
+    "speed": 0.2
    }
   },
   {
@@ -96,6 +96,79 @@
    "desc": "Wood costs 1 less on every build (minimum 1).",
    "mod": {
     "wood_discount": 1
+   }
+  },
+  {
+   "id": "pumpkin_shield",
+   "name": "Pumpkin Shield",
+   "desc": "A jack-o'-lantern orbits David on outings and bonks pests it touches. Stacks: one more pumpkin each time.",
+   "mod": {
+    "orbit": 1
+   }
+  },
+  {
+   "id": "candy_magnet",
+   "name": "Candy Magnet",
+   "desc": "Pick up piles from farther away; nearby piles drift toward David.",
+   "mod": {
+    "magnet": 70
+   }
+  },
+  {
+   "id": "bat_buddy",
+   "name": "Bat Buddy",
+   "desc": "A pet bat swoops at the nearest pest every couple of seconds.",
+   "mod": {
+    "bat": 1
+   }
+  },
+  {
+   "id": "candy_corn_volley",
+   "name": "Candy Corn Volley",
+   "desc": "David flicks a candy corn at the nearest pest every 2.5 seconds.",
+   "mod": {
+    "volley": 1
+   }
+  },
+  {
+   "id": "big_swing",
+   "name": "Big Swing",
+   "desc": "David's swing reaches 50% farther.",
+   "mod": {
+    "reach": 0.5
+   }
+  },
+  {
+   "id": "chill_aura",
+   "name": "Chill Aura",
+   "desc": "Pests near David move 40% slower.",
+   "mod": {
+    "slow_aura": 1
+   }
+  },
+  {
+   "id": "static_step",
+   "name": "Static Step",
+   "desc": "Dodging leaves a crackle of static that hurts pests around David.",
+   "mod": {
+    "dodge_burst": 1
+   }
+  },
+  {
+   "id": "second_wind",
+   "name": "Second Wind",
+   "desc": "Get a heart back after 20 seconds without getting hurt.",
+   "mod": {
+    "regen": 1
+   }
+  },
+  {
+   "id": "static_sprint",
+   "name": "Static Sprint",
+   "desc": "The Static puts a crackle in David's step: 30% faster, and dodges recharge faster.",
+   "mod": {
+    "speed": 0.3,
+    "dodge_cd": -0.3
    }
   }
  ]

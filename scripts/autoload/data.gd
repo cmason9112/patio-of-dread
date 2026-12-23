@@ -10,6 +10,7 @@ var guests: Dictionary = {}         # id -> guest
 var guest_order: Array = []
 var quirks: Dictionary = {}
 var buildables: Dictionary = {}     # id -> buildable
+var dialogue: Dictionary = {}       # all written dialogue (data/dialogue.json)
 var buildable_order: Array = []
 var adjacency: Array = []
 var grid: Dictionary = {}
@@ -17,6 +18,7 @@ var refund := 0.5
 var favors: Dictionary = {}
 var favor_order: Array = []
 var season: Dictionary = {}
+var solids: Dictionary = {}          # bg image -> {top, solids}: footprints of painted props (data/solids.json)
 
 
 func _ready() -> void:
@@ -24,6 +26,7 @@ func _ready() -> void:
 
 
 func load_all(season_id: String) -> void:
+	solids = _read("res://data/solids.json")
 	var f: Dictionary = _read("res://data/films.json")
 	genres = f.genres
 	starting_library = f.starting_library
@@ -47,6 +50,7 @@ func load_all(season_id: String) -> void:
 		favors[favor.id] = favor
 		favor_order.append(favor.id)
 	season = _read("res://data/season_%s.json" % season_id)
+	dialogue = _read("res://data/dialogue.json")
 
 
 func _read(path: String) -> Dictionary:
